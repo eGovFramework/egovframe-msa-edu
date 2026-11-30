@@ -1,8 +1,14 @@
 package org.egovframe.cloud.userservice.config;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import io.jsonwebtoken.Claims;
-import lombok.extern.slf4j.Slf4j;
+import static org.springframework.util.StringUtils.hasLength;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.stream.Collectors;
+
 import org.egovframe.cloud.common.exception.BusinessException;
 import org.egovframe.cloud.common.util.LogUtil;
 import org.egovframe.cloud.userservice.api.user.dto.UserLoginRequestDto;
@@ -19,22 +25,23 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import javax.servlet.FilterChain;
 import javax.servlet.ServletException;
 import javax.servlet.ServletRequest;
 import javax.servlet.ServletResponse;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.stream.Collectors;
-
-import static org.springframework.util.StringUtils.hasLength;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * org.egovframe.cloud.userservice.config.AuthenticationFilter
@@ -60,10 +67,28 @@ public class AuthenticationFilter extends UsernamePasswordAuthenticationFilter {
     private final TokenProvider tokenProvider;
     private final UserService userService;
 
+    /** Spring Security 기본 폼 로그인 URL */
+    public static final String LEGACY_LOGIN_PROCESSING_URL = "/login";
+
+    /** API 스타일 로그인 URL */
+    public static final String LOGIN_PROCESSING_URL = "/auth/login";
+
     public AuthenticationFilter(AuthenticationManager authenticationManager, TokenProvider tokenProvider, UserService userService) {
         super.setAuthenticationManager(authenticationManager);
+        setRequiresAuthenticationRequestMatcher(new OrRequestMatcher(
+            new AntPathRequestMatcher(LEGACY_LOGIN_PROCESSING_URL, HttpMethod.POST.name()),
+            new AntPathRequestMatcher(LOGIN_PROCESSING_URL, HttpMethod.POST.name())));
+        setPostOnly(true);
         this.tokenProvider = tokenProvider;
         this.userService = userService;
+    }
+
+    private boolean isLoginProcessingRequest(HttpServletRequest request) {
+        if (!"POST".equalsIgnoreCase(request.getMethod())) {
+            return false;
+        }
+        String path = request.getServletPath();
+        return LEGACY_LOGIN_PROCESSING_URL.equals(path) || LOGIN_PROCESSING_URL.equals(path);
     }
 
     /**
@@ -162,6 +187,11 @@ public class AuthenticationFilter extends UsernamePasswordAuthenticationFilter {
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain) {
         try {
             HttpServletRequest httpRequest = (HttpServletRequest) request;
+            // 로그인 요청은 ID/비밀번호로 처리해야 하며, 만료된 Bearer 가 있어도 JWT 파싱에 막히지 않도록 한다.
+            if (isLoginProcessingRequest(httpRequest)) {
+                super.doFilter(request, response, chain);
+                return;
+            }
             String token = httpRequest.getHeader(HttpHeaders.AUTHORIZATION);
             if (!hasLength(token) || "undefined".equals(token)) {
                 super.doFilter(request, response, chain);
@@ -171,12 +201,14 @@ public class AuthenticationFilter extends UsernamePasswordAuthenticationFilter {
 
                 String username = claims.getSubject();
                 if (username == null) {
-                    // refresh token 에는 subject, authorities 정보가 없다.
                     SecurityContextHolder.getContext().setAuthentication(null);
                 } else {
-                    List<SimpleGrantedAuthority> roleList = Arrays.stream(claims.get(tokenProvider.TOKEN_CLAIM_NAME, String.class).split(","))
-                            .map(SimpleGrantedAuthority::new)
-                            .collect(Collectors.toList());
+                    // refresh token 에는 authorities 정보가 없다.
+                    String authoritiesStr = claims.get(tokenProvider.TOKEN_CLAIM_NAME, String.class);
+                    List<SimpleGrantedAuthority> roleList = authoritiesStr == null ? Collections.emptyList() :
+                            Arrays.stream(authoritiesStr.split(","))
+                                    .map(SimpleGrantedAuthority::new)
+                                    .collect(Collectors.toList());
                     SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(username, null, roleList));
                 }
 
@@ -187,6 +219,11 @@ public class AuthenticationFilter extends UsernamePasswordAuthenticationFilter {
             HttpServletResponse httpServletResponse = (HttpServletResponse) response;
             httpServletResponse.setStatus(e.getErrorCode().getStatus());
             log.error("AuthenticationFilter doFilter error: {}", e.getMessage());
+        } catch (JwtException e) {
+            SecurityContextHolder.getContext().setAuthentication(null);
+            HttpServletResponse httpServletResponse = (HttpServletResponse) response;
+            httpServletResponse.setStatus(HttpStatus.UNAUTHORIZED.value());
+            log.error("AuthenticationFilter JWT error: {}", e.getMessage());
         } catch (ServletException | IOException e) {
             SecurityContextHolder.getContext().setAuthentication(null);
             HttpServletResponse httpServletResponse = (HttpServletResponse) response;

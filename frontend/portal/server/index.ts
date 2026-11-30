@@ -13,11 +13,12 @@ const startServer = async () => {
     await app.prepare()
     const server = express()
 
-    server.all('*', (req: Request, res: Response) => {
+    // 모든 요청을 Next.js 로 전달한다. (Express 5 에서는 '*' 경로 대신 미들웨어로 처리)
+    server.use((req: Request, res: Response) => {
       return handle(req, res)
     })
 
-    server.listen(port, (err?: any) => {
+    server.listen(port, (err?: Error) => {
       if (err) throw err
       console.log(`> Ready on localhost:${port} - env ${process.env.NODE_ENV}`)
     })

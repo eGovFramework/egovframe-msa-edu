@@ -8,12 +8,12 @@ import { PasswordConfirm } from '@components/Password'
 import { IUserForm, UserInfoDone, UserInfoModified } from '@components/UserInfo'
 import { userService } from '@service'
 import { errorStateSelector, userAtom } from '@stores'
-import produce from 'immer'
+import { produce } from 'immer'
 import { useRouter } from 'next/router'
 import React, { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { useRecoilValue, useSetRecoilState } from 'recoil'
+import { useAtomValue, useSetAtom } from 'jotai'
 
 interface AlertProps extends CustomAlertPrpps {
   message: string
@@ -23,10 +23,10 @@ const UserInfo = () => {
   const router = useRouter()
   const { t } = useTranslation()
 
-  const user = useRecoilValue(userAtom)
-  const setUser = useSetRecoilState(userAtom)
+  const user = useAtomValue(userAtom)
+  const setUser = useSetAtom(userAtom)
 
-  const setErrorState = useSetRecoilState(errorStateSelector)
+  const setErrorState = useSetAtom(errorStateSelector)
 
   const [checkedEmail, setCheckedEmail] = useState<boolean>(false)
   const [modified, setModified] = useState<boolean>(false)

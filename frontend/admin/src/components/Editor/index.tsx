@@ -1,17 +1,23 @@
 import Loader from '@components/Loader'
-import { createStyles, makeStyles, Theme } from '@material-ui/core/styles'
-import React, { useEffect, useRef, useState } from 'react'
+import { Theme } from '@mui/material/styles'
+import { makeStyles } from 'tss-react/mui'
+import dynamic from 'next/dynamic'
+import React from 'react'
 
-const useStyles = makeStyles((theme: Theme) =>
-  createStyles({
-    root: {
-      paddingTop: theme.spacing(1),
-      '& .ck-editor__editable_inline': {
-        minHeight: '200px',
-      },
+// CKEditor 는 브라우저 전용이므로 SSR 에서 제외하고 동적으로 불러온다.
+const ClassicEditorView = dynamic(() => import('./ClassicEditorView'), {
+  ssr: false,
+  loading: () => <Loader />,
+})
+
+const useStyles = makeStyles()((theme: Theme) => ({
+  root: {
+    paddingTop: theme.spacing(1),
+    '& .ck-editor__editable_inline': {
+      minHeight: '200px',
     },
-  }),
-)
+  },
+}))
 
 export interface IEditor {
   contents: string
@@ -20,51 +26,12 @@ export interface IEditor {
 
 const Editor = (props: IEditor) => {
   const { contents, setContents } = props
-  const classes = useStyles()
-  const editorRef = useRef<any>()
-  const [editorLoaded, setEditorLoaded] = useState<boolean>(false)
-  const { CKEditor, ClassicEditor } = editorRef.current || {}
-
-  useEffect(() => {
-    editorRef.current = {
-      CKEditor: require('@ckeditor/ckeditor5-react').CKEditor,
-      ClassicEditor: require('@ckeditor/ckeditor5-build-classic'),
-    }
-
-    setEditorLoaded(true)
-  }, [])
+  const { classes } = useStyles()
 
   return (
-    <>
-      {editorLoaded ? (
-        <div className={classes.root}>
-          <CKEditor
-            editor={ClassicEditor}
-            data={contents}
-            config={{
-              ckfinder: {
-                uploadUrl: `/api/editor`,
-              },
-            }}
-            onReady={(editor: any) => {
-              console.info('editor is ready to use', editor)
-            }}
-            onChange={(event: any, editor: any) => {
-              const chanagedata = editor.getData()
-              setContents(chanagedata)
-            }}
-            onBlur={(event: any, editor: any) => {
-              console.info('Blur.', editor)
-            }}
-            onFocus={(event: any, editor: any) => {
-              console.info('Focus.', editor)
-            }}
-          />
-        </div>
-      ) : (
-        <Loader />
-      )}
-    </>
+    <div className={classes.root}>
+      <ClassicEditorView contents={contents} setContents={setContents} />
+    </div>
   )
 }
 

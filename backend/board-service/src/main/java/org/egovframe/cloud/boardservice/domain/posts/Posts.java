@@ -1,8 +1,8 @@
 package org.egovframe.cloud.boardservice.domain.posts;
 
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import java.util.ArrayList;
+import java.util.List;
+
 import org.egovframe.cloud.boardservice.domain.board.Board;
 import org.egovframe.cloud.boardservice.domain.comment.Comment;
 import org.egovframe.cloud.boardservice.domain.user.User;
@@ -12,9 +12,17 @@ import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
-import javax.persistence.*;
-import java.util.ArrayList;
-import java.util.List;
+import javax.persistence.Column;
+import javax.persistence.EmbeddedId;
+import javax.persistence.Entity;
+import javax.persistence.FetchType;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.MapsId;
+import javax.persistence.OneToMany;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 /**
  * org.egovframe.cloud.boardservice.domain.posts.Posts
@@ -100,7 +108,7 @@ public class Posts extends BaseEntity {
      * 생성자 엔티티
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "createdBy", referencedColumnName = "userId", insertable = false, updatable = false)
+    @JoinColumn(name = "created_by", referencedColumnName = "userId", insertable = false, updatable = false)
     private User creator;
 
     /**

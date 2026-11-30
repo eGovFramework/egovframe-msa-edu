@@ -14,11 +14,10 @@ export type SelectType = {
   selectedValue: ValueType
 }
 
-interface SelectBoxProps
-  extends React.DetailedHTMLProps<
-    React.SelectHTMLAttributes<HTMLSelectElement>,
-    HTMLSelectElement
-  > {
+interface SelectBoxProps extends React.DetailedHTMLProps<
+  React.SelectHTMLAttributes<HTMLSelectElement>,
+  HTMLSelectElement
+> {
   options: OptionsType[]
   customHandleChange?: (e: React.ChangeEvent<HTMLSelectElement>) => void
 }
@@ -27,8 +26,9 @@ const SelectBox = forwardRef<SelectType, SelectBoxProps>(
   (props: SelectBoxProps, ref) => {
     const { options, customHandleChange, ...rest } = props
 
-    const [selectedState, setSelectedState] =
-      useState<ValueType | undefined>(undefined)
+    const [selectedState, setSelectedState] = useState<ValueType | undefined>(
+      undefined,
+    )
 
     useEffect(() => {
       if (options.length > 0) {

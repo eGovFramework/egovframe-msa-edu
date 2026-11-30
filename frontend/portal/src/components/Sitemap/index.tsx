@@ -1,13 +1,13 @@
 import ActiveLink from '@components/ActiveLink'
-import Hidden from '@material-ui/core/Hidden'
-import IconButton from '@material-ui/core/IconButton'
-import KeyboardArrowDownIcon from '@material-ui/icons/KeyboardArrowDown'
-import KeyboardArrowUpIcon from '@material-ui/icons/KeyboardArrowUp'
+import Hidden from '@components/Hidden'
+import IconButton from '@mui/material/IconButton'
+import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
+import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp'
 import { currentMenuStateAtom, ISideMenu, menuStateAtom } from '@stores'
 import { translateToLang } from '@utils'
 import React, { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useRecoilValue } from 'recoil'
+import { useAtomValue } from 'jotai'
 
 const renderSitemap = (
   item: ISideMenu,
@@ -41,8 +41,8 @@ const renderSitemap = (
 }
 
 const Sitemap = () => {
-  const menus = useRecoilValue(menuStateAtom)
-  const currentMenu = useRecoilValue(currentMenuStateAtom)
+  const menus = useAtomValue(menuStateAtom)
+  const currentMenu = useAtomValue(currentMenuStateAtom)
   const { i18n } = useTranslation()
 
   const [collapseItem, setCollapseItem] = useState<ValueType>(
@@ -108,6 +108,7 @@ const Sitemap = () => {
                             onClick={e =>
                               handleChevronClick(e, item, isActive(item.id))
                             }
+                            size="large"
                           >
                             {isActive(item.id) ? (
                               <KeyboardArrowUpIcon />
@@ -121,7 +122,7 @@ const Sitemap = () => {
                           ? renderSitemap(item, i18n.language, currentMenu)
                           : null}
                       </Hidden>
-                      <Hidden xsDown>
+                      <Hidden smDown>
                         {renderSitemap(item, i18n.language, currentMenu)}
                       </Hidden>
                     </li>

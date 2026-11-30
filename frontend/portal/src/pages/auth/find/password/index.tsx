@@ -1,15 +1,16 @@
 import ValidationAlert from '@components/ValidationAlert'
-import CircularProgress from '@material-ui/core/CircularProgress'
-import { makeStyles, Theme } from '@material-ui/core/styles'
-import Alert from '@material-ui/lab/Alert'
+import CircularProgress from '@mui/material/CircularProgress'
+import { Theme } from '@mui/material/styles'
+import { makeStyles } from 'tss-react/mui'
+import Alert from '@mui/material/Alert'
 import { userService } from '@service'
-import { format } from '@utils'
+import { EMAIL_PATTERN, format } from '@utils'
 import { useRouter } from 'next/router'
 import React, { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
-const useStyles = makeStyles((theme: Theme) => ({
+const useStyles = makeStyles()((theme: Theme) => ({
   alert: {
     marginTop: theme.spacing(2),
   },
@@ -37,7 +38,7 @@ interface IUserPasswordForm {
 
 const FindPassword = () => {
   const router = useRouter()
-  const classes = useStyles()
+  const { classes } = useStyles()
   const { t } = useTranslation()
 
   const [requestChange, setRequestChange] = useState<boolean>(false)
@@ -152,8 +153,7 @@ const FindPassword = () => {
                     message: format(t('valid.maxlength.format'), [50]),
                   },
                   pattern: {
-                    value:
-                      /^([\w-]+(?:\.[\w-]+)*)@((?:[\w-]+\.)*\w[\w-]{0,66})\.([a-z]{2,6}(?:\.[a-z]{2})?)$/i,
+                    value: EMAIL_PATTERN,
                     message: t('valid.email.pattern'),
                   },
                 }}

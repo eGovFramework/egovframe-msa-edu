@@ -1,15 +1,22 @@
 package org.egovframe.cloud.boardservice.domain.comment;
 
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
 import org.egovframe.cloud.boardservice.domain.posts.Posts;
 import org.egovframe.cloud.boardservice.domain.user.User;
 import org.egovframe.cloud.servlet.domain.BaseEntity;
 import org.hibernate.annotations.DynamicInsert;
 import org.hibernate.annotations.DynamicUpdate;
 
-import javax.persistence.*;
+import javax.persistence.Column;
+import javax.persistence.EmbeddedId;
+import javax.persistence.Entity;
+import javax.persistence.FetchType;
+import javax.persistence.JoinColumn;
+import javax.persistence.JoinColumns;
+import javax.persistence.ManyToOne;
+import javax.persistence.MapsId;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 /**
  * org.egovframe.cloud.boardservice.domain.comment.Comment
@@ -81,7 +88,7 @@ public class Comment extends BaseEntity {
      * 생성자 엔티티
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "createdBy", referencedColumnName = "userId", insertable = false, updatable = false)
+    @JoinColumn(name = "created_by", referencedColumnName = "userId", insertable = false, updatable = false)
     private User creator;
 
     /**

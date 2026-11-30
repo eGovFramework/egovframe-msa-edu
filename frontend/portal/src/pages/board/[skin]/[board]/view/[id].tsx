@@ -30,7 +30,7 @@ import React, {
   useState,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useRecoilValue, useSetRecoilState } from 'recoil'
+import { useAtomValue, useSetAtom } from 'jotai'
 import CustomAlert, { CustomAlertPrpps } from '@components/CustomAlert'
 
 interface AlertProps extends CustomAlertPrpps {
@@ -47,11 +47,11 @@ const BoardView = (props: BaordViewProps) => {
   const router = useRouter()
   const { t } = useTranslation()
 
-  const user = useRecoilValue(userAtom)
+  const user = useAtomValue(userAtom)
 
   const replyRef = createRef<EditCommentsType>()
 
-  const setErrorState = useSetRecoilState(errorStateSelector)
+  const setErrorState = useSetAtom(errorStateSelector)
 
   const [customAlert, setCustomAlert] = useState<AlertProps | undefined>({
     open: false,
@@ -265,7 +265,10 @@ const BoardView = (props: BaordViewProps) => {
           </dl>
           <dl>
             <dt>{t('common.written_date')}</dt>
-            <dd>{post.createdDate && dateFormat(new Date(post.createdDate), 'yyyy-MM-dd')}</dd>
+            <dd>
+              {post.createdDate &&
+                dateFormat(new Date(post.createdDate), 'yyyy-MM-dd')}
+            </dd>
           </dl>
           <dl>
             <dt>{t('common.read_count')}</dt>

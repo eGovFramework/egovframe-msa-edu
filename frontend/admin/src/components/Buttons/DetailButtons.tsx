@@ -1,37 +1,36 @@
 import React, { useEffect, useState } from 'react'
 
-import { createStyles, makeStyles, Theme } from '@material-ui/core/styles'
-import Box from '@material-ui/core/Box'
-import Button from '@material-ui/core/Button'
-import { Color } from '@material-ui/lab/Alert'
+import { Theme } from '@mui/material/styles'
+import { makeStyles } from 'tss-react/mui'
+import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
+import { AlertColor } from '@mui/material/Alert'
 import { useTranslation } from 'react-i18next'
 import { ConfirmPopover } from '@components/Confirm'
 import { useSnackbar } from 'notistack'
 import { detailButtonsSnackAtom } from '@stores'
-import { useRecoilState } from 'recoil'
+import { useAtom } from 'jotai'
 
-const useStyles = makeStyles((theme: Theme) =>
-  createStyles({
-    root: {
-      flexGrow: 1,
-    },
-    container: {
-      display: 'flex',
+const useStyles = makeStyles()((theme: Theme) => ({
+  root: {
+    flexGrow: 1,
+  },
+  container: {
+    display: 'flex',
+    margin: theme.spacing(1),
+    justifyContent: 'center',
+    '& .MuiButton-root': {
       margin: theme.spacing(1),
-      justifyContent: 'center',
-      '& .MuiButton-root': {
-        margin: theme.spacing(1),
-      },
     },
-    backdrop: {
-      zIndex: theme.zIndex.drawer + 1,
-      color: '#fff',
-    },
-  }),
-)
+  },
+  backdrop: {
+    zIndex: theme.zIndex.drawer + 1,
+    color: '#fff',
+  },
+}))
 
 export interface ISnackProps {
-  severity: Color
+  severity: AlertColor
   message: string
 }
 
@@ -46,11 +45,11 @@ const DetailButtons: React.FC<IDetailButtonProps> = ({
   handleSave,
   saveMessages,
 }) => {
-  const classes = useStyles()
+  const { classes } = useStyles()
   const { t } = useTranslation()
   const { enqueueSnackbar } = useSnackbar()
 
-  const [isSuccessSnackBar, setSuccessSnackBar] = useRecoilState(
+  const [isSuccessSnackBar, setSuccessSnackBar] = useAtom(
     detailButtonsSnackAtom,
   )
   const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null)
@@ -81,7 +80,7 @@ const DetailButtons: React.FC<IDetailButtonProps> = ({
     <>
       <Box className={classes.container}>
         {handleList && (
-          <Button variant="contained" onClick={handleList} color="default">
+          <Button variant="contained" onClick={handleList}>
             {t('label.button.list')}
           </Button>
         )}

@@ -1,15 +1,15 @@
 package org.egovframe.cloud.userservice.service.user;
 
-import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
-import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
-import com.google.api.client.http.HttpTransport;
-import com.google.api.client.http.javanet.NetHttpTransport;
-import com.google.api.client.json.gson.GsonFactory;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import java.io.IOException;
+import java.security.GeneralSecurityException;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
 import org.egovframe.cloud.common.domain.Role;
 import org.egovframe.cloud.common.dto.RequestDto;
 import org.egovframe.cloud.common.exception.BusinessException;
@@ -17,18 +17,37 @@ import org.egovframe.cloud.common.exception.BusinessMessageException;
 import org.egovframe.cloud.common.exception.dto.ErrorCode;
 import org.egovframe.cloud.common.service.AbstractService;
 import org.egovframe.cloud.common.util.LogUtil;
-import org.egovframe.cloud.userservice.api.user.dto.*;
+import org.egovframe.cloud.userservice.api.user.dto.SocialUserResponseDto;
+import org.egovframe.cloud.userservice.api.user.dto.UserFindPasswordSaveRequestDto;
+import org.egovframe.cloud.userservice.api.user.dto.UserFindPasswordUpdateRequestDto;
+import org.egovframe.cloud.userservice.api.user.dto.UserJoinRequestDto;
+import org.egovframe.cloud.userservice.api.user.dto.UserListResponseDto;
+import org.egovframe.cloud.userservice.api.user.dto.UserLoginRequestDto;
+import org.egovframe.cloud.userservice.api.user.dto.UserPasswordUpdateRequestDto;
+import org.egovframe.cloud.userservice.api.user.dto.UserResponseDto;
+import org.egovframe.cloud.userservice.api.user.dto.UserSaveRequestDto;
+import org.egovframe.cloud.userservice.api.user.dto.UserUpdateInfoRequestDto;
+import org.egovframe.cloud.userservice.api.user.dto.UserUpdateRequestDto;
+import org.egovframe.cloud.userservice.api.user.dto.UserVerifyRequestDto;
 import org.egovframe.cloud.userservice.config.UserPasswordChangeEmailTemplate;
 import org.egovframe.cloud.userservice.config.dto.SocialUser;
 import org.egovframe.cloud.userservice.domain.log.LoginLog;
 import org.egovframe.cloud.userservice.domain.log.LoginLogRepository;
-import org.egovframe.cloud.userservice.domain.user.*;
-import org.egovframe.cloud.userservice.api.user.dto.SocialUserResponseDto;
+import org.egovframe.cloud.userservice.config.RefreshTokenHashUtil;
+import org.egovframe.cloud.userservice.domain.user.User;
+import org.egovframe.cloud.userservice.domain.user.UserFindPassword;
+import org.egovframe.cloud.userservice.domain.user.UserFindPasswordRepository;
+import org.egovframe.cloud.userservice.domain.user.UserRepository;
+import org.egovframe.cloud.userservice.domain.user.UserStateCode;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.*;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.security.core.GrantedAuthority;
@@ -45,14 +64,20 @@ import org.springframework.web.client.RestTemplate;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
+import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
+import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
+import com.google.api.client.http.HttpTransport;
+import com.google.api.client.http.javanet.NetHttpTransport;
+import com.google.api.client.json.gson.GsonFactory;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
 import javax.mail.MessagingException;
 import javax.mail.internet.MimeMessage;
 import javax.servlet.http.HttpServletRequest;
-import java.io.IOException;
-import java.security.GeneralSecurityException;
-import java.time.LocalDateTime;
-import java.util.*;
-import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * org.egovframe.cloud.userservice.service.user.UserService
@@ -165,7 +190,7 @@ public class UserService extends AbstractService implements UserDetailsService {
         User user = userRepository.findByUserId(userId)
                 .orElseThrow(() -> new UsernameNotFoundException(getMessage("err.user.notexists")));
 
-        user.updateRefreshToken(updateRefreshToken);
+        user.updateRefreshToken(RefreshTokenHashUtil.hash(updateRefreshToken));
 
         return user.getRoleKey();
     }
@@ -177,7 +202,7 @@ public class UserService extends AbstractService implements UserDetailsService {
      * @return
      */
     public User findByRefreshToken(String refreshToken) {
-        return userRepository.findByRefreshToken(refreshToken)
+        return userRepository.findByRefreshToken(RefreshTokenHashUtil.hash(refreshToken))
                 .orElseThrow(() -> new UsernameNotFoundException(getMessage("err.user.notexists")));
     }
 
@@ -219,7 +244,7 @@ public class UserService extends AbstractService implements UserDetailsService {
     }
 
     /**
-     * SecurityConfig > configure > UserDetailsService 메소드에서 호출된다.
+     * Spring Security(DaoAuthenticationProvider) 에서 호출된다.
      * 스프링 시큐리티에 의해 로그인 대상 사용자의 패스워드와 권한 정보를 DB에서 조회하여 UserDetails 를 리턴한다.
      *
      * @param email
@@ -247,7 +272,7 @@ public class UserService extends AbstractService implements UserDetailsService {
         ArrayList<GrantedAuthority> authorities = new ArrayList<>();
         authorities.add(new SimpleGrantedAuthority(user.getRoleKey()));
 
-        if (user.isSocialUser() && user.getEncryptedPassword() == null || "".equals(user.getEncryptedPassword())) { // 소셜 회원이고 비밀번호가 등록되지 않은 경우
+        if (user.isSocialUser() && (user.getEncryptedPassword() == null || "".equals(user.getEncryptedPassword()))) { // 소셜 회원이고 비밀번호가 등록되지 않은 경우
             return new SocialUser(user.getEmail(), authorities);
         } else {
             return new org.springframework.security.core.userdetails.User(user.getEmail(), user.getEncryptedPassword(), authorities);
@@ -264,13 +289,13 @@ public class UserService extends AbstractService implements UserDetailsService {
      */
     @Transactional
     public void loginCallback(Long siteId, String email, Boolean successAt, String failContent) {
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new IllegalArgumentException(getMessage("err.user.notexists")));
+        // 가입되지 않은 이메일로도 로그인 실패 후처리가 들어온다.
+        Optional<User> user = userRepository.findByEmail(email);
 
         if (Boolean.TRUE.equals(successAt)) {
-            user.successLogin();
+            user.ifPresent(User::successLogin);
         } else {
-            user.failLogin();
+            user.ifPresent(User::failLogin);
         }
 
         // 로그인 로그 입력
@@ -372,7 +397,8 @@ public class UserService extends AbstractService implements UserDetailsService {
 
             userFindPasswordRepository.save(userFindPassword);
 
-            log.info("end send change password email - emailAddr: " + emailAddr + ", tokenValue: " + tokenValue);
+            // 재설정 토큰(tokenValue)은 비밀번호 재설정을 인가하는 비밀값이므로 로그로 남기지 않는다 (CWE-532).
+            log.info("end send change password email: " + emailAddr);
         } catch (MessagingException e) {
             String errorMessage = getMessage("err.user.find.password");
             log.error(errorMessage + ": " + e.getMessage());

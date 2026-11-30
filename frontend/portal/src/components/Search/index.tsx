@@ -3,7 +3,7 @@ import useInputs from '@hooks/useInputs'
 import { conditionAtom, conditionSelector, conditionValue } from '@stores'
 import React, { createRef, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useRecoilValue, useSetRecoilState } from 'recoil'
+import { useAtomValue, useSetAtom } from 'jotai'
 
 interface SearchProps {
   options?: OptionsType[]
@@ -27,8 +27,8 @@ const Search = (props: SearchProps) => {
   } = props
   const { t, i18n } = useTranslation()
 
-  const setValue = useSetRecoilState(conditionSelector(conditionKey))
-  const conditionState = useRecoilValue(conditionAtom(conditionKey))
+  const setValue = useSetAtom(conditionSelector(conditionKey))
+  const conditionState = useAtomValue(conditionAtom(conditionKey))
 
   const searchText = useInputs(conditionState?.keyword || '')
   const conditionRef = createRef<SelectType>()
@@ -50,8 +50,8 @@ const Search = (props: SearchProps) => {
 
   const search = useCallback(() => {
     setValue({
-      keywordType: conditionRef.current?.selectedValue,
-      keyword: searchText.value,
+      keywordType: conditionRef.current?.selectedValue as string,
+      keyword: searchText.value as string,
       ...customKeyword,
     })
     handleSearch()
@@ -71,8 +71,8 @@ const Search = (props: SearchProps) => {
 
   const handleKeyUp = (event: React.KeyboardEvent<HTMLElement>) => {
     /* setValue({
-      keywordType: conditionRef.current?.selectedValue,
-      keyword: searchText.value,
+      keywordType: conditionRef.current?.selectedValue as string,
+      keyword: searchText.value as string,
       customKeyword,
     }) */
   }

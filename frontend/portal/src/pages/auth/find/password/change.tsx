@@ -1,6 +1,7 @@
 import { DLWrapper } from '@components/WriteDLFields'
-import { makeStyles, Theme } from '@material-ui/core/styles'
-import Alert from '@material-ui/lab/Alert'
+import { Theme } from '@mui/material/styles'
+import { makeStyles } from 'tss-react/mui'
+import Alert from '@mui/material/Alert'
 import { userService } from '@service'
 import { format, isValidPassword } from '@utils'
 import { GetServerSideProps } from 'next'
@@ -9,7 +10,7 @@ import React, { createRef, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
-const useStyles = makeStyles((theme: Theme) => ({
+const useStyles = makeStyles()((theme: Theme) => ({
   alert: {
     marginTop: theme.spacing(2),
   },
@@ -28,7 +29,7 @@ interface ChangePasswordProps {
 
 const ChangePassword = ({ tokenValue, valid }: ChangePasswordProps) => {
   const router = useRouter()
-  const classes = useStyles()
+  const { classes } = useStyles()
   const { t } = useTranslation()
 
   const passwordRef = createRef<HTMLInputElement>()

@@ -1,8 +1,7 @@
 package org.egovframe.cloud.reserverequestservice.service;
 
 import java.time.LocalDateTime;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+
 import org.egovframe.cloud.common.config.GlobalConstant;
 import org.egovframe.cloud.common.dto.AttachmentEntityMessage;
 import org.egovframe.cloud.common.exception.BusinessMessageException;
@@ -26,7 +25,11 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.ReactiveSecurityContextHolder;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 import org.springframework.transaction.annotation.Transactional;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
@@ -66,19 +69,18 @@ public class ReserveService extends ReactiveAbstractService {
      */
     public Mono<ReserveResponseDto> create(ReserveSaveRequestDto saveRequestDto) {
         return Mono.just(saveRequestDto)
-            .flatMap(dto -> Mono.just(dto.createRequestReserve()))
             .zipWith(getUserId())
-            .flatMap(tuple -> {
-                tuple.getT1().setCreatedInfo(LocalDateTime.now(), tuple.getT2());
-                return Mono.just(tuple.getT1());
+            .map(tuple -> {
+                ReserveSaveRequestDto dto = tuple.getT1();
+                dto.applyReserveOwner(tuple.getT2());
+                return dto.createRequestReserve();
+            })
+            .flatMap(reserve -> {
+                reserve.setCreatedInfo(LocalDateTime.now(), reserve.getUserId());
+                return Mono.just(reserve);
             })
             .flatMap(reserveRepository::insert)
-            .doOnNext(reserve -> sendAttachmentEntityInfo(streamBridge,
-                AttachmentEntityMessage.builder()
-                    .attachmentCode(reserve.getAttachmentCode())
-                    .entityName(reserve.getClass().getName())
-                    .entityId(reserve.getReserveId())
-                    .build()))
+            .doOnNext(this::sendAttachmentEvent)
             .flatMap(this::convertReserveResponseDto);
     }
 
@@ -125,12 +127,40 @@ public class ReserveService extends ReactiveAbstractService {
      */
     public Mono<ReserveResponseDto> save(ReserveSaveRequestDto saveRequestDto) {
         return Mono.just(saveRequestDto)
+            .zipWith(getUserId())
+            .map(tuple -> {
+                ReserveSaveRequestDto dto = tuple.getT1();
+                dto.applyReserveOwner(tuple.getT2());
+                return dto;
+            })
             .flatMap(this::validate)
             .onErrorResume(throwable -> Mono.error(throwable))
-            .flatMap(dto -> Mono.just(dto.createApproveReserve())).zipWith(getUserId())
-            .flatMap(tuple -> Mono.just(tuple.getT1().setCreatedInfo(LocalDateTime.now(), tuple.getT2())))
+            .map(ReserveSaveRequestDto::createApproveReserve)
+            .flatMap(reserve -> {
+                reserve.setCreatedInfo(LocalDateTime.now(), reserve.getUserId());
+                return Mono.just(reserve);
+            })
             .flatMap(reserveRepository::insert)
+            .doOnNext(this::sendAttachmentEvent)
             .flatMap(this::convertReserveResponseDto);
+    }
+
+    /**
+     * 첨부파일을 예약 정보에 연결하기 위해 이벤트 메시지 발행
+     *
+     * @param reserve 저장된 예약
+     */
+    private void sendAttachmentEvent(Reserve reserve) {
+        if (!StringUtils.hasText(reserve.getAttachmentCode())) {
+            return;
+        }
+
+        sendAttachmentEntityInfo(streamBridge,
+            AttachmentEntityMessage.builder()
+                .attachmentCode(reserve.getAttachmentCode())
+                .entityName(reserve.getClass().getName())
+                .entityId(reserve.getReserveId())
+                .build());
     }
 
     /**

@@ -1,9 +1,14 @@
 spring:
   application:
     name: reserve-request-service
+  # 테스트는 R2dbcConfig(ConnectionFactoryInitializer + schema-h2.sql)로 스키마를 만든다.
+  # Spring Boot 2.7 의 R2DBC 스크립트 초기화는 직접 생성한 H2ConnectionFactory 의 DB 종류를 판별하지 못하므로 끈다.
+  sql:
+    init:
+      mode: never
 
   datasource:
-    url: jdbc:h2:mem:testdb;MODE=MYSQL;DB_CLOSE_DELAY=-1;DATABASE_TO_UPPER=false
+    url: jdbc:h2:mem:testdb;MODE=MYSQL;DB_CLOSE_DELAY=-1;DATABASE_TO_UPPER=false;NON_KEYWORDS=USER,VALUE,AUTHORIZATION
     username: sa
     password: 
     driver-class-name: org.h2.Driver
@@ -33,7 +38,7 @@ messages:
 
 # jwt token
 token:
-  secret: egovframe_user_token
+  secret: egovframe-msa-jwt-shared-secret-minimum-256-bits-for-hmac-sha256
 
 # ftp server
 ftp:

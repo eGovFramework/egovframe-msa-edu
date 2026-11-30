@@ -4,46 +4,45 @@ import { GRID_PAGE_SIZE } from '@constants'
 import usePage from '@hooks/usePage'
 import useSearchTypes from '@hooks/useSearchType'
 import { convertStringToDateFormat } from '@libs/date'
-import Box from '@material-ui/core/Box'
-import Link from '@material-ui/core/Link'
-import MenuItem from '@material-ui/core/MenuItem'
-import { createStyles, makeStyles, Theme } from '@material-ui/core/styles'
-import TextField from '@material-ui/core/TextField'
-import Typography from '@material-ui/core/Typography'
+import Box from '@mui/material/Box'
+import Link from '@mui/material/Link'
+import MenuItem from '@mui/material/MenuItem'
+import { Theme } from '@mui/material/styles'
+import { makeStyles } from 'tss-react/mui'
+import TextField from '@mui/material/TextField'
+import Typography from '@mui/material/Typography'
 import {
+  GridRenderCellParams,
   GridCellParams,
   GridColDef,
-  GridValueFormatterParams,
-  GridValueGetterParams,
-} from '@material-ui/data-grid'
+} from '@mui/x-data-grid'
 import { ICode, ILocation, locationService, reserveItemService } from '@service'
 import { conditionAtom, conditionValue, errorStateSelector } from '@stores'
 import { Page, rownum } from '@utils'
 import { GetServerSideProps } from 'next'
 import { useRouter } from 'next/router'
 import React, { useCallback, useMemo, useState } from 'react'
-import { TFunction, useTranslation } from 'react-i18next'
-import { useRecoilValue, useSetRecoilState } from 'recoil'
+import { TFunction } from 'i18next'
+import { useTranslation } from 'react-i18next'
+import { useAtomValue, useSetAtom } from 'jotai'
 import { reserveService } from 'src/service/Reserve'
 
 // material-ui style
-const useStyles = makeStyles((theme: Theme) =>
-  createStyles({
-    root: {
-      flexGrow: 1,
-      '& .MuiOutlinedInput-input': {
-        padding: theme.spacing(1),
-      },
-    },
-    search: {
+const useStyles = makeStyles()((theme: Theme) => ({
+  root: {
+    flexGrow: 1,
+    '& .MuiOutlinedInput-input': {
       padding: theme.spacing(1),
-      textAlign: 'center',
-      width: '10vw',
-      maxWidth: 100,
-      minWidth: 80,
     },
-  }),
-)
+  },
+  search: {
+    padding: theme.spacing(1),
+    textAlign: 'center',
+    width: '10vw',
+    maxWidth: 100,
+    minWidth: 80,
+  },
+}))
 const conditionKey = 'reserve'
 
 type ColumnType = (
@@ -65,8 +64,12 @@ const getColumns: ColumnType = (props, data, handleUpdate, toggleIsUse, t) => {
       align: 'center',
       width: 80,
       sortable: false,
-      valueGetter: (params: GridValueGetterParams) =>
-        rownum(data, params.api.getRowIndex(params.id), 'asc'),
+      renderCell: (params: GridRenderCellParams) =>
+        rownum(
+          data,
+          params.api.getRowIndexRelativeToVisibleRows(params.id),
+          'asc',
+        ),
     },
     {
       field: 'locationId',
@@ -105,7 +108,7 @@ const getColumns: ColumnType = (props, data, handleUpdate, toggleIsUse, t) => {
       renderCell: (params: GridCellParams) => (
         <Typography>
           <Link href={`/reserve/${params.row.reserveId}`} variant="body2">
-            {params.value}
+            {String(params.value)}
           </Link>
         </Typography>
       ),
@@ -143,11 +146,8 @@ const getColumns: ColumnType = (props, data, handleUpdate, toggleIsUse, t) => {
       align: 'center',
       sortable: false,
       flex: 1,
-      valueFormatter: (params: GridValueFormatterParams) =>
-        convertStringToDateFormat(
-          params.value as string,
-          'yyyy-MM-dd HH:mm:ss',
-        ),
+      valueFormatter: (value: any) =>
+        convertStringToDateFormat(value as string, 'yyyy-MM-dd HH:mm:ss'),
     },
   ]
 }
@@ -160,19 +160,19 @@ interface ReserveListProps {
 
 const Reserve = (props: ReserveListProps) => {
   const { locations, categories } = props
-  const classes = useStyles()
+  const { classes } = useStyles()
   const { t } = useTranslation()
   const router = useRouter()
 
   //조회조건 상태관리
-  const keywordState = useRecoilValue(conditionAtom(conditionKey))
+  const keywordState = useAtomValue(conditionAtom(conditionKey))
   const [customKeyword, setCustomKeyword] = useState<conditionValue | null>({
     locationId: keywordState?.locationId || '0',
     categoryId: keywordState?.categoryId || 'all',
   })
   const { page, setPageValue } = usePage(conditionKey)
   // 에러 상태관리
-  const setErrorState = useSetRecoilState(errorStateSelector)
+  const setErrorState = useSetAtom(errorStateSelector)
 
   //조회조건 select items
   const searchTypes = useSearchTypes([

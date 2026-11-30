@@ -1,10 +1,10 @@
 import { pageAtom, pageSelector } from '@stores'
 import { useState } from 'react'
-import { useRecoilValue, useSetRecoilState } from 'recoil'
+import { useAtomValue, useSetAtom } from 'jotai'
 
 export default function usePage(conditionKey: string, initPage: number = 0) {
-  const pageState = useRecoilValue(pageAtom(conditionKey))
-  const setValue = useSetRecoilState(pageSelector(conditionKey))
+  const pageState = useAtomValue(pageAtom(conditionKey))
+  const setValue = useSetAtom(pageSelector(conditionKey))
 
   const [page, setPage] = useState<number>(pageState || initPage)
 

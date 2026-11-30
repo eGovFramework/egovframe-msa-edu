@@ -1,19 +1,18 @@
-import IconButton from '@material-ui/core/IconButton'
-import { createStyles, makeStyles, Theme } from '@material-ui/core/styles'
-import ClearIcon from '@material-ui/icons/Clear'
+import IconButton from '@mui/material/IconButton'
+import { Theme } from '@mui/material/styles'
+import { makeStyles } from 'tss-react/mui'
+import ClearIcon from '@mui/icons-material/Clear'
 import { fileService, IAttachmentResponse } from '@service'
 import { formatBytes } from '@utils'
-import produce from 'immer'
+import { produce } from 'immer'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 
-const useStyles = makeStyles((theme: Theme) =>
-  createStyles({
-    icon: {
-      padding: '0px 12px',
-    },
-  }),
-)
+const useStyles = makeStyles()((theme: Theme) => ({
+  icon: {
+    padding: '0px 12px',
+  },
+}))
 
 interface AttachListProps {
   data: IAttachmentResponse[]
@@ -23,7 +22,7 @@ interface AttachListProps {
 
 const AttachList = (props: AttachListProps) => {
   const { data, setData, readonly } = props
-  const classes = useStyles()
+  const { classes } = useStyles()
   const { t } = useTranslation()
 
   const handleDelete = (item: IAttachmentResponse) => {
@@ -55,6 +54,7 @@ const AttachList = (props: AttachListProps) => {
                   onClick={(e: React.MouseEvent) => {
                     handleDelete(file)
                   }}
+                  size="large"
                 >
                   <ClearIcon fontSize="inherit" />
                 </IconButton>

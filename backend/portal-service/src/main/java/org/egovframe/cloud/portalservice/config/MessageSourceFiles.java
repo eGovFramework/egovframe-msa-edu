@@ -1,10 +1,17 @@
 package org.egovframe.cloud.portalservice.config;
 
-import lombok.extern.slf4j.Slf4j;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.nio.file.FileAlreadyExistsException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Properties;
+
 import org.egovframe.cloud.portalservice.domain.message.Message;
 import org.egovframe.cloud.portalservice.domain.message.MessageRepository;
-import org.egovframe.cloud.portalservice.utils.FileStorageUtils;
-import org.egovframe.cloud.portalservice.utils.FtpClientDto;
 import org.egovframe.cloud.portalservice.utils.StorageUtils;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.core.env.Environment;
@@ -12,16 +19,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
 import javax.annotation.PostConstruct;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.nio.file.FileAlreadyExistsException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Properties;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * org.egovframe.cloud.portalservice.config.MessageSourceFileCreate
@@ -72,7 +70,7 @@ public class MessageSourceFiles {
         // 메시지 폴더 경로
         final String fileMessagesDirectory = StringUtils.cleanPath(environment.getProperty("file.directory") + "/messages");
         try {
-            Files.createDirectory(Paths.get(fileMessagesDirectory).toAbsolutePath().normalize());
+            Files.createDirectories(Paths.get(fileMessagesDirectory).toAbsolutePath().normalize());
         } catch (FileAlreadyExistsException e) {
             log.info("메시지 폴더 경로에 파일이나 디렉토리가 이미 존재");
         } catch (IOException e) {
@@ -101,12 +99,11 @@ public class MessageSourceFiles {
 
             try (FileOutputStream out = new FileOutputStream(propFile)) {
                 prop.store(out, "messages");
+                // 저장에 성공한 파일만 업로드 대상에 담는다
+                files.add(propFile);
             } catch (IOException e) {
                 log.error("Messages FileOutputStream IOException", e);
             }
-
-            // files
-            files.add(propFile);
         }
 
         String ftpEnabled = environment.getProperty("ftp.enabled");

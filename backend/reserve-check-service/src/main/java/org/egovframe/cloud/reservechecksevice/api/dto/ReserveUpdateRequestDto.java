@@ -1,12 +1,14 @@
 package org.egovframe.cloud.reservechecksevice.api.dto;
 
 import java.time.LocalDateTime;
+
+import org.egovframe.cloud.reservechecksevice.validator.annotation.ReserveSaveValid;
+
 import javax.validation.constraints.NotNull;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
-import org.egovframe.cloud.reservechecksevice.validator.annotation.ReserveSaveValid;
 
 /**
  * org.egovframe.cloud.reservechecksevice.api.dto.ReserveUpdateRequestDto

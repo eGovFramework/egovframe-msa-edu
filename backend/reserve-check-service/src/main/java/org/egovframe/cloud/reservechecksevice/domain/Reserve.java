@@ -1,13 +1,7 @@
 package org.egovframe.cloud.reservechecksevice.domain;
 
 import java.time.LocalDateTime;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import lombok.ToString;
-import lombok.With;
-import org.egovframe.cloud.common.exception.BusinessMessageException;
+
 import org.egovframe.cloud.reactive.domain.BaseEntity;
 import org.egovframe.cloud.reservechecksevice.api.dto.ReserveUpdateRequestDto;
 import org.egovframe.cloud.reservechecksevice.client.dto.UserResponseDto;
@@ -15,6 +9,13 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.Transient;
 import org.springframework.data.relational.core.mapping.Column;
 import org.springframework.data.relational.core.mapping.Table;
+
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
+import lombok.With;
 
 /**
  * org.egovframe.cloud.reservechecksevice.domain.Reserve
@@ -165,12 +166,9 @@ public class Reserve extends BaseEntity {
     }
 
     /**
-     * 예약 정보 업데이트
-     *
-     * @param updateRequestDto
-     * @return
+     * 예약 정보 업데이트 (관리자)
      */
-    public Reserve update(ReserveUpdateRequestDto updateRequestDto) {
+    public Reserve updateByAdmin(ReserveUpdateRequestDto updateRequestDto) {
         this.reserveQty = updateRequestDto.getReserveQty();
         this.reservePurposeContent = updateRequestDto.getReservePurposeContent();
         this.attachmentCode = updateRequestDto.getAttachmentCode();
@@ -180,6 +178,28 @@ public class Reserve extends BaseEntity {
         this.userEmail = updateRequestDto.getUserEmail();
         this.userContactNo = updateRequestDto.getUserContactNo();
         return this;
+    }
+
+    /**
+     * 예약 정보 업데이트 (일반 사용자 — 소유자 userId 유지)
+     */
+    public Reserve updateForUser(ReserveUpdateRequestDto updateRequestDto) {
+        this.reserveQty = updateRequestDto.getReserveQty();
+        this.reservePurposeContent = updateRequestDto.getReservePurposeContent();
+        this.attachmentCode = updateRequestDto.getAttachmentCode();
+        this.reserveStartDate = updateRequestDto.getReserveStartDate();
+        this.reserveEndDate = updateRequestDto.getReserveEndDate();
+        this.userEmail = updateRequestDto.getUserEmail();
+        this.userContactNo = updateRequestDto.getUserContactNo();
+        return this;
+    }
+
+    /**
+     * @deprecated {@link #updateByAdmin(ReserveUpdateRequestDto)} 또는 {@link #updateForUser(ReserveUpdateRequestDto)} 사용
+     */
+    @Deprecated
+    public Reserve update(ReserveUpdateRequestDto updateRequestDto) {
+        return updateByAdmin(updateRequestDto);
     }
 
     /**
@@ -214,11 +234,20 @@ public class Reserve extends BaseEntity {
         return ReserveStatus.DONE.isEquals(this.reserveStatusId);
     }
 
-    public Reserve updateStatusCancel(String reason, String errorMessage) {
-        if (isDone()) {
-            throw new BusinessMessageException(errorMessage);
-        }
+    public boolean isCancel() {
+        return ReserveStatus.CANCEL.isEquals(this.reserveStatusId);
+    }
 
+    /**
+     * 취소 상태·취소 사유를 반영한다.
+     * 취소 가능 여부는 {@link org.egovframe.cloud.reservechecksevice.service.ReserveService}에서
+     * DB 조건부 업데이트(ReserveRepositoryCustom#updateStatusIfCurrentStatusIn)로 먼저 판단하므로
+     * 이 메서드는 그 판단이 끝난 뒤 값만 반영한다.
+     *
+     * @param reason
+     * @return
+     */
+    public Reserve updateStatusCancel(String reason) {
         this.reserveStatusId = ReserveStatus.CANCEL.getKey();
         this.reasonCancelContent = reason;
         return this;

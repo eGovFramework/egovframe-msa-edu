@@ -1,10 +1,14 @@
 package org.egovframe.cloud.portalservice.domain.board;
 
-import lombok.Getter;
-import lombok.NoArgsConstructor;
 import org.egovframe.cloud.servlet.domain.BaseEntity;
 
-import javax.persistence.*;
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 /**
  * org.egovframe.cloud.boardservice.domain.board.Board

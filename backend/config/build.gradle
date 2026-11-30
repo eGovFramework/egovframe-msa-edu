@@ -1,21 +1,39 @@
 plugins {
-    id 'io.spring.dependency-management' version '1.1.0'
     id 'java'
+    id 'org.springframework.boot' version '2.7.18'
+    id 'io.spring.dependency-management' version '1.1.7'
 }
 
 group = 'org.egovframe.cloud'
-version = '1.0.0'
-sourceCompatibility = '1.8'
+version = '4.3.2'
+description = 'Spring Cloud Config Server'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+}
 
 repositories {
     mavenCentral()
-    maven { url "https://maven.egovframe.go.kr/maven/" } // egovframe maven 원격 저장소
+    maven {
+        url = 'https://maven.egovframe.go.kr/maven/' // egovframe maven 원격 저장소
+        mavenContent { releasesOnly() }
+    }
 }
 
 ext {
-    set('egovframeBootVersion', '4.3.0')
-    set('springCloudVersion', '2021.0.9')
-    set('log4j2.version', '2.23.1') // log4j 보안 패치
+    set('egovframeBootParentVersion', '4.3.2')
+    set('logstashLogbackEncoderVersion', '7.2') // 7.3+ 는 logback 1.3 API(ILoggingEvent.getInstant) 필요, Boot 2.7 은 logback 1.2.x
+}
+
+dependencyManagement {
+    imports {
+        // eGovFramework Boot Parent 설정 (Spring Boot 2.7.18 · Spring Cloud 2021.0.9 · 실행환경 4.3.2)
+        mavenBom("org.egovframe.boot:org.egovframe.boot.starter.parent:${egovframeBootParentVersion}") {
+            // 내장 Tomcat : Spring Boot 2.7.18 기본값(9.0.83) 재정의. Boot BOM 이 ${tomcat.version} 으로 tomcat-embed-* 를 함께 관리한다.
+            bomProperty 'tomcat.version', '9.0.123'
+        }
+    }
 }
 
 dependencies {
@@ -23,18 +41,22 @@ dependencies {
     implementation 'org.springframework.cloud:spring-cloud-config-monitor'    // webhook
     implementation 'org.springframework.cloud:spring-cloud-starter-bootstrap'
     implementation 'org.springframework.cloud:spring-cloud-starter-bus-amqp'  // bus
-    implementation 'org.springframework.boot:spring-boot-starter-actuator'    // bus
-    implementation 'net.logstash.logback:logstash-logback-encoder:7.4'        // logstash logback
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation "net.logstash.logback:logstash-logback-encoder:${logstashLogbackEncoderVersion}" // logstash logback
+
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
-dependencyManagement {
-    imports {
-        mavenBom "org.egovframe.boot:org.egovframe.boot.starter.parent:${egovframeBootVersion}" // egovframe Boot Parent 설정
-        mavenBom "org.springframework.cloud:spring-cloud-dependencies:${springCloudVersion}"
-    }
+// Maven finalName 과 동일하게 build/libs/config.jar 하나만 생성한다.
+bootJar {
+    archiveFileName = "${project.name}.jar"
 }
 
-test {
+jar {
+    enabled = false
+}
+
+tasks.named('test') {
     useJUnitPlatform()
 }

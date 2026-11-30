@@ -4,15 +4,15 @@ database:
 spring:
   datasource:
     url: ${database.url}?serverTimezone=Asia/Seoul&autoReconnect=true&validationQuery=select 1
-    username: msaportal
-    password: msaportal
+    username: ${DB_USERNAME:msaportal}
+    password: ${DB_PASSWORD:msaportal}
     driver-class-name: com.mysql.cj.jdbc.Driver
   cloud:
     bus:
       destination: springCloudBus
+    function: # Spring Cloud Stream 3.2 (함수형 바인딩) 은 spring.cloud.function.definition 으로 바인딩 함수를 지정한다
+      definition: attachmentEntity;busConsumer # 첨부파일 entity 정보 업데이트 하기 위한 이벤트에 대한 consumer function & springcloudbus consumer function
     stream:
-      function:
-        definition: attachmentEntity;busConsumer # 첨부파일 entity 정보 업데이트 하기 위한 이벤트에 대한 consumer function & springcloudbus consumer function
       bindings:
         busConsumer-in-0:
           destination: ${spring.cloud.bus.destination}
@@ -31,3 +31,18 @@ ftp:
   port: 21
   directory: /mnt
   enabled: false # ftp 사용 여부, FTP 서버에 최상위 디렉토리 자동 생성 및 구현체를 결정하게 된다.
+
+# springdoc-openapi 설정
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+    enabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: false
+    tags-sorter: alpha
+    operations-sorter: alpha
+  default-consumes-media-type: application/json
+  default-produces-media-type: application/json
+  paths-to-match:
+    - /api/**

@@ -1,48 +1,47 @@
 import { DetailButtons } from '@components/Buttons'
 import ValidationAlert from '@components/EditForm/ValidationAlert'
-import { Card, CardActions, CardContent } from '@material-ui/core'
-import Box from '@material-ui/core/Box'
-import CardHeader from '@material-ui/core/CardHeader'
-import Divider from '@material-ui/core/Divider'
-import FormControlLabel from '@material-ui/core/FormControlLabel'
-import Grid from '@material-ui/core/Grid'
-import { createStyles, makeStyles, Theme } from '@material-ui/core/styles'
-import Switch from '@material-ui/core/Switch'
-import TextField from '@material-ui/core/TextField'
+import { Card, CardActions, CardContent } from '@mui/material'
+import Box from '@mui/material/Box'
+import CardHeader from '@mui/material/CardHeader'
+import Divider from '@mui/material/Divider'
+import FormControlLabel from '@mui/material/FormControlLabel'
+import Grid from '@mui/material/Grid'
+import { Theme } from '@mui/material/styles'
+import { makeStyles } from 'tss-react/mui'
+import Switch from '@mui/material/Switch'
+import TextField from '@mui/material/TextField'
 import { ILocation, locationService } from '@service'
 import { detailButtonsSnackAtom, errorStateSelector } from '@stores'
 import { GetServerSideProps } from 'next'
-import { useTranslation } from 'next-i18next'
+import { useTranslation } from 'react-i18next'
 import { useRouter } from 'next/router'
 import React from 'react'
 import { Controller, FormProvider, useForm } from 'react-hook-form'
-import { useSetRecoilState } from 'recoil'
+import { useSetAtom } from 'jotai'
 
-const useStyles = makeStyles((theme: Theme) =>
-  createStyles({
-    root: {
-      flexGrow: 1,
-      marginTop: theme.spacing(1),
-      '& .MuiOutlinedInput-input': {
-        padding: theme.spacing(2),
-      },
+const useStyles = makeStyles()((theme: Theme) => ({
+  root: {
+    flexGrow: 1,
+    marginTop: theme.spacing(1),
+    '& .MuiOutlinedInput-input': {
+      padding: theme.spacing(2),
     },
-    card: {
-      width: '100%',
-    },
-    cardActions: {
-      justifyContent: 'center',
-    },
-    switch: {
-      width: '100%',
-      justifyContent: 'start',
-      border: '1px solid rgba(0, 0, 0, 0.23)',
-      borderRadius: theme.spacing(0.5),
-      padding: theme.spacing(1),
-      marginTop: theme.spacing(1),
-    },
-  }),
-)
+  },
+  card: {
+    width: '100%',
+  },
+  cardActions: {
+    justifyContent: 'center',
+  },
+  switch: {
+    width: '100%',
+    justifyContent: 'start',
+    border: '1px solid rgba(0, 0, 0, 0.23)',
+    borderRadius: theme.spacing(0.5),
+    padding: theme.spacing(1),
+    marginTop: theme.spacing(1),
+  },
+}))
 
 interface LocationDetailProps {
   locationId: string
@@ -50,7 +49,7 @@ interface LocationDetailProps {
 }
 
 const LocationDetail = ({ locationId, initData }: LocationDetailProps) => {
-  const classes = useStyles()
+  const { classes } = useStyles()
   const route = useRouter()
   const { t } = useTranslation()
 
@@ -65,9 +64,9 @@ const LocationDetail = ({ locationId, initData }: LocationDetailProps) => {
   } = methods
 
   //상태관리 hook
-  const setErrorState = useSetRecoilState(errorStateSelector)
+  const setErrorState = useSetAtom(errorStateSelector)
   // <목록, 저장> 버튼 component 상태 전이
-  const setSuccessSnackBar = useSetRecoilState(detailButtonsSnackAtom)
+  const setSuccessSnackBar = useSetAtom(detailButtonsSnackAtom)
 
   const handleSave = async (formData: ILocation) => {
     setSuccessSnackBar('loading')
@@ -169,10 +168,14 @@ const LocationDetail = ({ locationId, initData }: LocationDetailProps) => {
                         rules={{ required: false, maxLength: 3 }}
                         render={({ field: { onChange, ref, value } }) => (
                           <Switch
-                            inputProps={{ 'aria-label': 'secondary checkbox' }}
                             onChange={onChange}
-                            inputRef={ref}
                             checked={value}
+                            slotProps={{
+                              input: {
+                                'aria-label': 'secondary checkbox',
+                                ref: ref,
+                              },
+                            }}
                           />
                         )}
                       />

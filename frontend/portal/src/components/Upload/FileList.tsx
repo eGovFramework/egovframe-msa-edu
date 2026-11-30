@@ -1,39 +1,38 @@
-import Avatar from '@material-ui/core/Avatar'
-import Grid from '@material-ui/core/Grid'
-import IconButton from '@material-ui/core/IconButton'
-import List from '@material-ui/core/List'
-import ListItem from '@material-ui/core/ListItem'
-import ListItemAvatar from '@material-ui/core/ListItemAvatar'
-import ListItemSecondaryAction from '@material-ui/core/ListItemSecondaryAction'
-import ListItemText from '@material-ui/core/ListItemText'
-import { createStyles, makeStyles, Theme } from '@material-ui/core/styles'
-import DeleteIcon from '@material-ui/icons/Delete'
-import FolderIcon from '@material-ui/icons/Folder'
+import Avatar from '@mui/material/Avatar'
+import Grid from '@mui/material/Grid'
+import IconButton from '@mui/material/IconButton'
+import List from '@mui/material/List'
+import ListItem from '@mui/material/ListItem'
+import ListItemAvatar from '@mui/material/ListItemAvatar'
+import ListItemSecondaryAction from '@mui/material/ListItemSecondaryAction'
+import ListItemText from '@mui/material/ListItemText'
+import { Theme } from '@mui/material/styles'
+import { makeStyles } from 'tss-react/mui'
+import DeleteIcon from '@mui/icons-material/Delete'
+import FolderIcon from '@mui/icons-material/Folder'
 import { IFile } from '@service'
 import { formatBytes } from '@utils'
-import produce from 'immer'
+import { produce } from 'immer'
 import React, { useContext, useEffect, useState } from 'react'
 import { FileContext } from '.'
 
-const useStyles = makeStyles((theme: Theme) =>
-  createStyles({
-    root: {
-      flexGrow: 1,
-      marginTop: '1px',
-      padding: 0,
-    },
-    list: {
-      backgroundColor: theme.palette.background.paper,
-      padding: theme.spacing(0),
-    },
-    item: {
-      padding: theme.spacing(1, 6, 1, 1),
-    },
-    pd0: {
-      padding: theme.spacing(0),
-    },
-  }),
-)
+const useStyles = makeStyles()((theme: Theme) => ({
+  root: {
+    flexGrow: 1,
+    marginTop: '1px',
+    padding: 0,
+  },
+  list: {
+    backgroundColor: theme.palette.background.paper,
+    padding: theme.spacing(0),
+  },
+  item: {
+    padding: theme.spacing(1, 6, 1, 1),
+  },
+  pd0: {
+    padding: theme.spacing(0),
+  },
+}))
 
 interface IFileList {
   key: string
@@ -42,7 +41,7 @@ interface IFileList {
 }
 
 const FileList = () => {
-  const classes = useStyles()
+  const { classes } = useStyles()
 
   const { selectedFiles, setSelectedFilesHandler } = useContext(FileContext)
   const [fileList, setFileList] = useState<IFileList[]>([])
@@ -80,7 +79,7 @@ const FileList = () => {
   return (
     <div className={classes.root}>
       <Grid container>
-        <Grid item>
+        <Grid>
           <div>
             {fileList && (
               <List className={classes.list}>
@@ -99,7 +98,7 @@ const FileList = () => {
                     <ListItemSecondaryAction
                       onClick={event => handleDelete(event, item.key)}
                     >
-                      <IconButton edge="end" aria-label="delete">
+                      <IconButton edge="end" aria-label="delete" size="large">
                         <DeleteIcon />
                       </IconButton>
                     </ListItemSecondaryAction>

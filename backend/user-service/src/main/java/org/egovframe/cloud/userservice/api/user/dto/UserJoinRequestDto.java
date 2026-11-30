@@ -1,8 +1,8 @@
 package org.egovframe.cloud.userservice.api.user.dto;
 
 import java.util.Objects;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import java.util.UUID;
+
 import org.egovframe.cloud.common.domain.Role;
 import org.egovframe.cloud.userservice.domain.user.User;
 import org.egovframe.cloud.userservice.domain.user.UserStateCode;
@@ -11,7 +11,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import javax.validation.constraints.Email;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.Pattern;
-import java.util.UUID;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 /**
  * org.egovframe.cloud.userservice.api.user.dto.UserJoinRequestDto

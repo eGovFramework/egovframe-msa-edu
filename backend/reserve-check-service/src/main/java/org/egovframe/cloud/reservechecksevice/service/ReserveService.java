@@ -1,13 +1,11 @@
 package org.egovframe.cloud.reservechecksevice.service;
 
-import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
-import io.github.resilience4j.reactor.circuitbreaker.operator.CircuitBreakerOperator;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Arrays;
 import java.util.List;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+
 import org.egovframe.cloud.common.domain.Role;
 import org.egovframe.cloud.common.dto.AttachmentEntityMessage;
 import org.egovframe.cloud.common.exception.BusinessMessageException;
@@ -33,6 +31,11 @@ import org.springframework.security.core.context.ReactiveSecurityContextHolder;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
+import io.github.resilience4j.reactor.circuitbreaker.operator.CircuitBreakerOperator;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
@@ -60,6 +63,13 @@ import reactor.core.publisher.Mono;
 public class ReserveService extends ReactiveAbstractService {
 
     private static final String RESERVE_ITEM_CIRCUIT_BREAKER_NAME = "reserve-item";
+
+    /** 승인으로 넘어갈 수 있는 현재 상태 - 신청 상태에서만 승인 가능 */
+    private static final List<String> APPROVABLE_STATUSES = Arrays.asList(ReserveStatus.REQUEST.getKey());
+
+    /** 취소로 넘어갈 수 있는 현재 상태 - 완료·이미 취소된 예약은 취소 불가 */
+    private static final List<String> CANCELLABLE_STATUSES =
+        Arrays.asList(ReserveStatus.REQUEST.getKey(), ReserveStatus.APPROVE.getKey());
 
     private final ReserveRepository reserveRepository;
     private final ReserveItemServiceClient reserveItemServiceClient;
@@ -147,6 +157,12 @@ public class ReserveService extends ReactiveAbstractService {
 
     /**
      * 예약 상태 취소로 변경
+     * <p>
+     * 상태 변경 가능 여부는 findById 로 읽은 값을 메모리에서 확인하는 것이 아니라
+     * {@link ReserveRepository#updateStatusIfCurrentStatusIn}로 DB에 조건부로 반영해 판단한다 -
+     * 두 취소 요청이 findById 를 거의 동시에 호출해도(둘 다 취소 전 상태를 읽음) 조건부 UPDATE 는
+     * DB에서 단 한 번만 성공하므로, 그 판단이 끝난 뒤에만(1건 반영됐을 때만) 재고를 되돌리는
+     * updateInventory 를 호출한다.
      *
      * @param reserveId
      * @param cancelRequestDto
@@ -154,8 +170,19 @@ public class ReserveService extends ReactiveAbstractService {
      */
     private Mono<Void> reserveCancel(String reserveId, ReserveCancelRequestDto cancelRequestDto) {
         return findById(reserveId)
-            .map(reserve ->
-                reserve.updateStatusCancel(cancelRequestDto.getReasonCancelContent(), getMessage("valid.cant_cancel_because_done")))
+            .flatMap(reserve -> reserveRepository
+                .updateStatusIfCurrentStatusIn(reserveId, CANCELLABLE_STATUSES, ReserveStatus.CANCEL.getKey())
+                .flatMap(updatedRowCount -> {
+                    if (updatedRowCount == 0) {
+                        if (reserve.isDone()) {
+                            //해당 예약은 이미 실행되어 취소할 수 없습니다.
+                            return Mono.<Reserve>error(new BusinessMessageException(getMessage("valid.cant_cancel_because_done")));
+                        }
+                        //해당 예약은 이미 취소되어 다시 취소할 수 없습니다.
+                        return Mono.<Reserve>error(new BusinessMessageException(getMessage("valid.cant_cancel_because_cancel")));
+                    }
+                    return Mono.just(reserve.updateStatusCancel(cancelRequestDto.getReasonCancelContent()));
+                }))
             .flatMap(reserve -> Mono.just(reserve.conversionReserveQty()))
             .flatMap(this::updateInventory)
             .onErrorResume(throwable -> Mono.error(throwable))
@@ -207,10 +234,15 @@ public class ReserveService extends ReactiveAbstractService {
      * @return
      */
     public Mono<ReserveResponseDto> create(ReserveSaveRequestDto saveRequestDto) {
-        return Mono.just(saveRequestDto)
-            .map(ReserveSaveRequestDto::createNewReserve)
-            .zipWith(getUserId())
-            .flatMap(tuple -> Mono.just(tuple.getT1().setCreatedInfo(LocalDateTime.now(), tuple.getT2())))
+        return Mono.zip(Mono.just(saveRequestDto), getUserId(), getIsAdmin())
+            .flatMap(tuple -> {
+                ReserveSaveRequestDto dto = tuple.getT1();
+                if (!tuple.getT3()) {
+                    dto.applyReserveOwner(tuple.getT2());
+                }
+                return Mono.just(dto.createNewReserve()
+                    .setCreatedInfo(LocalDateTime.now(), tuple.getT2()));
+            })
             .flatMap(validator::checkReserveItems)
             .onErrorResume(Mono::error)
             .flatMap(this::updateInventory)
@@ -247,6 +279,11 @@ public class ReserveService extends ReactiveAbstractService {
 
     /**
      * 승인 전 validate check 및 교육인 경우 재고 업데이트
+     * <p>
+     * 승인 가능 여부는 findById 로 읽은 값을 메모리에서 확인하는 것이 아니라
+     * {@link ReserveRepository#updateStatusIfCurrentStatusIn}로 DB에 조건부로 반영해 판단한다 -
+     * 같은 예약에 대해 승인 요청이 중복 호출(재시도·중복 클릭 등)되면 두 번째 호출은 조건부 UPDATE 가
+     * 0건을 반환해 재고를 반영하는 updateInventory 호출 전에 차단된다.
      *
      * @param reserveId
      * @return
@@ -255,7 +292,15 @@ public class ReserveService extends ReactiveAbstractService {
         return findById(reserveId)
             .flatMap(validator::checkReserveItems)
             .onErrorResume(Mono::error)
-            .map(reserve -> reserve.updateStatus(ReserveStatus.APPROVE.getKey()))
+            .flatMap(reserve -> reserveRepository
+                .updateStatusIfCurrentStatusIn(reserveId, APPROVABLE_STATUSES, ReserveStatus.APPROVE.getKey())
+                .flatMap(updatedRowCount -> {
+                    if (updatedRowCount == 0) {
+                        //예약 신청 상태인 경우에만 승인할 수 있습니다.
+                        return Mono.<Reserve>error(new BusinessMessageException(getMessage("valid.reserve_not_approve_status")));
+                    }
+                    return Mono.just(reserve.updateStatus(ReserveStatus.APPROVE.getKey()));
+                }))
             .flatMap(this::updateInventory);
     }
 
@@ -263,6 +308,11 @@ public class ReserveService extends ReactiveAbstractService {
      * 사용자 예약 수정
      *
      * @param reserveId
+     * <p>
+     * 재고는 반영하지 않는다. 이 메서드에 도달하는 예약은 아래 isRequest 검사 때문에 예약 신청 상태뿐이고,
+     * 그 상태는 아직 재고가 차감되지 않은 상태다. 심사가 필요한 신청은 reserve-request-service 가
+     * 재고를 건드리지 않고 신청 상태로 저장하며, 차감은 승인 시 checkApprove 가 한 번 수행한다.
+     *
      * @param updateRequestDto
      * @return
      */
@@ -281,11 +331,9 @@ public class ReserveService extends ReactiveAbstractService {
                     throw new BusinessMessageException(getMessage("valid.reserve_not_update_status"));
                 }
 
-                return tuple.getT1().update(updateRequestDto);
+                return tuple.getT1().updateForUser(updateRequestDto);
             })
             .flatMap(validator::checkReserveItems)
-            .onErrorResume(Mono::error)
-            .flatMap(this::updateInventory)
             .onErrorResume(Mono::error)
             .flatMap(reserveRepository::save);
     }
@@ -294,6 +342,9 @@ public class ReserveService extends ReactiveAbstractService {
      * 관리자 예약 수정
      *
      * @param reserveId
+     * <p>
+     * 재고는 반영하지 않는다. 이유는 {@link #updateReserveForUser} 와 같다.
+     *
      * @param updateRequestDto
      * @return
      */
@@ -306,11 +357,9 @@ public class ReserveService extends ReactiveAbstractService {
                     throw new BusinessMessageException(
                         getMessage("valid.reserve_not_update_status"));
                 }
-                return reserve.update(updateRequestDto);
+                return reserve.updateByAdmin(updateRequestDto);
             })
             .flatMap(validator::checkReserveItems)
-            .onErrorResume(Mono::error)
-            .flatMap(this::updateInventory)
             .onErrorResume(Mono::error)
             .flatMap(reserveRepository::save);
     }

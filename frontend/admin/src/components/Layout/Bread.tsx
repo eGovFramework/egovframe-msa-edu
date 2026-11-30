@@ -1,24 +1,25 @@
-import Breadcrumbs from '@material-ui/core/Breadcrumbs'
-import Link from '@material-ui/core/Link'
-import { makeStyles, Theme } from '@material-ui/core/styles'
-import Typography from '@material-ui/core/Typography'
+import Breadcrumbs from '@mui/material/Breadcrumbs'
+import Link from '@mui/material/Link'
+import { Theme } from '@mui/material/styles'
+import { makeStyles } from 'tss-react/mui'
+import Typography from '@mui/material/Typography'
 import { currentMenuStateAtom, ISideMenu, menuStateAtom } from '@stores'
 import { useRouter } from 'next/router'
 import React, { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useRecoilValue } from 'recoil'
+import { useAtomValue } from 'jotai'
 
-const useStyles = makeStyles((theme: Theme) => ({
+const useStyles = makeStyles()((theme: Theme) => ({
   root: {
     // marginBottom: theme.spacing(1),
   },
 }))
 
 const Bread: React.FC = () => {
-  const classes = useStyles()
+  const { classes } = useStyles()
   const router = useRouter()
-  const menus = useRecoilValue(menuStateAtom)
-  const current = useRecoilValue(currentMenuStateAtom)
+  const menus = useAtomValue(menuStateAtom)
+  const current = useAtomValue(currentMenuStateAtom)
   const { i18n } = useTranslation()
 
   const findParent = useCallback(
@@ -45,7 +46,8 @@ const Bread: React.FC = () => {
   )
 
   const hierarchy = useCallback(() => {
-    if (!current) {
+    // 메뉴 로딩 전(초기값 {})이거나 현재 메뉴가 없으면 표시하지 않는다
+    if (!current?.id) {
       return
     }
 
@@ -62,6 +64,9 @@ const Bread: React.FC = () => {
     let findMenu = current
     while (true) {
       let parent = findParent(findMenu)
+      if (!parent) {
+        break
+      }
       trees.push(parent)
       findMenu = parent
       if (parent.level === 1) {

@@ -1,6 +1,9 @@
 spring:
   application:
     name: reserve-request-service
+  main:
+    web-application-type: reactive
+    allow-bean-definition-overriding: true
 
 server:
   port: 0
@@ -8,6 +11,7 @@ server:
 # config server actuator
 management:
   endpoints:
+    enabled-by-default: true # 기본적으로 모든 엔드포인트를 활성화 (Boot 2.7 에는 access.default 속성이 없다)
     jmx:
       exposure:
         exclude: "*" # JMX에서 모든 엔드포인트 비활성화

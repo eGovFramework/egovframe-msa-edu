@@ -7,7 +7,7 @@ import { useRouter } from 'next/router'
 import { useSnackbar } from 'notistack'
 import React, { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSetRecoilState } from 'recoil'
+import { useSetAtom } from 'jotai'
 
 const ReserveCancel = () => {
   const router = useRouter()
@@ -15,7 +15,7 @@ const ReserveCancel = () => {
 
   const { enqueueSnackbar } = useSnackbar()
 
-  const setErrorState = useSetRecoilState(errorStateSelector)
+  const setErrorState = useSetAtom(errorStateSelector)
   const searchText = useInputs('')
   const [error, setError] = useState<boolean>(false)
 

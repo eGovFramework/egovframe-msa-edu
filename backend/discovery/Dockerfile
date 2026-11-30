@@ -1,5 +1,5 @@
 # openjdk8 base image
-FROM openjdk:8-jre-alpine
+FROM eclipse-temurin:8-jre-jammy
 # jar 파일이 복사되는 위치
 ENV APP_HOME=/usr/app/
 # 작업 시작 위치

@@ -30,30 +30,49 @@ $ kustomize build k8s/environments | kubectl apply -f -
 $ kubectl apply -k k8s/environments
 ```
 
-## 애플리케이션 배포 {#deploy-applications}
+## 스토리지 배포 {#deploy-storage}
+
+`k8s/storage/nfs`, `k8s/storage/openstack` 은 `k8s/environments` 를 base 로 포함하므로, 환경과 함께 PersistentVolumeClaim 이 배포됩니다.
 
 NFS를 메인 스토리지로 사용하려면,
 
 ```sh
-$ kustomize build k8s/stoage/nfs | kubectl apply -f -
+$ kustomize build k8s/storage/nfs | kubectl apply -f -
 ```
 
 혹은
 
 ```sh
-$ kubectl apply -k k8s/stoage/nfs
+$ kubectl apply -k k8s/storage/nfs
 ```
 
 Openstack의 스토리지(CINDER)를 메인 스토리지로 사용하는 경우,
 
 ```sh
-$ kustomize build k8s/stoage/openstack | kubectl apply -f -
+$ kustomize build k8s/storage/openstack | kubectl apply -f -
 ```
 
 혹은
 
 ```sh
-$ kubectl apply -k k8s/stoage/openstack
+$ kubectl apply -k k8s/storage/openstack
+```
+
+## 애플리케이션 배포 {#deploy-applications}
+
+백엔드·프론트엔드 이미지를 빌드하여 레지스트리에 등록한 뒤 배포합니다.
+이미지 이름/태그(`egovframe/egovframe-msa-edu-backend-*`, `egovframe/egovframe-msa-edu-frontend-*`)와 Ingress 도메인(`<TODO: ...>`, `*.nip.io`)은
+`k8s/applications/backend/kustomization.yaml`, `k8s/applications/frontend/kustomization.yaml` 의 `images`, `patches` 에서 환경에 맞게 수정합니다.
+환경(`k8s/environments/kustomization.yaml`)의 RabbitMQ, Zipkin, Jenkins, Kibana Ingress 도메인도 같은 방식으로 수정합니다.
+
+```sh
+$ kustomize build k8s/applications | kubectl apply -f -
+```
+
+혹은
+
+```sh
+$ kubectl apply -k k8s/applications
 ```
 
 ## 서비스 종료 {#shutdown-service}
@@ -63,15 +82,17 @@ $ kubectl apply -k k8s/stoage/openstack
 NFS를 사용하는 경우,
 
 ```sh
-$ kustomize build k8s/environments | kubectl delete -f -
-$ kustomize build k8s/stoage/nfs | kubectl delete -f -  --wait
+$ kustomize build k8s/applications | kubectl delete -f -
+$ kustomize build k8s/storage/nfs | kubectl delete -f -  --wait
 ```
 
 혹은
 
 ```sh
-$ kubectl delete -k k8s/environments
-$ kubectl delete -k k8s/stoage/nfs --wait
+$ kubectl delete -k k8s/applications
+$ kubectl delete -k k8s/storage/nfs --wait
 ```
+
+(`k8s/storage/nfs` 는 `k8s/environments` 를 포함하므로 환경도 함께 삭제됩니다.)
 
 Openstack의 경우도 비슷하므로 생략합니다.

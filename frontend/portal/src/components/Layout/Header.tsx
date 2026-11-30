@@ -2,18 +2,18 @@ import ActiveLink from '@components/ActiveLink'
 import Sitemap from '@components/Sitemap'
 import { DEFAULT_APP_NAME } from '@constants'
 import { ASSET_PATH } from '@constants/env'
-import Hidden from '@material-ui/core/Hidden'
+import Hidden from '@components/Hidden'
 import { currentMenuStateAtom, menuStateAtom, userAtom } from '@stores'
 import React, { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useRecoilValue } from 'recoil'
+import { useAtomValue } from 'jotai'
 
 const Header = () => {
   const { t, i18n } = useTranslation()
-  const menus = useRecoilValue(menuStateAtom)
-  const currentMenu = useRecoilValue(currentMenuStateAtom)
+  const menus = useAtomValue(menuStateAtom)
+  const currentMenu = useAtomValue(currentMenuStateAtom)
 
-  const user = useRecoilValue(userAtom)
+  const user = useAtomValue(userAtom)
 
   const [sitemapState, setSitemapState] = useState<boolean>(false)
 
@@ -42,7 +42,7 @@ const Header = () => {
                 }
               />
             </Hidden>
-            <Hidden xsDown>
+            <Hidden smDown>
               <ActiveLink
                 href="/"
                 children={
@@ -54,7 +54,7 @@ const Header = () => {
               />
             </Hidden>
           </h1>
-          <Hidden xsDown>
+          <Hidden smDown>
             <nav>
               <ul>
                 {menus &&
@@ -81,7 +81,9 @@ const Header = () => {
 
           <div className={`sitemap ${sitemapState ? 'on' : ''}`}>
             {user ? (
-              <ActiveLink href="/auth/logout" children={t('common.logout')} />
+              // 로그아웃은 전체 페이지 이동으로 처리한다 : 메모리의 로그인 상태(userAtom, SWR 캐시, axios 토큰 헤더)를 초기화하고 첫 화면으로 이동
+              // eslint-disable-next-line @next/next/no-html-link-for-pages
+              <a href="/auth/logout">{t('common.logout')}</a>
             ) : (
               <>
                 <ActiveLink

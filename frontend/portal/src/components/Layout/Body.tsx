@@ -1,9 +1,9 @@
-import { Hidden } from '@material-ui/core'
+import Hidden from '@components/Hidden'
 import { currentMenuStateAtom, flatMenusSelect } from '@stores'
 import { translateToLang } from '@utils'
 import React, { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useRecoilValue } from 'recoil'
+import { useAtomValue } from 'jotai'
 import { LayoutProps } from '.'
 import Breadcrumb from './Breadcrumb'
 import SideBar from './SideBar'
@@ -15,13 +15,12 @@ const Body = (props: BodyProps) => {
 
   const { i18n } = useTranslation()
 
-  const currentMenu = useRecoilValue(currentMenuStateAtom)
-  const flatMenus = useRecoilValue(flatMenusSelect)
-  const [titleState, setTitleState] =
-    useState<{
-      parent: string | undefined
-      current: string | undefined
-    }>(undefined)
+  const currentMenu = useAtomValue(currentMenuStateAtom)
+  const flatMenus = useAtomValue(flatMenusSelect)
+  const [titleState, setTitleState] = useState<{
+    parent: string | undefined
+    current: string | undefined
+  }>(undefined)
 
   useEffect(() => {
     if (currentMenu) {
@@ -45,7 +44,7 @@ const Body = (props: BodyProps) => {
   return (
     <div id="container">
       <div>
-        <Hidden smDown>
+        <Hidden mdDown>
           <SideBar />
         </Hidden>
         <section>

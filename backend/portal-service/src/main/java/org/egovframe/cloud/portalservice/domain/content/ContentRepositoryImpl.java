@@ -63,7 +63,7 @@ public class ContentRepositoryImpl implements ContentRepositoryCustom {
                         QContent.content.modifiedDate
                 ))
                 .from(QContent.content)
-                .leftJoin(QUser.user).on(QContent.content.lastModifiedBy.eq(QUser.user.userId))
+                .leftJoin(QUser.user).on(QContent.content.modifiedBy.eq(QUser.user.userId))
                 .fetchJoin()
                 .where(getBooleanExpressionKeyword(requestDto));
 

@@ -2,7 +2,7 @@ import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { format as dateFormat } from '@libs/date'
 import { userAtom } from '@stores'
-import { useRecoilValue } from 'recoil'
+import { useAtomValue } from 'jotai'
 import { CommentSavePayload } from '@service'
 
 interface ViewCommentsProps {
@@ -13,7 +13,7 @@ interface ViewCommentsProps {
 const ViewComments = (props: ViewCommentsProps) => {
   const { handleDelete, comment } = props
   const { t } = useTranslation()
-  const user = useRecoilValue(userAtom)
+  const user = useAtomValue(userAtom)
 
   return (
     <>

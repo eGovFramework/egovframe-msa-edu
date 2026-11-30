@@ -35,11 +35,11 @@ export class LocalStorageWorker {
 
   // get all values from storage (all items)
   getAllItems(): Array<StorageItem> {
-    var list = new Array<StorageItem>()
+    let list = new Array<StorageItem>()
 
-    for (var i = 0; i < localStorage.length; i++) {
-      var key = localStorage.key(i)
-      var value = localStorage.getItem(key)
+    for (let i = 0; i < localStorage.length; i++) {
+      let key = localStorage.key(i)
+      let value = localStorage.getItem(key)
 
       list.push(
         new StorageItem({
@@ -54,11 +54,11 @@ export class LocalStorageWorker {
 
   // get only all values from localStorage
   getAllValues(): Array<any> {
-    var list = new Array<any>()
+    let list = new Array<any>()
 
-    for (var i = 0; i < localStorage.length; i++) {
-      var key = localStorage.key(i)
-      var value = localStorage.getItem(key)
+    for (let i = 0; i < localStorage.length; i++) {
+      let key = localStorage.key(i)
+      let value = localStorage.getItem(key)
 
       list.push(value)
     }
@@ -69,7 +69,7 @@ export class LocalStorageWorker {
   // get one item by key from storage
   get(key: string): string {
     if (this.localStorageSupported) {
-      var item = localStorage.getItem(key)
+      let item = localStorage.getItem(key)
       return item
     } else {
       return null

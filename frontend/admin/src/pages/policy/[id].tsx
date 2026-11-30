@@ -2,14 +2,15 @@ import { DetailButtons } from '@components/Buttons'
 import ValidationAlert from '@components/EditForm/ValidationAlert'
 import Editor from '@components/Editor'
 import { getCurrentDate } from '@libs/date'
-import Box from '@material-ui/core/Box'
-import Grid from '@material-ui/core/Grid'
-import MenuItem from '@material-ui/core/MenuItem'
-import Paper from '@material-ui/core/Paper'
-import Select from '@material-ui/core/Select'
-import { createStyles, makeStyles, Theme } from '@material-ui/core/styles'
-import Switch from '@material-ui/core/Switch'
-import TextField from '@material-ui/core/TextField'
+import Box from '@mui/material/Box'
+import Grid from '@mui/material/Grid'
+import MenuItem from '@mui/material/MenuItem'
+import Paper from '@mui/material/Paper'
+import Select from '@mui/material/Select'
+import { Theme } from '@mui/material/styles'
+import { makeStyles } from 'tss-react/mui'
+import Switch from '@mui/material/Switch'
+import TextField from '@mui/material/TextField'
 import { PolicySavePayload, policyService } from '@service'
 import { detailButtonsSnackAtom, errorStateSelector } from '@stores'
 import { AxiosError } from 'axios'
@@ -18,43 +19,41 @@ import { useRouter } from 'next/router'
 import React, { useState } from 'react'
 import { Controller, FormProvider, useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { useSetRecoilState } from 'recoil'
+import { useSetAtom } from 'jotai'
 import { IPolicyType } from '.'
 
-const useStyles = makeStyles((theme: Theme) =>
-  createStyles({
-    root: {
-      flexGrow: 1,
-      marginTop: theme.spacing(1),
-      '& .MuiOutlinedInput-input': {
-        padding: theme.spacing(2),
-      },
-    },
-    label: {
+const useStyles = makeStyles()((theme: Theme) => ({
+  root: {
+    flexGrow: 1,
+    marginTop: theme.spacing(1),
+    '& .MuiOutlinedInput-input': {
       padding: theme.spacing(2),
-      textAlign: 'center',
-      backgroundColor: theme.palette.background.default,
     },
-    switch: {
-      paddingTop: theme.spacing(1),
-      paddingBottom: theme.spacing(1),
-      paddingLeft: theme.spacing(2),
-      paddingRight: theme.spacing(2),
-    },
-    buttonContainer: {
-      display: 'flex',
+  },
+  label: {
+    padding: theme.spacing(2),
+    textAlign: 'center',
+    backgroundColor: theme.palette.background.default,
+  },
+  switch: {
+    paddingTop: theme.spacing(1),
+    paddingBottom: theme.spacing(1),
+    paddingLeft: theme.spacing(2),
+    paddingRight: theme.spacing(2),
+  },
+  buttonContainer: {
+    display: 'flex',
+    margin: theme.spacing(1),
+    justifyContent: 'center',
+    '& .MuiButton-root': {
       margin: theme.spacing(1),
-      justifyContent: 'center',
-      '& .MuiButton-root': {
-        margin: theme.spacing(1),
-      },
     },
-    backdrop: {
-      zIndex: theme.zIndex.drawer + 1,
-      color: '#fff',
-    },
-  }),
-)
+  },
+  backdrop: {
+    zIndex: theme.zIndex.drawer + 1,
+    color: '#fff',
+  },
+}))
 
 interface IPolicyFormInput {
   policyType: string
@@ -70,12 +69,12 @@ export interface IPolicyItemsProps {
 }
 
 const PolicyItem = ({ id, initData, typeList }: IPolicyItemsProps) => {
-  const classes = useStyles()
+  const { classes } = useStyles()
   const route = useRouter()
   const { t } = useTranslation()
 
   //상태관리 hook
-  const setErrorState = useSetRecoilState(errorStateSelector)
+  const setErrorState = useSetAtom(errorStateSelector)
 
   //Editor contents
   const [policyContents, setPolicyContents] = useState<string>(
@@ -97,7 +96,7 @@ const PolicyItem = ({ id, initData, typeList }: IPolicyItemsProps) => {
   } = methods
 
   // <목록, 저장> 버튼 component 상태 전이
-  const setSuccessSnackBar = useSetRecoilState(detailButtonsSnackAtom)
+  const setSuccessSnackBar = useSetAtom(detailButtonsSnackAtom)
 
   const successCallback = () => {
     setSuccessSnackBar('success')
@@ -144,10 +143,20 @@ const PolicyItem = ({ id, initData, typeList }: IPolicyItemsProps) => {
       <FormProvider {...methods}>
         <form>
           <Grid container spacing={1}>
-            <Grid item xs={12} sm={2}>
+            <Grid
+              size={{
+                xs: 12,
+                sm: 2,
+              }}
+            >
               <Paper className={classes.label}>{t('common.type')}</Paper>
             </Grid>
-            <Grid item xs={12} sm={4}>
+            <Grid
+              size={{
+                xs: 12,
+                sm: 4,
+              }}
+            >
               <Controller
                 name="policyType"
                 render={({ field }) => (
@@ -163,30 +172,58 @@ const PolicyItem = ({ id, initData, typeList }: IPolicyItemsProps) => {
                 defaultValue={initData?.type || 'TOS'}
               />
             </Grid>
-            <Grid item xs={12} sm={2}>
+            <Grid
+              size={{
+                xs: 12,
+                sm: 2,
+              }}
+            >
               <Paper className={classes.label}>{t('common.use_at')}</Paper>
             </Grid>
-            <Grid item xs={12} sm={4}>
+            <Grid
+              size={{
+                xs: 12,
+                sm: 4,
+              }}
+            >
               <Paper className={classes.switch}>
                 <Controller
                   name="isUse"
                   render={({ field: { onChange, ref, value } }) => (
                     <Switch
-                      inputProps={{ 'aria-label': 'secondary checkbox' }}
                       onChange={onChange}
-                      inputRef={ref}
                       checked={value}
+                      slotProps={{
+                        input: {
+                          'aria-label': 'secondary checkbox',
+                          ref: ref,
+                        },
+                      }}
                     />
                   )}
                   control={control}
                 />
               </Paper>
             </Grid>
-            <Grid item xs={12} sm={2}>
+            <Grid
+              size={{
+                xs: 12,
+                sm: 2,
+              }}
+            >
               <Paper className={classes.label}>{t('policy.title')}</Paper>
             </Grid>
-            <Grid item xs={12} sm={10}>
-              <Box boxShadow={1}>
+            <Grid
+              size={{
+                xs: 12,
+                sm: 10,
+              }}
+            >
+              <Box
+                sx={{
+                  boxShadow: 1,
+                }}
+              >
                 <Controller
                   name="title"
                   render={({ field, fieldState }) => (

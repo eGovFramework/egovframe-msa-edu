@@ -1,8 +1,7 @@
 package org.egovframe.cloud.portalservice.api.content.dto;
 
-import lombok.Getter;
-
 import javax.validation.constraints.NotBlank;
+import lombok.Getter;
 
 /**
  * org.egovframe.cloud.portalservice.api.content.dto.ContentUpdateRequestDto

@@ -1,12 +1,13 @@
 package org.egovframe.cloud.portalservice.api.policy.dto;
 
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import java.time.ZonedDateTime;
+
 import org.egovframe.cloud.portalservice.domain.policy.Policy;
 
 import javax.validation.constraints.NotBlank;
-import java.time.ZonedDateTime;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 /**
  * org.egovframe.cloud.portalservice.api.policy.dto.PolicySaveRequestDto

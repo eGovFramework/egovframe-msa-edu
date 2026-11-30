@@ -5,18 +5,19 @@ import static org.springframework.data.relational.core.query.Criteria.where;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+
 import org.egovframe.cloud.reserveitemservice.api.reserveItem.dto.ReserveItemRequestDto;
 import org.egovframe.cloud.reserveitemservice.domain.code.Code;
 import org.egovframe.cloud.reserveitemservice.domain.location.Location;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.r2dbc.core.R2dbcEntityTemplate;
 import org.springframework.data.relational.core.query.Criteria;
 import org.springframework.data.relational.core.query.Query;
 import org.springframework.util.StringUtils;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
@@ -94,7 +95,7 @@ public class ReserveItemRepositoryImpl implements ReserveItemRepositoryCustom{
     /**
      * 카테고리별 예약 물품 최신 데이터 count 만큼 조회
      *
-     * @param count         조회할 갯수 0:전체
+     * @param count         조회할 개수 0:전체
      * @param categoryId    카테고리 아이디
      * @return
      */
@@ -232,7 +233,7 @@ public class ReserveItemRepositoryImpl implements ReserveItemRepositoryCustom{
             whereCriteria.add(where("category_id").in(requestDto.getCategoryId()));
         }
 
-        if (requestDto.getIsUse()) {
+        if (requestDto.isUse()) {
             whereCriteria.add(where("use_at").isTrue());
         }
 

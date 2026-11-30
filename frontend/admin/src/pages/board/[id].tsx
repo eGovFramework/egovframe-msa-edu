@@ -1,15 +1,16 @@
 import { DetailButtons } from '@components/Buttons'
 import ValidationAlert from '@components/EditForm/ValidationAlert'
-import Box from '@material-ui/core/Box'
-import FormControl from '@material-ui/core/FormControl'
-import FormControlLabel from '@material-ui/core/FormControlLabel'
-import Grid from '@material-ui/core/Grid'
-import InputLabel from '@material-ui/core/InputLabel'
-import MenuItem from '@material-ui/core/MenuItem'
-import Select from '@material-ui/core/Select'
-import { createStyles, makeStyles, Theme } from '@material-ui/core/styles'
-import Switch from '@material-ui/core/Switch'
-import TextField from '@material-ui/core/TextField'
+import Box from '@mui/material/Box'
+import FormControl from '@mui/material/FormControl'
+import FormControlLabel from '@mui/material/FormControlLabel'
+import Grid from '@mui/material/Grid'
+import InputLabel from '@mui/material/InputLabel'
+import MenuItem from '@mui/material/MenuItem'
+import Select from '@mui/material/Select'
+import { Theme } from '@mui/material/styles'
+import { makeStyles } from 'tss-react/mui'
+import Switch from '@mui/material/Switch'
+import TextField from '@mui/material/TextField'
 import {
   BoardSavePayload,
   boardService,
@@ -21,47 +22,45 @@ import { detailButtonsSnackAtom, errorStateSelector } from '@stores'
 import { format } from '@utils'
 import { AxiosError } from 'axios'
 import { GetServerSideProps } from 'next'
-import { useTranslation } from 'next-i18next'
+import { useTranslation } from 'react-i18next'
 import { useRouter } from 'next/router'
 import React, { useState } from 'react'
 import { Controller, FormProvider, useForm } from 'react-hook-form'
-import { useSetRecoilState } from 'recoil'
+import { useSetAtom } from 'jotai'
 
-const useStyles = makeStyles((theme: Theme) =>
-  createStyles({
-    root: {
-      flexGrow: 1,
-      marginTop: theme.spacing(1),
-      '& .MuiOutlinedInput-input': {
-        padding: theme.spacing(2),
-      },
+const useStyles = makeStyles()((theme: Theme) => ({
+  root: {
+    flexGrow: 1,
+    marginTop: theme.spacing(1),
+    '& .MuiOutlinedInput-input': {
+      padding: theme.spacing(2),
     },
-    formControl: {
-      width: '100%',
-    },
-    switchBox: {
-      padding: theme.spacing(1, 0),
-    },
-    switch: {
-      paddingTop: theme.spacing(1),
-      paddingBottom: theme.spacing(1),
-      paddingLeft: theme.spacing(2),
-      paddingRight: theme.spacing(2),
-    },
-    buttonContainer: {
-      display: 'flex',
+  },
+  formControl: {
+    width: '100%',
+  },
+  switchBox: {
+    padding: theme.spacing(1, 0),
+  },
+  switch: {
+    paddingTop: theme.spacing(1),
+    paddingBottom: theme.spacing(1),
+    paddingLeft: theme.spacing(2),
+    paddingRight: theme.spacing(2),
+  },
+  buttonContainer: {
+    display: 'flex',
+    margin: theme.spacing(1),
+    justifyBoard: 'center',
+    '& .MuiButton-root': {
       margin: theme.spacing(1),
-      justifyBoard: 'center',
-      '& .MuiButton-root': {
-        margin: theme.spacing(1),
-      },
     },
-    backdrop: {
-      zIndex: theme.zIndex.drawer + 1,
-      color: '#fff',
-    },
-  }),
-)
+  },
+  backdrop: {
+    zIndex: theme.zIndex.drawer + 1,
+    color: '#fff',
+  },
+}))
 
 interface IBoardFormInput {
   boardName: string
@@ -89,15 +88,15 @@ const BoardItem = ({
   initData,
   skinTypeCodeList,
 }: IBoardItemsProps) => {
-  const classes = useStyles()
+  const { classes } = useStyles()
   const route = useRouter()
   const { t } = useTranslation()
 
   // 버튼 component 상태 전이
-  const setSuccessSnackBar = useSetRecoilState(detailButtonsSnackAtom)
+  const setSuccessSnackBar = useSetAtom(detailButtonsSnackAtom)
 
   // 상태관리 hook
-  const setErrorState = useSetRecoilState(errorStateSelector)
+  const setErrorState = useSetAtom(errorStateSelector)
   const [uploadUseAt, setUploadUseAt] = useState<boolean>(
     initData?.uploadUseAt !== undefined ? initData?.uploadUseAt : false,
   )
@@ -192,10 +191,14 @@ const BoardItem = ({
 
   const getSwitch = (onChange, ref, value) => (
     <Switch
-      inputProps={{ 'aria-label': 'secondary checkbox' }}
       onChange={onChange}
-      inputRef={ref}
       checked={value}
+      slotProps={{
+        input: {
+          'aria-label': 'secondary checkbox',
+          ref: ref,
+        },
+      }}
     />
   )
 
@@ -203,8 +206,17 @@ const BoardItem = ({
     <div className={classes.root}>
       <FormProvider {...methods}>
         <Grid container spacing={1}>
-          <Grid item xs={12} sm={6}>
-            <Box boxShadow={1}>
+          <Grid
+            size={{
+              xs: 12,
+              sm: 6,
+            }}
+          >
+            <Box
+              sx={{
+                boxShadow: 1,
+              }}
+            >
               <Controller
                 name="boardName"
                 control={control}
@@ -215,7 +227,6 @@ const BoardItem = ({
                     label={t('board.board_name')}
                     name="boardName"
                     required
-                    inputProps={{ maxLength: 100 }}
                     id="outlined-full-width"
                     placeholder={format(t('msg.placeholder.format'), [
                       t('board.board_name'),
@@ -223,6 +234,9 @@ const BoardItem = ({
                     fullWidth
                     variant="outlined"
                     {...field}
+                    slotProps={{
+                      htmlInput: { maxLength: 100 },
+                    }}
                   />
                 )}
                 defaultValue={''}
@@ -236,7 +250,12 @@ const BoardItem = ({
               )}
             </Box>
           </Grid>
-          <Grid item xs={12} sm={6}>
+          <Grid
+            size={{
+              xs: 12,
+              sm: 6,
+            }}
+          >
             <FormControl variant="outlined" className={classes.formControl}>
               <InputLabel id="skinTypeCode-label" required>
                 {t('board.skin_type_code')}
@@ -267,8 +286,17 @@ const BoardItem = ({
             </FormControl>
           </Grid>
 
-          <Grid item xs={12} sm={6}>
-            <Box boxShadow={1}>
+          <Grid
+            size={{
+              xs: 12,
+              sm: 6,
+            }}
+          >
+            <Box
+              sx={{
+                boxShadow: 1,
+              }}
+            >
               <Controller
                 name="titleDisplayLength"
                 control={control}
@@ -298,8 +326,17 @@ const BoardItem = ({
               )}
             </Box>
           </Grid>
-          <Grid item xs={12} sm={6}>
-            <Box boxShadow={1}>
+          <Grid
+            size={{
+              xs: 12,
+              sm: 6,
+            }}
+          >
+            <Box
+              sx={{
+                boxShadow: 1,
+              }}
+            >
               <Controller
                 name="postDisplayCount"
                 control={control}
@@ -330,8 +367,17 @@ const BoardItem = ({
             </Box>
           </Grid>
 
-          <Grid item xs={12} sm={6}>
-            <Box boxShadow={1}>
+          <Grid
+            size={{
+              xs: 12,
+              sm: 6,
+            }}
+          >
+            <Box
+              sx={{
+                boxShadow: 1,
+              }}
+            >
               <Controller
                 name="pageDisplayCount"
                 control={control}
@@ -361,8 +407,17 @@ const BoardItem = ({
               )}
             </Box>
           </Grid>
-          <Grid item xs={12} sm={6}>
-            <Box boxShadow={1}>
+          <Grid
+            size={{
+              xs: 12,
+              sm: 6,
+            }}
+          >
+            <Box
+              sx={{
+                boxShadow: 1,
+              }}
+            >
               <Controller
                 name="newDisplayDayCount"
                 control={control}
@@ -393,8 +448,18 @@ const BoardItem = ({
             </Box>
           </Grid>
 
-          <Grid item xs={12} sm={6}>
-            <Box boxShadow={1} className={classes.switchBox}>
+          <Grid
+            size={{
+              xs: 12,
+              sm: 6,
+            }}
+          >
+            <Box
+              className={classes.switchBox}
+              sx={{
+                boxShadow: 1,
+              }}
+            >
               <FormControlLabel
                 label={t('board.editor_use_at')}
                 labelPlacement="start"
@@ -410,8 +475,18 @@ const BoardItem = ({
               />
             </Box>
           </Grid>
-          <Grid item xs={12} sm={6}>
-            <Box boxShadow={1} className={classes.switchBox}>
+          <Grid
+            size={{
+              xs: 12,
+              sm: 6,
+            }}
+          >
+            <Box
+              className={classes.switchBox}
+              sx={{
+                boxShadow: 1,
+              }}
+            >
               <FormControlLabel
                 label={t('board.user_write_at')}
                 labelPlacement="start"
@@ -428,8 +503,18 @@ const BoardItem = ({
             </Box>
           </Grid>
 
-          <Grid item xs={12} sm={6}>
-            <Box boxShadow={1} className={classes.switchBox}>
+          <Grid
+            size={{
+              xs: 12,
+              sm: 6,
+            }}
+          >
+            <Box
+              className={classes.switchBox}
+              sx={{
+                boxShadow: 1,
+              }}
+            >
               <FormControlLabel
                 label={t('board.upload_use_at')}
                 labelPlacement="start"
@@ -439,11 +524,15 @@ const BoardItem = ({
                     control={control}
                     render={({ field: { onChange, ref, value } }) => (
                       <Switch
-                        inputProps={{ 'aria-label': 'secondary checkbox' }}
                         onClick={handleChangeUploadUseAt}
                         onChange={onChange}
-                        inputRef={ref}
                         checked={value}
+                        slotProps={{
+                          input: {
+                            'aria-label': 'secondary checkbox',
+                            ref: ref,
+                          },
+                        }}
                       />
                     )}
                   />
@@ -451,8 +540,18 @@ const BoardItem = ({
               />
             </Box>
           </Grid>
-          <Grid item xs={12} sm={6}>
-            <Box boxShadow={1} className={classes.switchBox}>
+          <Grid
+            size={{
+              xs: 12,
+              sm: 6,
+            }}
+          >
+            <Box
+              className={classes.switchBox}
+              sx={{
+                boxShadow: 1,
+              }}
+            >
               <FormControlLabel
                 label={t('board.comment_use_at')}
                 labelPlacement="start"
@@ -469,8 +568,18 @@ const BoardItem = ({
             </Box>
           </Grid>
 
-          <Grid item xs={12} sm={6} hidden={!uploadUseAt}>
-            <Box boxShadow={1}>
+          <Grid
+            hidden={!uploadUseAt}
+            size={{
+              xs: 12,
+              sm: 6,
+            }}
+          >
+            <Box
+              sx={{
+                boxShadow: 1,
+              }}
+            >
               <Controller
                 name="uploadLimitCount"
                 control={control}
@@ -499,8 +608,18 @@ const BoardItem = ({
               )}
             </Box>
           </Grid>
-          <Grid item xs={12} sm={6} hidden={!uploadUseAt}>
-            <Box boxShadow={1}>
+          <Grid
+            hidden={!uploadUseAt}
+            size={{
+              xs: 12,
+              sm: 6,
+            }}
+          >
+            <Box
+              sx={{
+                boxShadow: 1,
+              }}
+            >
               <Controller
                 name="uploadLimitSize"
                 control={control}

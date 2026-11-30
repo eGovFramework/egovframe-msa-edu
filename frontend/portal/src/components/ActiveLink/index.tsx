@@ -1,11 +1,10 @@
 import { useRouter } from 'next/router'
 import React from 'react'
 
-interface ActiveLinkProps
-  extends React.DetailedHTMLProps<
-    React.AnchorHTMLAttributes<HTMLAnchorElement>,
-    HTMLAnchorElement
-  > {
+interface ActiveLinkProps extends React.DetailedHTMLProps<
+  React.AnchorHTMLAttributes<HTMLAnchorElement>,
+  HTMLAnchorElement
+> {
   children: React.ReactNode
   handleActiveLinkClick?: () => void
 }

@@ -3,11 +3,11 @@ import { BottomButtons, IButtons } from '@components/Buttons'
 import { DLWrapper } from '@components/WriteDLFields'
 import { userService } from '@service'
 import { errorStateSelector, userAtom } from '@stores'
-import { format } from '@utils'
+import { EMAIL_PATTERN, format, isValidEmail } from '@utils'
 import React, { useMemo } from 'react'
 import { Controller, UseFormGetValues, UseFormSetFocus } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { useRecoilValue, useSetRecoilState } from 'recoil'
+import { useAtomValue, useSetAtom } from 'jotai'
 import { IUserForm, UserInfoProps } from '.'
 
 interface UserInfoModifiedPrpps extends UserInfoProps {
@@ -30,9 +30,9 @@ const UserInfoModified = (props: UserInfoModifiedPrpps) => {
   } = props
   const { t } = useTranslation()
 
-  const user = useRecoilValue(userAtom)
+  const user = useAtomValue(userAtom)
 
-  const setErrorState = useSetRecoilState(errorStateSelector)
+  const setErrorState = useSetAtom(errorStateSelector)
 
   // 이메일 중복확인
   const handleCheckEmail = async () => {
@@ -43,11 +43,7 @@ const UserInfoModified = (props: UserInfoModifiedPrpps) => {
       return
     }
 
-    if (
-      /^([\w-]+(?:\.[\w-]+)*)@((?:[\w-]+\.)*\w[\w-]{0,66})\.([a-z]{2,6}(?:\.[a-z]{2})?)$/i.test(
-        emailValue,
-      ) === false
-    ) {
+    if (isValidEmail(emailValue) === false) {
       showMessage(t('valid.email.pattern'), () => setFocus('email'))
       return
     }
@@ -55,6 +51,7 @@ const UserInfoModified = (props: UserInfoModifiedPrpps) => {
     try {
       const result = await userService.existsEmail(emailValue, user.userId)
       if (result === true) {
+        setCheckedEmail(false)
         showMessage(t('msg.user.email.exists'), () => {
           setFocus('email')
         })
@@ -107,6 +104,9 @@ const UserInfoModified = (props: UserInfoModifiedPrpps) => {
                 placeholder={t('user.email')}
                 inputMode="email"
                 maxLength={50}
+                onInput={() => {
+                  setCheckedEmail(false)
+                }}
               />
               <ActiveLink href="" handleActiveLinkClick={handleCheckEmail}>
                 {t('label.button.check_email')}
@@ -121,8 +121,7 @@ const UserInfoModified = (props: UserInfoModifiedPrpps) => {
               message: format(t('valid.maxlength.format'), [50]),
             },
             pattern: {
-              value:
-                /^([\w-]+(?:\.[\w-]+)*)@((?:[\w-]+\.)*\w[\w-]{0,66})\.([a-z]{2,6}(?:\.[a-z]{2})?)$/i,
+              value: EMAIL_PATTERN,
               message: t('valid.email.pattern'),
             },
           }}

@@ -1,6 +1,9 @@
 package org.egovframe.cloud.apigateway.config;
 
-import lombok.extern.slf4j.Slf4j;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;
@@ -8,9 +11,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.support.ReloadableResourceBundleMessageSource;
 import org.springframework.util.StringUtils;
 
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Path;
-import java.nio.file.Paths;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * org.egovframe.cloud.apigateway.config.MessageSourceConfig
@@ -43,7 +44,7 @@ public class MessageSourceConfig {
     private String profile;
 
     @Bean
-    public MessageSource messageSource() {
+    MessageSource messageSource() {
         ReloadableResourceBundleMessageSource messageSource = new ReloadableResourceBundleMessageSource();
         final String MESSAGES = "/messages";
         if ("default".equals(profile)) {
@@ -56,8 +57,8 @@ public class MessageSourceConfig {
         }
         messageSource.getBasenameSet().forEach(s -> log.info("messageSource getBasenameSet={}", s));
 
-        messageSource.setCacheSeconds(60); // 메세지 파일 변경 감지 간격
-        messageSource.setUseCodeAsDefaultMessage(true); // 메세지가 없으면 코드를 메세지로 한다
+        messageSource.setCacheSeconds(60); // 메시지 파일 변경 감지 간격
+        messageSource.setUseCodeAsDefaultMessage(true); // 메시지가 없으면 코드를 메시지로 한다
         messageSource.setDefaultEncoding(StandardCharsets.UTF_8.name());
         return messageSource;
     }

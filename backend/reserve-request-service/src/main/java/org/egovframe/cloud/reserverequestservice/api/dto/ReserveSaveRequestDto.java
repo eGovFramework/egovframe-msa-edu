@@ -1,12 +1,17 @@
 package org.egovframe.cloud.reserverequestservice.api.dto;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
-import lombok.*;
+
 import org.egovframe.cloud.reserverequestservice.domain.Reserve;
+import org.egovframe.cloud.reserverequestservice.domain.ReserveStatus;
 
 import javax.validation.constraints.NotNull;
-import java.time.LocalDateTime;
-import org.egovframe.cloud.reserverequestservice.domain.ReserveStatus;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
 
 /**
  * org.egovframe.cloud.reserverequestservice.api.dto.ReserveSaveRequestDto
@@ -90,6 +95,10 @@ public class ReserveSaveRequestDto {
         this.userId = userId;
         this.userContactNo = userContactNo;
         this.userEmail = userEmail;
+    }
+
+    public void applyReserveOwner(String authenticatedUserId) {
+        this.userId = authenticatedUserId;
     }
 
     public Reserve createRequestReserve() {

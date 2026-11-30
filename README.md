@@ -1,12 +1,15 @@
 # MSA 템플릿 (교육용)
 
-![Spring](https://img.shields.io/badge/Spring_Boot-F2F4F9?style=for-the-badge&logo=spring-boot)
-![Gradle](https://img.shields.io/badge/Gradle-02303A.svg?style=for-the-badge&logo=Gradle&logoColor=white)
-![React](https://img.shields.io/badge/react-%2320232a.svg?style=for-the-badge&logo=react&logoColor=%2361DAFB)
-![NextJS](https://img.shields.io/badge/Next-black?style=for-the-badge&logo=next.js&logoColor=white)
-![NodeJS](https://img.shields.io/badge/node.js-6DA55F?style=for-the-badge&logo=node.js&logoColor=white)
-![Docker](https://img.shields.io/badge/docker-%230db7ed.svg?style=for-the-badge&logo=docker&logoColor=white)
-![Kubernetes](https://img.shields.io/badge/kubernetes-%23326ce5.svg?style=for-the-badge&logo=kubernetes&logoColor=white)
+[![eGovFrame](https://img.shields.io/badge/eGovFrame-4.3.2-134F8C?labelColor=white&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNzMuMjgyIDE3My4yODIiPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0xNzMuMjgyIDg2LjY1YzAgNDcuODQ0LTM4Ljc5NCA4Ni42MzItODYuNjQ2IDg2LjYzMkMzOC43OTkgMTczLjI4MiAwIDEzNC40OTQgMCA4Ni42NSAwIDM4Ljc4OCAzOC43OTkgMCA4Ni42MzYgMGM0Ny44NTIgMCA4Ni42NDYgMzguNzg4IDg2LjY0NiA4Ni42NSIvPjxwYXRoIGZpbGw9IiMwMDM3NjQiIGQ9Ik0xMjcuMzg5IDgwLjU5OGMtMTMuNzkxLTkuMzY1LTMxLjQzOS01LjU0Mi00MC43MTcgOC41MzMtNy43MiAxMS43NjctMTkuNDA1IDEzLjIzNS0yMy45MDYgMTMuMjM1LTE0Ljc1MSAwLTI0LjgyNC0xMC4zNjctMjcuODE4LTIxLjA5NWgtLjAxYy0uMDM5LS4xMDgtLjA1OS0uMi0uMDktLjMwNy0uMDI1LS4xMi0uMDU2LS4yMzMtLjA4OS0uMzY2LTEuMTc3LTQuNDY3LTEuNDY3LTYuNjA5LTEuNDY3LTExLjM2OCAwLTI1LjY1IDI2LjMyMS01NC4yMTMgNjQuMjE1LTU0LjIxMyAzOC44MjkgMCA2MS4wNSAyOS41NDUgNjYuNzggNDUuOTc5LS4xMDctLjI5NS0uMjA5LS41ODEtLjI5MS0uODc3LTExLjAxNS0zMi4xMjUtNDEuNDc0LTU1LjIxNi03Ny4zNTctNTUuMjE2LTQ1LjEzIDAtODEuNzI5IDM2LjU5LTgxLjcyOSA4MS43MzkgMCA0MC4zNTEgMjkuMTA4IDc0Ljg5MSA2OS40NzkgNzQuODkxIDMyLjE5NyAwIDUzLjg0Mi0xOC4wNTIgNjMuNzU3LTQyLjkzIDUuNDUtMTMuNjE0IDEuNTk1LTI5LjYwNS0xMC43NTctMzguMDA1Ii8%2BPHBhdGggZmlsbD0iI2U0MDMyZSIgZD0iTTE2NC43ODggNjIuNTg5Yy00Ljc3Ny0xNi4wMjYtMjcuMTUzLTQ3LjU3MS02Ny4yODItNDcuNTcxLTM3Ljg5NCAwLTY0LjIxNCAyOC41NjMtNjQuMjE0IDU0LjIxMiAwIDQuNzU5LjI5IDYuOTAxIDEuNDY2IDExLjM2OC0uNDg5LTEuOTUxLS43NC0zLjkwOC0uNzQtNS44MjMgMC0yNi43MjEgMjYuNzQxLTQ1LjIyNyA1NC4yNDgtNDUuMjI3IDM3LjIxOCAwIDY3LjM4OCAzMC4xNzQgNjcuMzg4IDY3LjM5IDAgMjkuMTczLTE2Ljc4NSA1NC40MzctNDEuMTc5IDY2LjU2NXYuMDIzYzMxLjQ1NS0xMS4zOTEgNTMuOTA4LTQxLjUxMiA1My45MDgtNzYuODg0IDAtOC4zNzgtMS4xMjctMTUuNzU5LTMuNTk1LTI0LjA1MyIvPjwvc3ZnPg%3D%3D)](https://www.egovframe.go.kr)
+[![Spring](https://img.shields.io/badge/Spring_Boot-2.7.18-F2F4F9?logo=spring-boot)](https://spring.io/projects/spring-boot)
+[![Gradle](https://img.shields.io/badge/Gradle-8.14-02303A.svg?logo=Gradle&logoColor=white)](https://gradle.org/)
+[![React](https://img.shields.io/badge/react-19.3.0-%2320232a.svg?logo=react&logoColor=%2361DAFB)](https://react.dev/)
+[![NextJS](https://img.shields.io/badge/Next-16.4.3-black?logo=next.js&logoColor=white)](https://nextjs.org/)
+[![NodeJS](https://img.shields.io/badge/node.js-24.22+-6DA55F?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Docker](https://img.shields.io/badge/docker-%230db7ed.svg?logo=docker&logoColor=white)](https://www.docker.com/)
+[![Kubernetes](https://img.shields.io/badge/kubernetes-%23326ce5.svg?logo=kubernetes&logoColor=white)](https://kubernetes.io/)
+[![Java](https://img.shields.io/badge/Java-1.8-007396?logo=openjdk&logoColor=white)](https://openjdk.org/)
+[![Spring Cloud](https://img.shields.io/badge/Spring%20Cloud-2021.0.9-6DB33F?logo=spring&logoColor=white)](https://spring.io/projects/spring-cloud)
 
 '클라우드 네이티브 기반 행정·공공 서비스 확산 지원(2021)' 사업의 일환으로 제작된 MSA(Microservices Architecture) 템플릿의 교육 소스코드이다.
 
@@ -18,7 +21,6 @@
 │  ├─board-service
 │  ├─config
 │  ├─discovery
-│  ├─module-common
 │  ├─portal-service
 │  ├─reserve-check-service
 │  ├─reserve-item-service
@@ -37,10 +39,12 @@
 │  │      └─pipeline
 │  ├─mysql
 │  │  └─init
-│  └─opensearch
-│      └─logstash
-│          ├─config
-│          └─pipeline
+│  ├─opensearch
+│  │  └─logstash
+│  │      ├─config
+│  │      └─pipeline
+│  ├─rabbitmq
+│  └─zipkin
 ├─frontend
 │  ├─admin
 │  │  ├─public
@@ -102,6 +106,7 @@
     │  │  └─mysql
     │  │      └─init
     │  ├─jenkins
+    │  │  └─ingress
     │  ├─logging
     │  │  └─elk
     │  │      ├─elasticsearch
@@ -115,6 +120,8 @@
     │  └─zipkin
     │      └─ingress
     └─storage
+        ├─nfs
+        └─openstack
 ```
 
 ### 디렉토리 설명
@@ -142,18 +149,23 @@
 - `/k8s/environments/logging`: Centralized Logging을 위한 ELK 관련 객체 정의
 - `/k8s/environments/nfs`: NFS 노드 볼륨 구성
 - `/k8s/environments/rabbitmq`: Message Broker 관련 객체 정의
-- `/k8s/environments/storage`: PersistentVolumeClaim 정의
+- `/k8s/storage`: 애플리케이션이 사용할 스토리지(NFS 또는 Openstack Cinder)의 PersistentVolumeClaim 정의 (`k8s/environments` 를 base 로 포함)
 - `/k8s/environments/vagrant`: 가상화 소프트웨어 개발환경의 생성을 쉽게 구성하도록 하는 Vagrant 관련 정의
 - `/k8s/environments/zipkin`: 분산 트랜잭션 추적을 위한 Zipkin 관련 정의
 
 ## 백앤드 구동 방법
 
+백엔드는 **Gradle** 로 빌드하며, 모든 서비스는
+`org.egovframe.boot:org.egovframe.boot.starter.parent:4.3.2` (Spring Boot 2.7.18 · Spring Cloud 2021.0.9 · 표준프레임워크 실행환경 4.3.2)을 BOM 으로 import 하여 의존성 버전을 관리한다.
+공통 라이브러리(egovframe-cloud-module-common)는 제거되었고, 필요한 클래스는 각 서비스 템플릿 안에 포함되어 있다. (5.1.0 과의 차이는 아래 [4.3.2 참고 사항](#432-참고-사항), 5.1.0 최신화 내역은 [msaedu-5.1.0.md](msaedu-5.1.0.md) 참조)
+
+- JDK 8 이 필요하다. (소스/타깃 Java 1.8, Docker 이미지 `eclipse-temurin:8-jre-jammy`) Gradle 은 각 서비스 및 backend 디렉토리의 Gradle Wrapper(`gradlew`, Gradle 8.14.3)를 사용한다.
+- 명령행 빌드 : `cd backend && ./gradlew clean build` (테스트 제외 : `-x test`, 단일 서비스 : `./gradlew :user-service:bootJar` 또는 `cd backend/user-service && ./gradlew clean bootJar`)
+- 빌드 결과물은 각 서비스의 `build/libs/<서비스명>.jar` 에 생성된다.
 - 개발환경 Eclipse IDE 를 실행한다.
 - Eclipse IDE 메뉴에서 File>Import… 를 클릭한다.
 - Import 창이 열리면 Gradle>Existing Gradle Project 를 선택하고 Next 버튼을 클릭한다.
-- Import Gradle Project 창이 열리면 Next 버튼을 클릭한다.
-- Project root directory 에서 ${home}/workspace.edu/egovframe-msa-edu/backend/config를 선택하고 Finish 버튼을 클릭한다.
-- 위의 과정을 반복하여 아래의 프로젝트를 import 한다. (소규모는 1-6, 대규모는 1-9)
+- Root Directory 에서 ${home}/workspace.edu/egovframe-msa-edu/backend 를 선택하면 아래 프로젝트가 표시된다. 필요한 프로젝트를 선택하고 Finish 버튼을 클릭한다. (소규모는 1-6, 대규모는 1-9)
 
 1. config
 2. discovery
@@ -165,25 +177,28 @@
 8. reserve-item-service
 9. reserve-request-service
 
-- 모든 프로젝트를 import 하고 Project Explorer 를 확인하면 board-service, portal-service, user-service 프로젝트에 오류 표시가 출력된다. querydsl 로 generate 되는 클래스들을 build path 에 추가해야 한다.
-- Window>Show View>Other 을 클릭해서 열린 창에서 Gradle>Gradle Tasks 를 선택하고 Open 버튼을 클릭하면 Gradle Tasks 탭이 열린다.
-- Gradle Tasks 오른쪽 윗부분의 View Menu 버튼을 클릭해서 Show All Tasks 를 체크한다.
-- Gradle Tasks 에서 portal-service>other>compileQuerydsl 을 더블클릭 또는 우클릭 후 Run Gradle Tasks 를 클릭하면 build 가 시작된다.
-- Project Explorer 에서 board-service, portal-service, user-service 를 선택하고 F5 또는 우클릭 후 Refresh 를 클릭해서 프로젝트를 새로고침한다.
-- Project Explorer 에서 board-service, portal-service, user-service 를 우클릭하고 Properties 를 클릭한다.
-- Properties 창이 열리면 왼쪽 메뉴에서 Java Build Path를 선택하고 오른쪽 Source 탭에서 Add Folder… 버튼을 클릭한다.
-- Source Folder Selection 창이 열리면 build>generated>querydsl 을 체크하고 OK 버튼을 클릭한다.
-- Properties 창에서 Apply and Close 버튼을 클릭하면 창이 닫히면서 프로젝트를 다시 빌드하고 오류 표시는 사라진다.
+- board-service, portal-service, user-service 의 QueryDSL Q클래스는 Gradle 컴파일(`compileJava`) 시 annotation processor 로
+  `build/generated/sources/annotationProcessor/java/main` 에 생성된다.
+  Eclipse(Buildship)는 annotation processor 를 실행하지 않으므로, 세 서비스의 `build.gradle` 에 `eclipse` 플러그인을 적용하여
+  Gradle 동기화 시 `compileJava` 로 Q클래스를 생성하고 생성 경로를 소스 폴더로 등록한다.
+  (Eclipse 에서 Q클래스 오류가 보이면 프로젝트 우클릭 > Gradle > Refresh Gradle Project 를 실행한다. 엔티티를 수정한 경우에도 동일하게 실행한다.)
 
 (ELK 설정, Config 설정, OAuth 2.0 설정, API 호출 및 JUnit 테스트 관련해서는 [02.MSA템플릿 백엔드구성 및 실습.pdf](https://github.com/eGovFramework/egovframe-msa-edu/files/11084631/02.MSA._.pdf) 파일을 참조한다.)
+
+- 구동 순서는 config(8888) → discovery(8761) → apigateway(8000) → 업무 서비스이며, 업무 서비스는 `server.port: 0`(랜덤 포트)으로 기동하여 Eureka 에 등록되고 API Gateway 를 통해 호출된다.
+- 서비스는 MySQL, RabbitMQ, Zipkin 이 필요하다. `docker-compose/mysql`, `docker-compose/rabbitmq`, `docker-compose/zipkin` 에서 `docker compose up -d` 로 실행할 수 있다.
+  (루트의 `docker-compose-up.bat`/`-start.bat`/`-stop.bat`/`-down.bat` 은 `docker-compose` 아래 모든 구성(app, elk, mysql, opensearch, rabbitmq, zipkin)을 일괄 처리한다. 단, elk 와 opensearch 는 같은 포트(9200, 5001, 5601)를 사용하여 함께 올리면 충돌하므로 둘 중 하나만 개별 실행하는 것을 권장한다.)
+- Windows 일괄 빌드용 배치파일 : `backend-clean-build.bat`, `backend-clean-build-x-test.bat`, `backend-clean-bootJar.bat` (파일 안의 `JAVA_HOME` 경로를 환경에 맞게 수정한다)
 
 ## 프론트앤드 구동 방법
 
 ```
-node : 14.8.0
-npm : 6.14.7
+node : 24.22 이상 (LTS, `.nvmrc` : 24.22.2)
+npm : 11 이상
 Visual Studio Code : latest
 ```
+
+(프론트엔드는 5.1.0 과 동일하다. 주요 버전 : Node.js 24 · Next.js 16.4 · React 19.3 · MUI 9.5 · MUI X 9.15 · TypeScript 6.0 · Jotai 3 · SWR 2 · CKEditor 5 v49)
 
 - https://nodejs.org/en/download 에서 다운로드 후 설치하고 버전을 확인한다.
 
@@ -200,9 +215,32 @@ npm install
 npm run dev
 ```
 
+- admin 은 기본 http://localhost:3000 으로 실행된다. (`PORT` 환경변수로 변경, `.env.local.sample` 참조) portal 은 `frontend/portal/.env.local` 설정에 따라 http://localhost:3001 로 실행된다.
+- 프론트엔드는 API Gateway(`SERVER_API_URL`, 기본값 http://localhost:8000)를 호출하므로 백엔드 서비스가 먼저 구동되어 있어야 한다.
 - 로그인 화면에서 email 란에 '1@gmail.com', password 란에 'test1234!' 입력 후 로그인한다.
 
 (기타 상세한 내용은 [03.MSA템플릿 프론트엔드구성 및 실습.pdf](https://github.com/eGovFramework/egovframe-msa-edu/files/11084632/03.MSA._.pdf) 파일을 참조한다.)
+
+## 4.3.2 참고 사항
+
+이 템플릿은 5.1.0 MSA 교육 템플릿을 표준프레임워크 4.3.2(Spring Boot 2.7 · Java 8) 기준으로 낮춘 것이다. 5.1.0 과 다른 점은 다음과 같다.
+
+| 구분 | 5.1.0 | 4.3.2 |
+|------|-------|-------|
+| parent BOM | `org.egovframe.boot:egovframe-boot-starter-parent:5.1.0` | `org.egovframe.boot:org.egovframe.boot.starter.parent:4.3.2` |
+| Spring Boot / Cloud / Java | 3.5.16 / 2025.0.3 / 17 | 2.7.18 / 2021.0.9 / 1.8 |
+| 실행환경 | `egovframe-rte-fdl-cmmn`, `egovframe-rte-psl-data-jpa` | `org.egovframe.rte.fdl.cmmn` (psl.data.jpa 미사용) |
+| JPA 감사 엔티티 | `BaseEntity` 가 `EgovBaseEntity` 상속 | `BaseEntity` 에 감사 필드를 직접 정의 (컬럼 동일) |
+| 패키지 | `jakarta.*` | `javax.*` |
+| 분산 추적 | Micrometer Tracing (Brave) | Spring Cloud Sleuth + Zipkin |
+| API Gateway | `spring-cloud-starter-gateway-server-webflux` | `spring-cloud-starter-gateway` (`spring.cloud.gateway.*`), 헤더 변경 필터용 `GatewayServerWebExchangeFirewall` 추가 |
+| 주요 라이브러리 | jjwt 0.13.0, springdoc 2.9.1, feign-reactor 4.2.1, r2dbc-mysql 1.4.3 | jjwt 0.11.5, springdoc 1.7.0, feign-reactor 3.2.11, r2dbc-mysql 0.9.7 |
+| Hibernate dialect | `MySQLDialect` | `MySQL8Dialect` |
+
+- 프론트엔드(`frontend/admin`, `frontend/portal`), `docker-compose`, `k8s` 구성은 5.1.0 과 같다.
+- 루트 `/config` 의 yml 은 Boot 2.7 에 맞게 테스트 설정(`user-service-test.yml` 의 `spring.sql.init.*`, `reserve-*-test.yml` 의 `spring.sql.init.mode: never`) 등 일부만 다르다.
+- 각 서비스 `management.endpoints` 는 Boot 2.7 에 `access.default` 속성이 없어 `enabled-by-default: true` 를 사용한다.
+- [msaedu-5.1.0.md](msaedu-5.1.0.md) 는 5.1.0 최신화 작업 내역이며, 백엔드(4~6절) 내용은 5.1.0 기준이다.
 
 ## 참조 화면
 

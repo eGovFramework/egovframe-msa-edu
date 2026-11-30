@@ -1,10 +1,13 @@
 package org.egovframe.cloud.apigateway.config;
 
-import io.jsonwebtoken.ExpiredJwtException;
-import io.jsonwebtoken.Jwts;
+import java.time.Duration;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.List;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+
+import javax.crypto.SecretKey;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -18,6 +21,12 @@ import org.springframework.security.web.server.authorization.AuthorizationContex
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.reactive.function.client.WebClient;
+
+import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Mono;
 
 
@@ -43,6 +52,12 @@ import reactor.core.publisher.Mono;
 @Component
 public class ReactiveAuthorization implements ReactiveAuthorizationManager<AuthorizationContext> {
 
+    /** 인가 서버가 응답하지 않을 때 무한 대기하지 않도록 하는 응답 제한 시간 */
+    private static final Duration AUTHORIZATION_TIMEOUT = Duration.ofSeconds(30);
+
+
+    private final WebClient.Builder webClientBuilder;
+
     @Value("${apigateway.host:http://localhost:8000}")
     private String APIGATEWAY_HOST;
 
@@ -52,6 +67,16 @@ public class ReactiveAuthorization implements ReactiveAuthorizationManager<Autho
     // org.egovframe.cloud.common.config.GlobalConstant 값도 같이 변경해주어야 한다.
     public static final String AUTHORIZATION_URI = "/user-service" + "/api/v1/authorizations/check";
     public static final String REFRESH_TOKEN_URI = "/user-service" + "/api/v1/users/token/refresh";
+
+    private SecretKey verificationKey() {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256")
+                    .digest(TOKEN_SECRET.getBytes(StandardCharsets.UTF_8));
+            return Keys.hmacShaKeyFor(digest);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
 
     /**
      * 요청에 대한 사용자의 권한여부 체크하여 true/false 리턴한다 헤더에 토큰이 있으면 유효성을 체크한다.
@@ -85,8 +110,12 @@ public class ReactiveAuthorization implements ReactiveAuthorizationManager<Autho
         ) {
             try {
                 authorizationHeader = authorizations.get(0);
-                String jwt = authorizationHeader.replace("Bearer", "");
-                String subject = Jwts.parser().setSigningKey(TOKEN_SECRET)
+                String raw = authorizationHeader.trim();
+                String jwt = raw.startsWith("Bearer ") ? raw.substring(7).trim() : raw;
+                SecretKey key = verificationKey();
+                String subject = Jwts.parserBuilder()
+                    .setSigningKey(key)
+                    .build()
                     .parseClaimsJws(jwt)
                     .getBody()
                     .getSubject();
@@ -111,23 +140,22 @@ public class ReactiveAuthorization implements ReactiveAuthorizationManager<Autho
             }
         }
 
-        boolean granted = false;
-        try {
-            String token = authorizationHeader; // Variable used in lambda expression should be final or effectively final
-            Mono<Boolean> body = WebClient.create(baseUrl)
-                .get()
-                .headers(httpHeaders -> {
-                    httpHeaders.add(HttpHeaders.AUTHORIZATION, token);
-                })
-                .retrieve().bodyToMono(Boolean.class);
-            granted = body.toFuture().get().booleanValue();
-            log.info("Security AuthorizationDecision granted={}", granted);
-        } catch (Exception e) {
-            log.error("인가 서버에 요청 중 오류 : {}", e.getMessage());
-            throw new AuthorizationServiceException("인가 요청시 오류 발생");
-        }
-
-        return Mono.just(new AuthorizationDecision(granted));
+        String token = authorizationHeader;
+        return webClientBuilder.clone()
+            .baseUrl(baseUrl)
+            .build()
+            .get()
+            .headers(httpHeaders -> httpHeaders.add(HttpHeaders.AUTHORIZATION, token))
+            .retrieve()
+            .bodyToMono(Boolean.class)
+            .timeout(AUTHORIZATION_TIMEOUT)
+            .defaultIfEmpty(false)
+            .doOnNext(granted -> log.info("Security AuthorizationDecision granted={}", granted))
+            .map(AuthorizationDecision::new)
+            .onErrorMap(e -> {
+                log.error("인가 서버에 요청 중 오류 : {}", e.getMessage());
+                return new AuthorizationServiceException("인가 요청시 오류 발생", e);
+            });
     }
 
 }

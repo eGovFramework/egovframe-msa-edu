@@ -1,6 +1,6 @@
 import { DEFAULT_ERROR_MESSAGE } from '@constants'
 import { AxiosError } from 'axios'
-import { atom, DefaultValue, selector } from 'recoil'
+import { atom } from 'jotai'
 
 /**
  * Global error 상태관리
@@ -14,25 +14,22 @@ interface IErrors {
 
 export interface IErrorProps {
   open?: boolean
-  error?: AxiosError
+  error?: AxiosError<any>
   status?: number
   message?: string
   errors?: IErrors[]
 }
 
-export const errorStateAtom = atom<IErrorProps>({
-  key: 'errorStateAtom',
-  default: { error: null } as IErrorProps,
-})
+export const errorStateAtom = atom<IErrorProps>({ error: null } as IErrorProps)
 
-export const errorStateSelector = selector<IErrorProps>({
-  key: 'errorStateSelector',
-  get: ({ get }) => {
-    return get(errorStateAtom)
-  },
-  set: ({ set, reset }, newValue) => {
-    if (newValue instanceof DefaultValue) {
-      reset(errorStateAtom)
+/**
+ * 오류 상태 설정용 쓰기 atom (null 을 넘기면 초기화)
+ */
+export const errorStateSelector = atom(
+  get => get(errorStateAtom),
+  (_get, set, newValue: IErrorProps | null) => {
+    if (newValue === null) {
+      set(errorStateAtom, { error: null } as IErrorProps)
     } else {
       const error = newValue.error
       let message = error?.message || newValue.message || DEFAULT_ERROR_MESSAGE
@@ -54,4 +51,4 @@ export const errorStateSelector = selector<IErrorProps>({
       })
     }
   },
-})
+)

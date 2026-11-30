@@ -1,8 +1,9 @@
-import { CircularProgress, Container } from '@material-ui/core'
-import { Theme, makeStyles } from '@material-ui/core/styles'
+import { CircularProgress, Container } from '@mui/material'
+import { Theme } from '@mui/material/styles'
+import { makeStyles } from 'tss-react/mui'
 import React from 'react'
 
-const useStyles = makeStyles((theme: Theme) => ({
+const useStyles = makeStyles()((theme: Theme) => ({
   container: {
     display: 'flex',
     height: '100%',
@@ -14,7 +15,7 @@ const useStyles = makeStyles((theme: Theme) => ({
 }))
 
 const Loader: React.FC = () => {
-  const classes = useStyles()
+  const { classes } = useStyles()
   return (
     <Container className={classes.container}>
       <CircularProgress size={40} />

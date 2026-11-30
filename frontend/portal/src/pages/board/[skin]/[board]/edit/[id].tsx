@@ -8,7 +8,8 @@ import {
   IPostsForm,
   PostsReqPayload,
   SKINT_TYPE_CODE_NORMAL,
-  SKINT_TYPE_CODE_QNA, UploadInfoReqeust,
+  SKINT_TYPE_CODE_QNA,
+  UploadInfoReqeust,
 } from '@service'
 import { errorStateSelector } from '@stores'
 import { AxiosError } from 'axios'
@@ -16,10 +17,10 @@ import { GetServerSideProps } from 'next'
 import { useRouter } from 'next/router'
 import React, { createContext, useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSetRecoilState } from 'recoil'
+import { useSetAtom } from 'jotai'
 import CustomAlert, { CustomAlertPrpps } from '@components/CustomAlert'
 import { UploadType } from '@components/Upload'
-import produce from 'immer'
+import { produce } from 'immer'
 
 interface AlertProps extends CustomAlertPrpps {
   message: string
@@ -51,7 +52,7 @@ const BoardEdit = (props: BoardEditProps) => {
   const router = useRouter()
 
   const { t } = useTranslation()
-  const setErrorState = useSetRecoilState(errorStateSelector)
+  const setErrorState = useSetAtom(errorStateSelector)
 
   const [customAlert, setCustomAlert] = useState<AlertProps | undefined>({
     open: false,
@@ -67,8 +68,11 @@ const BoardEdit = (props: BoardEditProps) => {
   const setAttachListHandler = (data: IAttachmentResponse[]) => {
     setAttachList(data)
   }
-  const [uploader, setUploader] = useState<React.MutableRefObject<UploadType>>(undefined)
-  const setUploaderHandler = (uploadType: React.MutableRefObject<UploadType>) => {
+  const [uploader, setUploader] =
+    useState<React.MutableRefObject<UploadType>>(undefined)
+  const setUploaderHandler = (
+    uploadType: React.MutableRefObject<UploadType>,
+  ) => {
     setUploader(uploadType)
   }
 
@@ -101,25 +105,28 @@ const BoardEdit = (props: BoardEditProps) => {
     }
   }, [post])
 
-  const save = useCallback((data: IPosts) => {
-    if (post.postsNo === -1) {
-      boardService.savePost({
-        boardNo: post.boardNo,
-        callback: successCallback,
-        errorCallback,
-        data,
-      })
-    } else {
-      boardService.updatePost({
-        boardNo: post.boardNo,
-        postsNo: post.postsNo,
-        callback: successCallback,
-        errorCallback,
-        data,
-      })
-    }
-    // boardService.
-  }, [post, successCallback, errorCallback])
+  const save = useCallback(
+    (data: IPosts) => {
+      if (post.postsNo === -1) {
+        boardService.savePost({
+          boardNo: post.boardNo,
+          callback: successCallback,
+          errorCallback,
+          data,
+        })
+      } else {
+        boardService.updatePost({
+          boardNo: post.boardNo,
+          postsNo: post.postsNo,
+          callback: successCallback,
+          errorCallback,
+          data,
+        })
+      }
+      // boardService.
+    },
+    [post, successCallback, errorCallback],
+  )
 
   useEffect(() => {
     if (postData) {
@@ -130,31 +137,32 @@ const BoardEdit = (props: BoardEditProps) => {
       }
 
       if (board.uploadUseAt) {
-        uploader.current.isModified(attachList)
-          .then(isUpload => {
-            if (isUpload === true) {
-              const info: UploadInfoReqeust = {
-                entityName: 'posts',
-                entityId: board.boardNo?.toString(),
-              }
-
-              // 업로드 및 저장
-              uploader.current.upload(info, attachList)
-                .then(result => {
-                  if (result) {
-                    if (result !== 'no attachments' && result !== 'no update list') {
-                      data = produce(data, draft => {
-                        draft.attachmentCode = result
-                      })
-                      save(data)
-                    }
-                  }
-                })
-            }else{
-              save(data)
+        uploader.current.isModified(attachList).then(isUpload => {
+          if (isUpload === true) {
+            const info: UploadInfoReqeust = {
+              entityName: 'posts',
+              entityId: board.boardNo?.toString(),
             }
-          })
-      }else{
+
+            // 업로드 및 저장
+            uploader.current.upload(info, attachList).then(result => {
+              if (result) {
+                if (
+                  result !== 'no attachments' &&
+                  result !== 'no update list'
+                ) {
+                  data = produce(data, draft => {
+                    draft.attachmentCode = result
+                  })
+                  save(data)
+                }
+              }
+            })
+          } else {
+            save(data)
+          }
+        })
+      } else {
         save(data)
       }
     }

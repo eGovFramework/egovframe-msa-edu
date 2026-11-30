@@ -1,17 +1,27 @@
 package org.egovframe.cloud.portalservice.domain.menu;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+
+import org.egovframe.cloud.portalservice.api.menu.dto.MenuUpdateRequestDto;
+import org.egovframe.cloud.servlet.domain.BaseEntity;
+
+import javax.persistence.CascadeType;
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.FetchType;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.OneToMany;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
-import org.egovframe.cloud.portalservice.api.menu.dto.MenuUpdateRequestDto;
-import org.egovframe.cloud.servlet.domain.BaseEntity;
-
-import javax.persistence.*;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * org.egovframe.cloud.portalservice.domain.menu.Menu

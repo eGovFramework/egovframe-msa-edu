@@ -11,7 +11,7 @@ import { useRouter } from 'next/router'
 import React, { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { useRecoilValue, useSetRecoilState } from 'recoil'
+import { useAtomValue, useSetAtom } from 'jotai'
 
 interface IUserForm {
   currentPassword: string
@@ -25,10 +25,10 @@ const UserLeave = () => {
   const router = useRouter()
   const { t } = useTranslation()
 
-  const user = useRecoilValue(userAtom)
+  const user = useAtomValue(userAtom)
 
   const [customConfirm, setCustomConfirm] = useState<AlertProps | null>(null)
-  const setErrorState = useSetRecoilState(errorStateSelector)
+  const setErrorState = useSetAtom(errorStateSelector)
 
   // form hook
   const methods = useForm<IUserForm>({

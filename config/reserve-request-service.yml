@@ -1,14 +1,14 @@
 spring:
   r2dbc:
     url: r2dbc:mysql://${mysql.hostname:localhost}:3306/reservation?serverTimezone=Asia/Seoul
-    username: msaportal
-    password: msaportal
+    username: ${DB_USERNAME:msaportal}
+    password: ${DB_PASSWORD:msaportal}
   cloud:
     bus:
       destination: springCloudBus
+    function: # Spring Cloud Stream 3.2 (함수형 바인딩) 은 spring.cloud.function.definition 으로 바인딩 함수를 지정한다
+      definition: inventoryUpdated;busConsumer # 예약 요청후 물품 재고업데이트 결과에 이벤트에 대한 consumer function & springcloudbus consumer function
     stream:
-      function:
-        definition: inventoryUpdated;busConsumer # 예약 요청후 물품 재고업데이트 결과에 이벤트에 대한 consumer function & springcloudbus consumer function
       bindings:
         busConsumer-in-0:
           destination: ${spring.cloud.bus.destination}
@@ -18,3 +18,18 @@ spring:
         inventoryUpdated-in-0: # 예약 요청후 물품 재고업데이트 결과에 이벤트에 대한 consumer binding
           destination: inventory-updated.topic # queue name
           group: reserved
+
+# springdoc-openapi 설정
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+    enabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: false
+    tags-sorter: alpha
+    operations-sorter: alpha
+  default-consumes-media-type: application/json
+  default-produces-media-type: application/json
+  paths-to-match:
+    - /api/**

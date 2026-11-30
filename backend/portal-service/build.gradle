@@ -1,108 +1,159 @@
 plugins {
-    id 'org.sonarqube' version '3.5.0.2730'
-    id 'io.spring.dependency-management' version '1.1.0'
-    // querydsl
-    id 'com.ewerk.gradle.plugins.querydsl' version '1.0.10'
     id 'java'
+    id 'eclipse'
+    id 'org.springframework.boot' version '2.7.18'
+    id 'io.spring.dependency-management' version '1.1.7'
 }
 
 group = 'org.egovframe.cloud'
-version = '1.0.0'
-sourceCompatibility = '1.8'
+version = '4.3.2'
+description = '포털 공통(메뉴, 코드, 메시지, 첨부파일, 배너, 컨텐츠, 통계 등) 서비스 (Servlet · JPA)'
 
-configurations {
-    compileOnly {
-        extendsFrom annotationProcessor
-    }
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
 }
 
 repositories {
     mavenCentral()
-    maven { url "https://maven.egovframe.go.kr/maven/" } // egovframe maven 원격 저장소
+    maven {
+        url = 'https://maven.egovframe.go.kr/maven/' // egovframe maven 원격 저장소
+        mavenContent { releasesOnly() }
+    }
 }
 
 ext {
-    set('egovframeBootVersion', '4.3.0')
-    set('springCloudVersion', '2021.0.9')
-    set('log4j2.version', '2.23.1') // log4j 보안 패치
+    set('egovframeBootParentVersion', '4.3.2')
+    set('jjwtVersion', '0.11.5')
+    set('logstashLogbackEncoderVersion', '7.2') // 7.3+ 는 logback 1.3 API(ILoggingEvent.getInstant) 필요, Boot 2.7 은 logback 1.2.x
+    set('springdocVersion', '1.7.0')
+    set('guavaVersion', '33.7.2-jre')
+    set('p6spySpringBootStarterVersion', '1.8.1') // 1.9.x 는 Gradle 모듈 메타데이터상 Java 17 전용
+    set('commonsNetVersion', '3.11.1')
+}
+
+dependencyManagement {
+    imports {
+        // eGovFramework Boot Parent 설정 (Spring Boot 2.7.18 · Spring Cloud 2021.0.9 · 실행환경 4.3.2)
+        mavenBom("org.egovframe.boot:org.egovframe.boot.starter.parent:${egovframeBootParentVersion}") {
+            // 내장 Tomcat : Spring Boot 2.7.18 기본값(9.0.83) 재정의. Boot BOM 이 ${tomcat.version} 으로 tomcat-embed-* 를 함께 관리한다.
+            bomProperty 'tomcat.version', '9.0.123'
+        }
+    }
 }
 
 dependencies {
-//    implementation files('../module-common/build/libs/module-common-4.3.0-plain.jar') // @ComponentScan(basePackages={"org.egovframe.cloud"}) 추가해야 적용된다
-    implementation 'org.egovframe.cloud:module-common:4.3.0'
-    implementation('org.egovframe.rte:org.egovframe.rte.fdl.cmmn:4.3.0') {
+    // 표준프레임워크 실행환경
+    // EgovAbstractServiceImpl, LeaveaTrace
+    implementation('org.egovframe.rte:org.egovframe.rte.fdl.cmmn') {
+        // Logback 을 사용하므로 log4j2 바인딩을 가져오는 fdl-logging 은 제외한다
         exclude group: 'org.egovframe.rte', module: 'org.egovframe.rte.fdl.logging'
     }
+    // 실행환경 4.3.2 의 org.egovframe.rte.psl.data.jpa 는 클래스가 없는 빈 모듈(EgovBaseEntity 는 5.x 전용)이므로 사용하지 않는다.
+    // JPA 스택(spring-data-jpa, hibernate, spring-orm)은 spring-boot-starter-data-jpa 가 제공한다.
+
+    // Spring Boot
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     implementation 'org.springframework.boot:spring-boot-starter-security'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
-    implementation 'org.springframework.cloud:spring-cloud-starter-netflix-eureka-client'
-    implementation 'org.springframework.cloud:spring-cloud-starter-config'    // config
-    implementation 'org.springframework.cloud:spring-cloud-starter-bootstrap' // config
-    implementation 'org.springframework.cloud:spring-cloud-starter-bus-amqp'  // bus
-    implementation 'org.springframework.cloud:spring-cloud-starter-sleuth'
-    implementation 'org.springframework.cloud:spring-cloud-sleuth-zipkin'
-    implementation 'org.springframework.cloud:spring-cloud-starter-openfeign'
-    implementation 'org.springframework.cloud:spring-cloud-starter-circuitbreaker-resilience4j'
-    implementation 'net.logstash.logback:logstash-logback-encoder:7.4'        // logstash logback
-    implementation 'commons-io:commons-io:2.13.0'
-    implementation 'commons-net:commons-net:3.9.0' // FTPClient
-    implementation 'mysql:mysql-connector-java:8.0.33'
-    implementation 'io.jsonwebtoken:jjwt:0.9.1'
 
-    //messaging
+    // Spring Cloud
+    implementation 'org.springframework.cloud:spring-cloud-starter-netflix-eureka-client'
+    implementation 'org.springframework.cloud:spring-cloud-starter-config'
+    implementation 'org.springframework.cloud:spring-cloud-starter-bootstrap'
+    implementation 'org.springframework.cloud:spring-cloud-starter-bus-amqp'
+    implementation 'org.springframework.cloud:spring-cloud-starter-openfeign'
+    implementation('org.springframework.cloud:spring-cloud-starter-circuitbreaker-resilience4j') {
+        // Gradle 모듈 메타데이터로 전이되는 컴파일 전용 모듈은 실행 jar 에 포함하지 않는다 (Maven 빌드 결과와 동일하게 맞춤)
+        exclude group: 'org.springframework.boot', module: 'spring-boot-configuration-processor'
+    }
     implementation 'org.springframework.cloud:spring-cloud-stream'
     implementation 'org.springframework.cloud:spring-cloud-stream-binder-rabbit'
 
-    // querydsl
-    implementation 'com.querydsl:querydsl-jpa:5.0.0'
-    annotationProcessor 'com.querydsl:querydsl-apt:5.0.0'
+    // Tracing (Sleuth + Zipkin)
+    implementation 'org.springframework.cloud:spring-cloud-starter-sleuth'
+    implementation 'org.springframework.cloud:spring-cloud-sleuth-zipkin'
 
-    // openapi docs
-    implementation 'org.springdoc:springdoc-openapi-webmvc-core:1.7.0'
+    // logstash logback
+    implementation "net.logstash.logback:logstash-logback-encoder:${logstashLogbackEncoderVersion}"
+
+    // Database
+    runtimeOnly 'com.mysql:mysql-connector-j'
+
+    // QueryDSL (Q클래스는 build/generated/sources/annotationProcessor 에 생성된다)
+    implementation 'com.querydsl:querydsl-jpa'
+    annotationProcessor "com.querydsl:querydsl-apt:${dependencyManagement.importedProperties['com.querydsl.version']}:jpa"
+    annotationProcessor 'javax.persistence:javax.persistence-api:2.2'
+    annotationProcessor 'javax.annotation:javax.annotation-api:1.3.2'
+
+    // JWT
+    implementation "io.jsonwebtoken:jjwt-api:${jjwtVersion}"
+    runtimeOnly "io.jsonwebtoken:jjwt-impl:${jjwtVersion}"
+    runtimeOnly "io.jsonwebtoken:jjwt-jackson:${jjwtVersion}"
+
+    // 첨부파일 처리 / FTP 저장소
+    implementation 'commons-io:commons-io'
+    implementation "commons-net:commons-net:${commonsNetVersion}" // 4.3.2 BOM 미관리 (3.11.x 는 Java 8 호환)
+    // CaseFormat (정렬 컬럼명 변환)
+    implementation "com.google.guava:guava:${guavaVersion}"
+
+    // springdoc 및 테스트 코드(StringUtils)에서 사용
+    implementation 'org.apache.commons:commons-lang3'
+
+    // OpenAPI
+    implementation "org.springdoc:springdoc-openapi-ui:${springdocVersion}"
+
     annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
 
     // lombok
-    implementation 'org.projectlombok:lombok'
+    compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'
-    testImplementation 'org.projectlombok:lombok'
+    testCompileOnly 'org.projectlombok:lombok'
     testAnnotationProcessor 'org.projectlombok:lombok'
 
-    testImplementation 'com.h2database:h2'
-    testImplementation 'com.github.gavlyukovskiy:p6spy-spring-boot-starter:1.8.1' // 테스트시에만 출력
+    // Test
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
-    
-    implementation 'org.javassist:javassist:3.29.2-GA'
-    implementation 'org.webjars:webjars-locator-core:0.53'
+    // Spring Cloud Stream 3.2 의 StreamBridge(final 클래스) 등을 mock 하기 위해 inline mock maker 사용 (Mockito 4.x 기본 mock maker 는 final 미지원)
+    testImplementation 'org.mockito:mockito-inline'
+    testImplementation 'org.springframework.security:spring-security-test'
+    testImplementation 'com.h2database:h2'
+    testImplementation "com.github.gavlyukovskiy:p6spy-spring-boot-starter:${p6spySpringBootStarterVersion}"
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
-dependencyManagement {
-    imports {
-        mavenBom "org.egovframe.boot:org.egovframe.boot.starter.parent:${egovframeBootVersion}" // egovframe Boot Parent 설정
-        mavenBom "org.springframework.cloud:spring-cloud-dependencies:${springCloudVersion}"
-    }
+// Maven finalName 과 동일하게 build/libs/portal-service.jar 하나만 생성한다.
+bootJar {
+    archiveFileName = "${project.name}.jar"
 }
 
-test {
+jar {
+    enabled = false
+}
+
+tasks.named('test') {
     useJUnitPlatform()
 }
 
-// querydsl 추가 시작
-def querydslDir = "$buildDir/generated/querydsl"
-querydsl {
-    jpa = true
-    querydslSourcesDir = querydslDir
+// QueryDSL Q클래스의 @Generated 를 Java 8 에 있는 javax.annotation.Generated 로 고정한다.
+// Querydsl 은 javac 를 실행하는 JDK 버전으로 @Generated 를 고르므로, JDK 9 이상(Eclipse Gradle 동기화의 JDK 17/21 등)으로
+// compileJava 를 실행하면 Java 9+ 전용 javax.annotation.processing.Generated 를 import 한다.
+// 이 경우 JavaSE-1.8 로 컴파일하는 Eclipse 에서 Q클래스가 "javax.annotation.processing.Generated cannot be resolved" 오류가 된다.
+tasks.named('compileJava') {
+    options.compilerArgs += ['-Aquerydsl.generatedAnnotationClass=javax.annotation.Generated']
 }
-sourceSets {
-    main.java.srcDir querydslDir
+
+// Eclipse(Buildship)는 Gradle 의 annotationProcessor 를 실행하지 않고 생성 경로도 소스 폴더로 등록하지 않아
+// QueryDSL Q클래스를 찾지 못한다. Gradle 동기화(Refresh Gradle Project) 시 compileJava 로 Q클래스를 생성하고,
+// 생성 경로를 main 소스 폴더로 등록한다.
+eclipse {
+    synchronizationTasks 'compileJava'
+    classpath.file.whenMerged {
+        def generated = new org.gradle.plugins.ide.eclipse.model.SourceFolder('build/generated/sources/annotationProcessor/java/main', 'bin/main')
+        generated.entryAttributes['gradle_scope'] = 'main'
+        generated.entryAttributes['gradle_used_by_scope'] = 'main,test'
+        generated.entryAttributes['ignore_optional_problems'] = 'true'
+        entries += generated
+    }
 }
-configurations {
-    querydsl.extendsFrom compileClasspath
-}
-compileQuerydsl {
-    options.annotationProcessorPath = configurations.querydsl
-    options.compilerArgs << '-Aquerydsl.generatedAnnotationClass=javax.annotation.Generated'
-}
-// querydsl 추가 끝

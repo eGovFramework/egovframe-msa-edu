@@ -44,12 +44,6 @@ spring:
             - Path=/reserve-request-service/**
           filters:
             - RewritePath=/reserve-request-service/(?<segment>.*), /$\{segment}
-        - id: openapi
-          uri: http://localhost:${server.port}
-          predicates:
-            - Path=/v3/api-docs/**
-          filters:
-            - RewritePath=/v3/api-docs/(?<segment>.*), /$\{segment}/v3/api-docs
       default-filters:
         - name: GlobalFilter
           args:
@@ -59,9 +53,32 @@ spring:
         locator:
           enabled: true
 
+# springdoc-openapi 설정
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+    enabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+    urls:
+      - name: user-service
+        url: /user-service/v3/api-docs
+      - name: board-service
+        url: /board-service/v3/api-docs
+      - name: portal-service
+        url: /portal-service/v3/api-docs
+      - name: reserve-item-service
+        url: /reserve-item-service/v3/api-docs
+      - name: reserve-check-service
+        url: /reserve-check-service/v3/api-docs
+      - name: reserve-request-service
+        url: /reserve-request-service/v3/api-docs
+
 # config server actuator
 management:
   endpoints:
+    enabled-by-default: true # 기본적으로 모든 엔드포인트를 활성화 (Boot 2.7 에는 access.default 속성이 없다)
     jmx:
       exposure:
         exclude: "*" # JMX에서 모든 엔드포인트 비활성화

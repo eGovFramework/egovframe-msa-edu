@@ -5,8 +5,8 @@ import Upload, { UploadType } from '@components/Upload'
 import ValidationAlert from '@components/ValidationAlert'
 import { DLWrapper } from '@components/WriteDLFields'
 import { EDITOR_MAX_LENGTH } from '@constants'
-import Divider from '@material-ui/core/Divider'
-import Hidden from '@material-ui/core/Hidden'
+import Divider from '@mui/material/Divider'
+import Hidden from '@components/Hidden'
 import { BoardFormContext } from '@pages/board/[skin]/[board]/edit/[id]'
 import { IPostsForm } from '@service'
 import { getTextLength } from '@utils'
@@ -22,9 +22,15 @@ const NormalEditForm = (props: NormalEditFormProps) => {
   const router = useRouter()
   const { t } = useTranslation()
 
-  const uploadRef = useRef<UploadType>()
-  const { post, board, attachList, setPostDataHandler, setAttachListHandler, setUploaderHandler } =
-    useContext(BoardFormContext)
+  const uploadRef = useRef<UploadType>(null)
+  const {
+    post,
+    board,
+    attachList,
+    setPostDataHandler,
+    setAttachListHandler,
+    setUploaderHandler,
+  } = useContext(BoardFormContext)
 
   // form hook
   const methods = useForm<IPostsForm>({
@@ -59,7 +65,10 @@ const NormalEditForm = (props: NormalEditFormProps) => {
       },
       {
         id: 'board-edit-list',
-        title: router.query.id === '-1' ? t('label.button.list') : t('label.button.cancel'),
+        title:
+          router.query.id === '-1'
+            ? t('label.button.list')
+            : t('label.button.cancel'),
         href: '#',
         handleClick: () => {
           router.back()
@@ -140,7 +149,7 @@ const NormalEditForm = (props: NormalEditFormProps) => {
                   />
                 )}
               </Hidden>
-              <Hidden xsDown>
+              <Hidden smDown>
                 <dl>
                   <dt className="import">{t('posts.posts_content')}</dt>
                   <dd>

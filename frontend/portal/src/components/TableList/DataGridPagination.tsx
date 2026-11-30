@@ -1,23 +1,33 @@
 import React from 'react'
-import Pagination, { PaginationProps } from '@material-ui/lab/Pagination'
-import { useGridSlotComponentProps } from '@material-ui/data-grid'
-import PaginationItem from '@material-ui/lab/PaginationItem'
+import Pagination, { PaginationProps } from '@mui/material/Pagination'
+import {
+  gridPageCountSelector,
+  gridPageSelector,
+  useGridApiContext,
+  useGridSelector,
+} from '@mui/x-data-grid'
+import PaginationItem from '@mui/material/PaginationItem'
 
 interface DataGridPaginationProps extends PaginationProps {}
 
+/**
+ * DataGrid pagination slot
+ * (useGridSlotComponentProps → useGridApiContext + selector 로 변경)
+ */
 const DataGridPagination = (props: DataGridPaginationProps) => {
-  const { state, apiRef } = useGridSlotComponentProps()
+  const apiRef = useGridApiContext()
+  const page = useGridSelector(apiRef, gridPageSelector)
+  const pageCount = useGridSelector(apiRef, gridPageCountSelector)
 
   return (
     <div className="paging">
       <Pagination
         color="primary"
-        page={state.pagination.page + 1}
-        count={state.pagination.pageCount}
+        page={page + 1}
+        count={pageCount}
         showFirstButton={true}
         showLastButton={true}
-        // @ts-expect-error
-        renderItem={item => <PaginationItem {...item} disableRipple />}
+        renderItem={item => <PaginationItem {...item} />}
         onChange={(event, value) => apiRef.current.setPage(value - 1)}
         {...props}
       />

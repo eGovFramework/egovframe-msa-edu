@@ -1,14 +1,14 @@
 package org.egovframe.cloud.portalservice.api.menu.dto;
 
 import java.util.Objects;
+
+import org.springframework.util.StringUtils;
+
+import javax.validation.constraints.NotBlank;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
-
-import javax.validation.constraints.NotBlank;
-import org.egovframe.cloud.common.exception.BusinessMessageException;
-import org.springframework.util.StringUtils;
 
 /**
  * org.egovframe.cloud.portalservice.api.menu.dto.MenuUpdateRequestDto
@@ -71,7 +71,7 @@ public class MenuUpdateRequestDto {
 
     public boolean hasUrlPath() {
         if ("inside".equals(menuType) || "outside".equals(menuType)) {
-            return Objects.nonNull(urlPath) || StringUtils.hasText(urlPath);
+            return Objects.nonNull(urlPath) && StringUtils.hasText(urlPath);
         }
         return true;
     }

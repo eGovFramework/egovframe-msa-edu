@@ -1,20 +1,17 @@
+import clsx from 'clsx'
 import { CustomButtons, IButtonProps } from '@components/Buttons'
 import CustomAlert from '@components/CustomAlert'
 import Search, { IKeywordType } from '@components/Search'
 import CustomDataGrid from '@components/Table/CustomDataGrid'
 // 내부 컴포넌트 및 custom hook, etc...
 import { convertStringToDateFormat } from '@libs/date'
-import { Box } from '@material-ui/core'
-import Link from '@material-ui/core/Link'
+import { Box } from '@mui/material'
+import Link from '@mui/material/Link'
 // material-ui deps
-import { createStyles, makeStyles, Theme } from '@material-ui/core/styles'
-import {
-  GridColDef,
-  GridValueFormatterParams,
-  GridValueGetterParams,
-} from '@material-ui/data-grid'
-import FiberNewIcon from '@material-ui/icons/FiberNew'
-import { ClassNameMap } from '@material-ui/styles'
+import { Theme } from '@mui/material/styles'
+import { makeStyles } from 'tss-react/mui'
+import { GridRenderCellParams, GridColDef } from '@mui/x-data-grid'
+import FiberNewIcon from '@mui/icons-material/FiberNew'
 // api
 import {
   BoardSavePayload,
@@ -29,34 +26,32 @@ import {
 } from '@stores'
 import { format, Page, rownum } from '@utils'
 import { AxiosError } from 'axios'
-import classNames from 'classnames'
 import { GetServerSideProps } from 'next'
-import { TFunction, useTranslation } from 'next-i18next'
+import { TFunction } from 'i18next'
+import { useTranslation } from 'react-i18next'
 import { useRouter } from 'next/router'
 import React, { useCallback, useMemo, useRef, useState } from 'react'
 // 상태관리 recoil
-import { useRecoilValue, useSetRecoilState } from 'recoil'
+import { useAtomValue, useSetAtom } from 'jotai'
 
 // material-ui style
-const useStyles = makeStyles((theme: Theme) =>
-  createStyles({
-    root: {
-      flexGrow: 1,
-      '& .MuiOutlinedInput-input': {
-        padding: theme.spacing(1),
-      },
+const useStyles = makeStyles()((theme: Theme) => ({
+  root: {
+    flexGrow: 1,
+    '& .MuiOutlinedInput-input': {
+      padding: theme.spacing(1),
     },
-    vMiddle: {
-      verticalAlign: 'middle',
-    },
-    mgl: {
-      marginLeft: theme.spacing(0.5),
-    },
-    cancel: {
-      textDecoration: 'line-through',
-    },
-  }),
-)
+  },
+  vMiddle: {
+    verticalAlign: 'middle',
+  },
+  mgl: {
+    marginLeft: theme.spacing(0.5),
+  },
+  cancel: {
+    textDecoration: 'line-through',
+  },
+}))
 
 // 그리드 컬럼 정의
 type ColumnsType = (
@@ -64,7 +59,7 @@ type ColumnsType = (
   handleDetail: (postsNo: number) => void,
   gridApiRef: React.MutableRefObject<any>,
   t?: TFunction,
-  classes?: ClassNameMap<string>,
+  classes?: Record<string, string>,
 ) => GridColDef[]
 
 const getColumns: ColumnsType = (
@@ -81,8 +76,12 @@ const getColumns: ColumnsType = (
     align: 'center',
     width: 80,
     sortable: false,
-    valueGetter: (params: GridValueGetterParams) =>
-      rownum(data, params.api.getRowIndex(params.id), 'asc'),
+    renderCell: (params: GridRenderCellParams) =>
+      rownum(
+        data,
+        params.api.getRowIndexRelativeToVisibleRows(params.id),
+        'asc',
+      ),
   },
   {
     field: 'postsTitle',
@@ -91,7 +90,7 @@ const getColumns: ColumnsType = (
     align: 'left',
     flex: 1,
     sortable: false,
-    renderCell: function renderCellPostsTitle(params: GridValueGetterParams) {
+    renderCell: function renderCellPostsTitle(params: GridRenderCellParams) {
       // eslint-disable-next-line no-param-reassign
       gridApiRef.current = params.api // api
       return (
@@ -103,18 +102,22 @@ const getColumns: ColumnsType = (
           }}
         >
           <Box
-            color="text.primary"
             component="span"
-            className={classNames({
+            className={clsx({
               [classes.cancel]: params.row.deleteAt,
             })}
+            sx={{
+              color: 'text.primary',
+            }}
           >
             {(params.row.noticeAt ? `[${t('common.notice')}] ` : '') +
               params.row.postsTitle}
             {params.row.commentCount && params.row.commentCount !== 0 ? (
               <Box
-                color="red"
                 component="span"
+                sx={{
+                  color: 'red',
+                }}
               >{` [${params.row.commentCount}]`}</Box>
             ) : (
               ''
@@ -122,7 +125,7 @@ const getColumns: ColumnsType = (
             {params.row.isNew && (
               <FiberNewIcon
                 color="secondary"
-                className={classNames({
+                className={clsx({
                   [classes.mgl]: true,
                   [classes.vMiddle]: true,
                 })}
@@ -140,12 +143,9 @@ const getColumns: ColumnsType = (
     align: 'center',
     width: 200,
     sortable: false,
-    valueFormatter: (params: GridValueFormatterParams) =>
-      params.value
-        ? convertStringToDateFormat(
-            params.value as string,
-            'yyyy-MM-dd HH:mm:ss',
-          )
+    valueFormatter: (value: any) =>
+      value
+        ? convertStringToDateFormat(value as string, 'yyyy-MM-dd HH:mm:ss')
         : null,
   },
   {
@@ -171,7 +171,7 @@ const getColumns: ColumnsType = (
     align: 'center',
     width: 120,
     sortable: false,
-    valueGetter: (params: GridValueGetterParams) => {
+    renderCell: (params: GridRenderCellParams) => {
       if (params.value === 1) return '작성자'
       if (params.value === 2) return '관리자'
       return ''
@@ -189,13 +189,13 @@ export interface IBoardProps {
 const Posts = ({ board }: IBoardProps) => {
   // props 및 전역변수
   // const { id } = props
-  const classes = useStyles()
+  const { classes } = useStyles()
   const route = useRouter()
   const { t } = useTranslation()
   const gridApiRef = useRef<any>(null)
 
   // 버튼 component 상태 전이
-  const setSuccessSnackBar = useSetRecoilState(detailButtonsSnackAtom)
+  const setSuccessSnackBar = useSetAtom(detailButtonsSnackAtom)
 
   // 조회조건 select items
   const searchTypes: IKeywordType[] = [
@@ -217,10 +217,10 @@ const Posts = ({ board }: IBoardProps) => {
    * 상태관리 필요한 훅
    */
   // 상태관리 hook
-  const setErrorState = useSetRecoilState(errorStateSelector)
+  const setErrorState = useSetAtom(errorStateSelector)
 
   // 조회조건 상태관리
-  const keywordState = useRecoilValue(conditionAtom(conditionKey))
+  const keywordState = useAtomValue(conditionAtom(conditionKey))
   const [boardNo] = useState<number>(Number(route.query.board) || null)
 
   // 현 페이지내 필요한 hook
@@ -511,7 +511,7 @@ const Posts = ({ board }: IBoardProps) => {
         onPageChange={handlePageChange}
         getRowId={r => r.postsNo}
         checkboxSelection
-        disableSelectionOnClick
+        disableRowSelectionOnClick
       />
       <CustomButtons
         buttons={[removeButton, restoreButton, deleteButton]}

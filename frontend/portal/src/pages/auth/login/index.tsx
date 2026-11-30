@@ -19,7 +19,7 @@ import { userAtom } from '@stores'
 import Router, { useRouter } from 'next/router'
 import React, { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useRecoilValue } from 'recoil'
+import { useAtomValue } from 'jotai'
 
 interface AlertProps extends CustomConfirmPrpps {
   message: string
@@ -30,7 +30,7 @@ const Login = () => {
   const router = useRouter()
 
   const { isLogin, mutate } = useUser()
-  const user = useRecoilValue(userAtom)
+  const user = useAtomValue(userAtom)
 
   const [customConfirm, setCustomConfirm] = useState<AlertProps | null>(null)
   const [errorState, setErrorState] = useState<string | null>(null)

@@ -2,7 +2,7 @@ import { ISocialButton } from '@components/Buttons/GoogleLoginButton'
 import CustomConfirm, { CustomConfirmPrpps } from '@components/CustomConfirm'
 import { NAVER_CALLBACK_URL, NAVER_CLIENT_ID } from '@constants/env'
 import useMounted from '@hooks/useMounted'
-import { useTranslation } from 'next-i18next'
+import { useTranslation } from 'react-i18next'
 import { useCallback, useEffect, useState } from 'react'
 import { ExtendedWindow } from 'react-kakao-login/lib/types'
 
@@ -119,9 +119,9 @@ const NaverLoginButton = (loginButtonProps: ISocialButton) => {
     if (!document || !document.querySelector('#naverIdLogin').firstChild) {
       return
     }
-    const naverLoginButton = document.querySelector('#naverIdLogin').firstChild
+    const naverLoginButton = document.querySelector('#naverIdLogin')
+      .firstChild as HTMLAnchorElement
 
-    // @ts-ignore
     naverLoginButton.href = 'javascript:void(0);'
     // naverLoginButton.click()
 

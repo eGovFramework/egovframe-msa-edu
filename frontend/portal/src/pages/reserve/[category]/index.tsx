@@ -4,21 +4,22 @@ import DataGridTable from '@components/TableList/DataGridTable'
 import { DEFUALT_GRID_PAGE_SIZE, GRID_ROWS_PER_PAGE_OPTION } from '@constants'
 import usePage from '@hooks/usePage'
 import useSearchTypes from '@hooks/useSearchTypes'
-import Typography from '@material-ui/core/Typography'
+import Typography from '@mui/material/Typography'
 import {
+  GridRenderCellParams,
   GridCellParams,
   GridColDef,
-  GridValueGetterParams,
   MuiEvent,
-} from '@material-ui/data-grid'
+} from '@mui/x-data-grid'
 import { ICode, ILocation, Page, reserveService } from '@service'
 import { conditionAtom, conditionValue } from '@stores'
 import { rownum } from '@utils'
 import { GetServerSideProps } from 'next'
-import { TFunction, useTranslation } from 'next-i18next'
+import { TFunction } from 'i18next'
+import { useTranslation } from 'react-i18next'
 import { useRouter } from 'next/router'
 import React, { createRef, useMemo, useState } from 'react'
-import { useRecoilValue } from 'recoil'
+import { useAtomValue } from 'jotai'
 
 type ColumnsType = (data: Page, t?: TFunction) => GridColDef[]
 
@@ -30,8 +31,12 @@ const getColumns: ColumnsType = (data, t) => {
       headerAlign: 'center',
       align: 'center',
       sortable: false,
-      valueGetter: (params: GridValueGetterParams) =>
-        rownum(data, params.api.getRowIndex(params.id), 'desc'),
+      renderCell: (params: GridRenderCellParams) =>
+        rownum(
+          data,
+          params.api.getRowIndexRelativeToVisibleRows(params.id),
+          'desc',
+        ),
     },
     {
       field: 'locationName',
@@ -92,7 +97,7 @@ const getXsColumns: ColumnsType = (data, t) => {
   function renderCell(params: GridCellParams) {
     return (
       <div>
-        <div className="title">{params.value}</div>
+        <div className="title">{params.value as React.ReactNode}</div>
         <div className="sub">
           <p>{params.row.locationName}</p>
           <p>{params.row.categoryName}</p>
@@ -126,7 +131,7 @@ const Reserve = ({ locations, categories }: ReserveProps) => {
   const { t } = useTranslation()
 
   // 조회조건 상태관리
-  const keywordState = useRecoilValue(conditionAtom(conditionKey))
+  const keywordState = useAtomValue(conditionAtom(conditionKey))
   const pageSizeRef = createRef<SelectType>()
 
   const locationRef = createRef<SelectType>()
@@ -162,8 +167,8 @@ const Reserve = ({ locations, categories }: ReserveProps) => {
       router.query?.category !== 'all'
         ? String(router.query?.category)
         : keywordState?.categoryId !== 'all'
-        ? keywordState?.categoryId
-        : null,
+          ? keywordState?.categoryId
+          : null,
   })
 
   const handleSearch = () => {
@@ -278,8 +283,9 @@ const Reserve = ({ locations, categories }: ReserveProps) => {
 export const getServerSideProps: GetServerSideProps = async context => {
   const categoryId = String(context.query.category)
 
-  let locations: OptionsType[]
-  let categories: OptionsType[]
+  // Next.js는 getServerSideProps props에 undefined를 허용하지 않는다(JSON 직렬화 불가).
+  let locations: OptionsType[] = []
+  let categories: OptionsType[] = []
 
   try {
     const location = (await (
@@ -313,8 +319,10 @@ export const getServerSideProps: GetServerSideProps = async context => {
         label: '전체',
       })
     }
-  } catch (error) {
-    console.error(`reserve detail item query error ${error.message}`)
+  } catch (error: any) {
+    console.error(
+      `reserve detail item query error ${error?.message ?? String(error)}`,
+    )
   }
 
   return {

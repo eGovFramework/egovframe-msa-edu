@@ -1,16 +1,16 @@
 package org.egovframe.cloud.portalservice.domain.statistics;
 
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import static javax.persistence.GenerationType.IDENTITY;
+
 import org.egovframe.cloud.servlet.domain.BaseTimeEntity;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.Id;
-
-import static javax.persistence.GenerationType.IDENTITY;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 /**
  * org.egovframe.cloud.portalservice.domain.statistics.Statistics

@@ -1,15 +1,16 @@
 import AttachList from '@components/AttachList'
 import { Upload, UploadType } from '@components/Upload'
-import Box from '@material-ui/core/Box'
-import Card from '@material-ui/core/Card'
-import CardActions from '@material-ui/core/CardActions'
-import CardContent from '@material-ui/core/CardContent'
-import CardHeader from '@material-ui/core/CardHeader'
-import Collapse from '@material-ui/core/Collapse'
-import Divider from '@material-ui/core/Divider'
-import IconButton from '@material-ui/core/IconButton'
-import { createStyles, makeStyles, Theme } from '@material-ui/core/styles'
-import ExpandMoreIcon from '@material-ui/icons/ExpandMore'
+import Box from '@mui/material/Box'
+import Card from '@mui/material/Card'
+import CardActions from '@mui/material/CardActions'
+import CardContent from '@mui/material/CardContent'
+import CardHeader from '@mui/material/CardHeader'
+import Collapse from '@mui/material/Collapse'
+import Divider from '@mui/material/Divider'
+import IconButton from '@mui/material/IconButton'
+import { Theme } from '@mui/material/styles'
+import { makeStyles } from 'tss-react/mui'
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import {
   IAttachmentResponse,
   IReserve,
@@ -20,33 +21,31 @@ import { errorStateSelector } from '@stores'
 import React, { useEffect, useState } from 'react'
 import { UseFormClearErrors, UseFormSetError } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { useSetRecoilState } from 'recoil'
+import { useSetAtom } from 'jotai'
 import { ReserveEduInfo } from './ReserveEduInfo'
 import { ReserveEquipInfo } from './ReserveEquipInfo'
 import { ReserveSpaceInfo } from './ReserveSpaceInfo'
 
-const useStyles = makeStyles((theme: Theme) =>
-  createStyles({
-    root: {
-      flexGrow: 1,
-      marginBottom: theme.spacing(2),
-      '& .MuiInputLabel-outlined': {
-        zIndex: 0,
-      },
+const useStyles = makeStyles()((theme: Theme) => ({
+  root: {
+    flexGrow: 1,
+    marginBottom: theme.spacing(2),
+    '& .MuiInputLabel-outlined': {
+      zIndex: 0,
     },
-    header: {
-      justifyContent: 'space-between',
-    },
-    container: {
-      display: 'flex',
-      flexDirection: 'column',
-    },
-    attach: {
-      borderRadius: theme.spacing(0.5),
-      marginTop: theme.spacing(1),
-    },
-  }),
-)
+  },
+  header: {
+    justifyContent: 'space-between',
+  },
+  container: {
+    display: 'flex',
+    flexDirection: 'column',
+  },
+  attach: {
+    borderRadius: theme.spacing(0.5),
+    marginTop: theme.spacing(1),
+  },
+}))
 
 interface ReserveInfoProps extends ReserveFormProps {
   data?: IReserve
@@ -81,14 +80,14 @@ const ReserveInfo = (props: ReserveInfoProps) => {
     clearErrors,
     fileProps,
   } = props
-  const classes = useStyles()
+  const { classes } = useStyles()
   const { t } = useTranslation()
 
   const [expanded, setExpanded] = useState<boolean>(true)
   const [errorText, setErrorText] = useState<string | undefined>(undefined)
 
   // 상태관리 hook
-  const setErrorState = useSetRecoilState(errorStateSelector)
+  const setErrorState = useSetAtom(errorStateSelector)
 
   useEffect(() => {
     if (formState.errors) {
@@ -113,11 +112,13 @@ const ReserveInfo = (props: ReserveInfoProps) => {
           <CardHeader
             title={`${t('reserve')} ${t('common.information')}`}
             subheader={errorText && errorText}
-            subheaderTypographyProps={{
-              color: 'error',
+            slotProps={{
+              subheader: {
+                color: 'error',
+              },
             }}
           />
-          <IconButton onClick={handleExpandClick}>
+          <IconButton onClick={handleExpandClick} size="large">
             <ExpandMoreIcon />
           </IconButton>
         </CardActions>
@@ -152,7 +153,12 @@ const ReserveInfo = (props: ReserveInfoProps) => {
                 clearErrors={clearErrors}
               />
             ) : null}
-            <Box boxShadow={1} className={classes.attach}>
+            <Box
+              className={classes.attach}
+              sx={{
+                boxShadow: 1,
+              }}
+            >
               <Upload
                 ref={fileProps?.uploadRef}
                 multi

@@ -5,32 +5,31 @@ import { GRID_PAGE_SIZE } from '@constants'
 import usePage from '@hooks/usePage'
 import useSearchTypes from '@hooks/useSearchType'
 import { convertStringToDateFormat } from '@libs/date'
-import { createStyles, makeStyles, Theme } from '@material-ui/core/styles'
-import Switch from '@material-ui/core/Switch'
+import { Theme } from '@mui/material/styles'
+import { makeStyles } from 'tss-react/mui'
+import Switch from '@mui/material/Switch'
 import {
+  GridRenderCellParams,
   GridCellParams,
   GridColDef,
-  GridValueFormatterParams,
-  GridValueGetterParams,
-} from '@material-ui/data-grid'
+} from '@mui/x-data-grid'
 import { locationService } from '@service'
 import { conditionAtom, errorStateSelector } from '@stores'
 import { Page, rownum } from '@utils'
 import { useRouter } from 'next/router'
 import React, { useCallback, useMemo } from 'react'
-import { TFunction, useTranslation } from 'react-i18next'
-import { useRecoilValue, useSetRecoilState } from 'recoil'
+import { TFunction } from 'i18next'
+import { useTranslation } from 'react-i18next'
+import { useAtomValue, useSetAtom } from 'jotai'
 // material-ui style
-const useStyles = makeStyles((theme: Theme) =>
-  createStyles({
-    root: {
-      flexGrow: 1,
-      '& .MuiOutlinedInput-input': {
-        padding: theme.spacing(1),
-      },
+const useStyles = makeStyles()((theme: Theme) => ({
+  root: {
+    flexGrow: 1,
+    '& .MuiOutlinedInput-input': {
+      padding: theme.spacing(1),
     },
-  }),
-)
+  },
+}))
 const conditionKey = 'location'
 
 type ColumnType = (
@@ -57,8 +56,12 @@ const getColumns: ColumnType = (
       align: 'center',
       width: 80,
       sortable: false,
-      valueGetter: (params: GridValueGetterParams) =>
-        rownum(data, params.api.getRowIndex(params.id), 'asc'),
+      renderCell: (params: GridRenderCellParams) =>
+        rownum(
+          data,
+          params.api.getRowIndexRelativeToVisibleRows(params.id),
+          'asc',
+        ),
     },
     {
       field: 'locationName',
@@ -91,11 +94,8 @@ const getColumns: ColumnType = (
       align: 'center',
       width: 200,
       sortable: false,
-      valueFormatter: (params: GridValueFormatterParams) =>
-        convertStringToDateFormat(
-          params.value as string,
-          'yyyy-MM-dd HH:mm:ss',
-        ),
+      valueFormatter: (value: any) =>
+        convertStringToDateFormat(value as string, 'yyyy-MM-dd HH:mm:ss'),
     },
     {
       field: 'locationId',
@@ -116,14 +116,14 @@ const getColumns: ColumnType = (
 }
 
 const Location = () => {
-  const classes = useStyles()
+  const { classes } = useStyles()
   const { t } = useTranslation()
   const router = useRouter()
 
   //조회조건 상태관리
-  const keywordState = useRecoilValue(conditionAtom(conditionKey))
+  const keywordState = useAtomValue(conditionAtom(conditionKey))
   // 에러 상태관리
-  const setErrorState = useSetRecoilState(errorStateSelector)
+  const setErrorState = useSetAtom(errorStateSelector)
   // pagination 상태관리
   const { page, setPageValue } = usePage(conditionKey)
   //조회조건 select items

@@ -3,8 +3,7 @@ package org.egovframe.cloud.reserveitemservice.service.reserveItem;
 import java.time.Duration;
 import java.util.Collection;
 import java.util.Map;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+
 import org.egovframe.cloud.common.exception.BusinessMessageException;
 import org.egovframe.cloud.reactive.service.ReactiveAbstractService;
 import org.egovframe.cloud.reserveitemservice.api.reserveItem.dto.ReserveItemListResponseDto;
@@ -24,6 +23,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.messaging.support.MessageBuilder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
@@ -164,7 +166,7 @@ public class ReserveItemService extends ReactiveAbstractService {
                     if (qty < 0) {
                         return Mono.just(false);
                     }
-                    return reserveItemRepository.save(reserveItem.updateInventoryQty(qty)).thenReturn(true);
+                    return reserveItemRepository.save(reserveItem.updateInventoryQty(reserveQty)).thenReturn(true);
                 });
     }
 
@@ -214,9 +216,9 @@ public class ReserveItemService extends ReactiveAbstractService {
 
     /**
      * 각 카테고리별 최신 예약 물품 조회
-     * 파라미터로 받는 갯수만큼 조회한다.
+     * 파라미터로 받는 개수만큼 조회한다.
      *
-     * @param count 조회할 갯수 0:전체
+     * @param count 조회할 개수 0:전체
      * @return
      */
     public Mono<Map<String, Collection<ReserveItemMainResponseDto>>> findLatest(Integer count) {

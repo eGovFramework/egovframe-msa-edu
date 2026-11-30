@@ -1,12 +1,15 @@
 import ValidationAlert from '@components/ValidationAlert'
 import { EmailStorage } from '@libs/Storage/emailStorage'
-import Alert from '@material-ui/lab/Alert'
+import { EMAIL_PATTERN } from '@utils'
+import Alert from '@mui/material/Alert'
 import React, { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { makeStyles, Theme } from '@material-ui/core/styles'
+import { Theme } from '@mui/material/styles'
 
-const useStyles = makeStyles((theme: Theme) => ({
+import { makeStyles } from 'tss-react/mui'
+
+const useStyles = makeStyles()((theme: Theme) => ({
   alert: {
     marginTop: theme.spacing(2),
     whiteSpace: 'break-spaces',
@@ -27,7 +30,7 @@ interface LoginFormProps {
 
 const LoginForm = (props: LoginFormProps) => {
   const { errorMessage, handleLogin } = props
-  const classes = useStyles()
+  const { classes } = useStyles()
   const { t } = useTranslation()
 
   const emails = new EmailStorage('login')
@@ -77,8 +80,7 @@ const LoginForm = (props: LoginFormProps) => {
           {...register('email', {
             required: `${t('user.email')} ${t('valid.required')}`,
             pattern: {
-              value:
-                /^[0-9a-zA-Z]([-_\.]?[0-9a-zA-Z])*@[0-9a-zA-Z]([-_\.]?[0-9a-zA-Z])*\.[a-zA-Z]{2,3}$/i,
+              value: EMAIL_PATTERN,
               message: `${t('user.email')} ${t('valid.format_not_match')}`,
             },
           })}

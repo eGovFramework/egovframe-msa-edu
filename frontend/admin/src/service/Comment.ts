@@ -84,7 +84,7 @@ export const commentService = {
     // eslint-disable-next-line react-hooks/rules-of-hooks
     useSWR<Page, AxiosError>(
       [`${COMMENT_URL}/${boardNo}/${postsNo}?size=${size}&page=${page}`],
-      url => common.fetcher(url, {}),
+      ([url]) => common.fetcher(url, {}),
       { revalidateOnFocus: false, errorRetryCount: 0 },
     ), */
   list: (boardNo: number, postsNo: number, size: number, page: number) =>

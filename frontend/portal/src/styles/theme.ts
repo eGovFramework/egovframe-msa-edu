@@ -1,6 +1,6 @@
-import { createTheme } from '@material-ui/core/styles'
+import { createTheme } from '@mui/material/styles'
 
-// declare module '@material-ui/core/styles/createBreakpoints' {
+// declare module '@mui/material/styles/createBreakpoints' {
 //   interface BreakpointOverrides {
 //     xs: false // removes the `xs` breakpoint
 //     sm: false

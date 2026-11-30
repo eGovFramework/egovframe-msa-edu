@@ -10,15 +10,19 @@
 
 elasticsearch 를 대체하는 opensearch, kibana 를 대체하는 opensearch-dashboards 그리고, logstash-oss-with-opensearch-output-plugin 의 도커 파일들을 하나로 묶어준다.
 
-- OpenSearch: Data store and search engine
-- OpenSearch Dashboards: Search frontend and visualizations
-- logstash-oss-with-opensearch-output-plugin: real-time event processing engine
+- OpenSearch (`opensearchproject/opensearch:2.15.0`, 컨테이너 `opensearch`, 포트 9200/9600): Data store and search engine
+- OpenSearch Dashboards (`opensearchproject/opensearch-dashboards:2.15.0`, 컨테이너 `opensearch-dashboards`, 포트 5601): Search frontend and visualizations
+- logstash-oss-with-opensearch-output-plugin (`8.9.0`, 컨테이너 `opensearch-logstash`, 포트 5001): real-time event processing engine
+
+`docker-compose/elk` 의 Elasticsearch/Logstash/Kibana 와 같은 포트(9200, 5001, 5601)를 사용하므로 둘 중 하나만 실행한다.
 
 ## 구동 (OpenSearch, OpenSearch Dashboards, Logstash)
 
 ```
-docker-compose up -d
+docker compose up -d
 ```
+
+logstash 볼륨은 `${PWD}/logstash/...` 로 바인드되므로 이 디렉토리(`docker-compose/opensearch`)에서 실행한다.
 
 ## Logstash 확인
 
@@ -77,7 +81,7 @@ nc localhost 5001 < send-message-sample.json
 최종 30 라인을 실시간 로그를 확인할 수 있다.
 
 ```
-docker logs --tail 30 -f logstash
+docker logs --tail 30 -f opensearch-logstash
 
 [2022-02-01T18:29:15,127][WARN ][deprecation.logstash.codecs.jsonlines][main][00782acb5a7f7800ad3abe3f3cdb9bd203d3700b30ede21cdfbfeb1247906e9a] Relying on default value of `pipeline.ecs_compatibility`, which may change in a future major release of Logstash. To avoid unexpected changes when upgrading Logstash, please explicitly declare your desired ECS Compatibility mode.
 {
@@ -93,7 +97,8 @@ docker logs --tail 30 -f logstash
 
 ## OpenSearch Dashboards 확인
 
-브라우저에서 다음 URL로 이동하여 admin / admin 으로 접속한다.
+브라우저에서 다음 URL로 이동하여 admin / `OPENSEARCH_INITIAL_ADMIN_PASSWORD`(docker-compose.yml 의 값, `Egovframe123!`) 으로 접속한다.
+(OpenSearch 2.12 이상은 초기 admin 비밀번호를 이 환경변수로 지정해야 한다. `logstash.conf` 의 opensearch output `user`/`password` 도 같은 계정으로 맞춰야 이벤트가 전송된다.)
 
 ```
 http://localhost:5601/
@@ -106,15 +111,15 @@ http://localhost:5601/
 logstash.conf를 변경한 후 적용하려면
 
 ```
-docker stop logstash
-docker start logstash
+docker stop opensearch-logstash
+docker start opensearch-logstash
 
 # 또는 restart
-docker restart logstash
+docker restart opensearch-logstash
 ```
 
 ## logstash 컨테이너 터미널 접속
 
 ```
-docker exec -it logstash /bin/bash 
+docker exec -it opensearch-logstash /bin/bash 
 ```

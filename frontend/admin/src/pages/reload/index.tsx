@@ -1,35 +1,34 @@
-import { Button } from '@material-ui/core'
-import Card from '@material-ui/core/Card'
-import CardContent from '@material-ui/core/CardContent'
-import { createStyles, makeStyles, Theme } from '@material-ui/core/styles'
-import Typography from '@material-ui/core/Typography'
-import Alert, { Color } from '@material-ui/lab/Alert'
+import { Button } from '@mui/material'
+import Card from '@mui/material/Card'
+import CardContent from '@mui/material/CardContent'
+import { Theme } from '@mui/material/styles'
+import { makeStyles } from 'tss-react/mui'
+import Typography from '@mui/material/Typography'
+import Alert, { AlertColor } from '@mui/material/Alert'
 import React, { useState } from 'react'
 
-const useStyles = makeStyles((_: Theme) =>
-  createStyles({
-    alert: {
-      margin: _.spacing(1),
-    },
-    content: {
-      width: '100%',
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      marginBottom: '2rem',
-    },
-  }),
-)
+const useStyles = makeStyles()((_: Theme) => ({
+  alert: {
+    margin: _.spacing(1),
+  },
+  content: {
+    width: '100%',
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    marginBottom: '2rem',
+  },
+}))
 
 type Props = {
   initialLoginStatus: string
 }
 
 function Home(props: Props) {
-  const classes = useStyles(props)
+  const { classes } = useStyles()
   const [reloadState, setReloadSteate] = useState<{
     message: string
-    severity: Color
+    severity: AlertColor
   }>({
     message: 'reload message!!',
     severity: 'info',

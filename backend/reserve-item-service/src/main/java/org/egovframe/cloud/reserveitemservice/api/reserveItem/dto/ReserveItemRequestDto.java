@@ -1,11 +1,13 @@
 package org.egovframe.cloud.reserveitemservice.api.reserveItem.dto;
 
 import java.util.Objects;
+
+import org.egovframe.cloud.common.dto.RequestDto;
+
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
-import org.egovframe.cloud.common.dto.RequestDto;
 
 /**
  * org.egovframe.cloud.reserveitemservice.api.reserveItem.dto.ReserveItemRequestDto
@@ -44,6 +46,10 @@ public class ReserveItemRequestDto extends RequestDto {
 
     private boolean hasId(Object id) {
         return Objects.nonNull(id) && !Objects.equals("null", id) && !Objects.equals("undefined", id);
+    }
+
+    public boolean isUse() {
+        return Boolean.TRUE.equals(isUse);
     }
 
     public boolean isPopup() {

@@ -6,17 +6,13 @@ import { GRID_PAGE_SIZE, GRID_ROW_HEIGHT } from '@constants'
 import usePage from '@hooks/usePage'
 // 내부 컴포넌트 및 custom hook, etc...
 import { convertStringToDateFormat } from '@libs/date'
-import { Button } from '@material-ui/core'
-import Box from '@material-ui/core/Box'
+import { Button } from '@mui/material'
+import Box from '@mui/material/Box'
 // material-ui deps
-import { createStyles, makeStyles, Theme } from '@material-ui/core/styles'
-import Switch from '@material-ui/core/Switch'
-import {
-  DataGrid,
-  GridCellParams,
-  GridColDef,
-  GridValueFormatterParams,
-} from '@material-ui/data-grid'
+import { Theme } from '@mui/material/styles'
+import { makeStyles } from 'tss-react/mui'
+import Switch from '@mui/material/Switch'
+import { DataGrid, GridCellParams, GridColDef } from '@mui/x-data-grid'
 // api
 import {
   IRole,
@@ -32,22 +28,21 @@ import {
 import { format, Page } from '@utils'
 import { AxiosError } from 'axios'
 import { GetServerSideProps } from 'next'
-import { TFunction, useTranslation } from 'next-i18next'
+import { TFunction } from 'i18next'
+import { useTranslation } from 'react-i18next'
 import React, { useCallback, useMemo, useRef, useState } from 'react'
 // 상태관리 recoil
-import { useRecoilValue, useSetRecoilState } from 'recoil'
+import { useAtomValue, useSetAtom } from 'jotai'
 
 // material-ui style
-const useStyles = makeStyles((theme: Theme) =>
-  createStyles({
-    root: {
-      flexGrow: 1,
-      '& .MuiOutlinedInput-input': {
-        padding: theme.spacing(1),
-      },
+const useStyles = makeStyles()((theme: Theme) => ({
+  root: {
+    flexGrow: 1,
+    '& .MuiOutlinedInput-input': {
+      padding: theme.spacing(1),
     },
-  }),
-)
+  },
+}))
 
 // 권한 그리드 컬럼 정의
 type RoleColumnsType = (
@@ -87,8 +82,8 @@ const getRoleColumns: RoleColumnsType = (data, handleManageRole, t) => [
     align: 'center',
     width: 200,
     sortable: false,
-    valueFormatter: (params: GridValueFormatterParams) =>
-      convertStringToDateFormat(params.value as string, 'yyyy-MM-dd HH:mm:ss'),
+    valueFormatter: (value: any) =>
+      convertStringToDateFormat(value as string, 'yyyy-MM-dd HH:mm:ss'),
   },
   {
     field: 'buttons',
@@ -206,12 +201,12 @@ export interface IRoleAuthorizationProps {
 const RoleAuthorization = ({ roles, initRoleId }: IRoleAuthorizationProps) => {
   // props 및 전역변수
   // const { id } = props
-  const classes = useStyles()
+  const { classes } = useStyles()
   const roleAuthorizationApiRef = useRef<any>(null)
   const { t } = useTranslation()
 
   // 버튼 component 상태 전이
-  const setSuccessSnackBar = useSetRecoilState(detailButtonsSnackAtom)
+  const setSuccessSnackBar = useSetAtom(detailButtonsSnackAtom)
 
   // 조회조건 select items
   const searchTypes: IKeywordType[] = [
@@ -233,8 +228,8 @@ const RoleAuthorization = ({ roles, initRoleId }: IRoleAuthorizationProps) => {
    * 상태관리 필요한 훅
    */
   // 조회조건 상태관리
-  const keywordState = useRecoilValue(conditionAtom(conditionKey))
-  const setErrorState = useSetRecoilState(errorStateSelector)
+  const keywordState = useAtomValue(conditionAtom(conditionKey))
+  const setErrorState = useSetAtom(errorStateSelector)
 
   // 현 페이지내 필요한 hook
   const [customAlert, setCustomAlert] = useState<any>({
@@ -433,7 +428,7 @@ const RoleAuthorization = ({ roles, initRoleId }: IRoleAuthorizationProps) => {
   const saveButton: IButtonProps = {
     label: t('label.button.selection_registration'),
     variant: 'outlined',
-    color: 'default',
+    color: 'inherit',
     size: 'small',
     confirmMessage: t('msg.confirm.registration'),
     handleButton: handleSave,
@@ -464,7 +459,7 @@ const RoleAuthorization = ({ roles, initRoleId }: IRoleAuthorizationProps) => {
   const deleteButton: IButtonProps = {
     label: t('label.button.selection_delete'),
     variant: 'outlined',
-    color: 'default',
+    color: 'inherit',
     size: 'small',
     confirmMessage: t('msg.confirm.delete'),
     handleButton: handleDelete,
@@ -516,11 +511,14 @@ const RoleAuthorization = ({ roles, initRoleId }: IRoleAuthorizationProps) => {
         autoHeight
         getRowId={r => r.roleId}
         hideFooter
-        selectionModel={(roles || [])
-          .filter(r => r.roleId === roleId)
-          .map(r => r.roleId)}
-        onSelectionModelChange={newSelection => {
-          setRoleId(newSelection[0]?.toString())
+        rowSelectionModel={{
+          type: 'include',
+          ids: new Set(
+            (roles || []).filter(r => r.roleId === roleId).map(r => r.roleId),
+          ),
+        }}
+        onRowSelectionModelChange={newSelection => {
+          setRoleId(Array.from(newSelection.ids)[0]?.toString())
         }}
       />
       <Search
@@ -539,7 +537,7 @@ const RoleAuthorization = ({ roles, initRoleId }: IRoleAuthorizationProps) => {
         onPageChange={handlePageChange}
         getRowId={r => r.authorizationNo}
         checkboxSelection
-        disableSelectionOnClick
+        disableRowSelectionOnClick
       />
       <CustomButtons buttons={[saveButton, deleteButton]} />
       <CustomAlert

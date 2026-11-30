@@ -1,6 +1,7 @@
 package org.egovframe.cloud.reserverequestservice.config;
 
-import lombok.extern.slf4j.Slf4j;
+import java.util.function.Consumer;
+
 import org.egovframe.cloud.common.config.GlobalConstant;
 import org.egovframe.cloud.reserverequestservice.domain.ReserveStatus;
 import org.egovframe.cloud.reserverequestservice.service.ReserveService;
@@ -12,7 +13,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.messaging.Message;
 
-import java.util.function.Consumer;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * org.egovframe.cloud.reserverequestservice.config.ReserveEventConfig
@@ -29,6 +30,7 @@ import java.util.function.Consumer;
  *     수정일        수정자           수정내용
  *  ----------    --------    ---------------------------
  *  2021/09/16    shinmj       최초 생성
+ *  2026/06/26    이백행          [2026년 컨트리뷰션] @Bean 메서드의 불필요한 public 접근제어자 제거
  * </pre>
  */
 @Slf4j
@@ -45,7 +47,7 @@ public class ReserveEventConfig {
      * @return
      */
     @Bean
-    public Consumer<Message<RequestMessage>> inventoryUpdated() {
+    Consumer<Message<RequestMessage>> inventoryUpdated() {
         return message -> {
             log.info("receive message: {}, headers: {}", message.getPayload(), message.getHeaders());
             if (message.getPayload().getIsItemUpdated()) {
@@ -61,14 +63,14 @@ public class ReserveEventConfig {
     }
 
     @Bean
-    public RabbitTemplate rabbitTemplate(final ConnectionFactory connectionFactory) {
+    RabbitTemplate rabbitTemplate(final ConnectionFactory connectionFactory) {
         final RabbitTemplate rabbitTemplate = new RabbitTemplate(connectionFactory);
         rabbitTemplate.setMessageConverter(messageConverter());
         return rabbitTemplate;
     }
 
     @Bean
-    public Jackson2JsonMessageConverter messageConverter() {
+    Jackson2JsonMessageConverter messageConverter() {
         return new Jackson2JsonMessageConverter();
     }
 

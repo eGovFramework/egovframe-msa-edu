@@ -1,9 +1,11 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { useRouter } from 'next/router'
-import { makeStyles, Theme } from '@material-ui/core/styles'
+import { Theme } from '@mui/material/styles'
 
-const useStyles = makeStyles((theme: Theme) => ({
+import { makeStyles } from 'tss-react/mui'
+
+const useStyles = makeStyles()((theme: Theme) => ({
   mg0: {
     margin: '0 auto',
   },
@@ -11,7 +13,7 @@ const useStyles = makeStyles((theme: Theme) => ({
 
 const Bye = () => {
   const router = useRouter()
-  const classes = useStyles()
+  const { classes } = useStyles()
   const { t } = useTranslation()
 
   const handleMain = event => {

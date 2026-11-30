@@ -2,11 +2,12 @@ import AttachList from '@components/AttachList'
 import { CustomButtons, IButtonProps } from '@components/Buttons'
 import { Comment } from '@components/comment'
 import { convertStringToDateFormat } from '@libs/date'
-import Box from '@material-ui/core/Box'
-import Grid from '@material-ui/core/Grid'
-import { createStyles, makeStyles, Theme } from '@material-ui/core/styles'
-import Typography from '@material-ui/core/Typography'
-import CommentIcon from '@material-ui/icons/Comment'
+import Box from '@mui/material/Box'
+import Grid from '@mui/material/Grid'
+import { Theme } from '@mui/material/styles'
+import { makeStyles } from 'tss-react/mui'
+import Typography from '@mui/material/Typography'
+import CommentIcon from '@mui/icons-material/Comment'
 import {
   BoardSavePayload,
   boardService,
@@ -21,82 +22,79 @@ import {
 } from '@service'
 import { detailButtonsSnackAtom, errorStateSelector } from '@stores'
 import { AxiosError } from 'axios'
-import classNames from 'classnames'
 import { GetServerSideProps } from 'next'
-import { useTranslation } from 'next-i18next'
+import { useTranslation } from 'react-i18next'
 import { useRouter } from 'next/router'
 import React, { useCallback, useEffect, useState } from 'react'
-import { useSetRecoilState } from 'recoil'
+import { useSetAtom } from 'jotai'
 
-const useStyles = makeStyles((theme: Theme) =>
-  createStyles({
-    root: {
-      flexGrow: 1,
-      marginTop: theme.spacing(1),
-      '& .MuiOutlinedInput-input': {
-        padding: theme.spacing(2),
-      },
-    },
-    content: {
-      position: 'relative',
+const useStyles = makeStyles()((theme: Theme) => ({
+  root: {
+    flexGrow: 1,
+    marginTop: theme.spacing(1),
+    '& .MuiOutlinedInput-input': {
       padding: theme.spacing(2),
-      minHeight: '120px',
     },
-    contentTitle: {
-      marginTop: theme.spacing(0),
-    },
-    contentCreator: {
-      marginTop: theme.spacing(1),
-      display: 'flex',
-    },
-    contentCreatorLeft: {
-      flex: 1,
-    },
-    commentIcon: {
-      marginRight: theme.spacing(0.5),
-      verticalAlign: 'middle',
-    },
-    contentLabel: {
-      display: 'block',
-      position: 'absolute',
-      left: '30px',
-      top: '40px',
-      width: '40px',
-      height: '40px',
-      fontSize: '20px',
-      fontWeight: 700,
-      textAlign: 'center',
-      lineHeight: '40px',
-      borderRadius: '50%',
-      color: '#fff',
-      backgroundColor: '#1a4890',
-    },
-    contentLabelQ: {
-      backgroundColor: '#1a4890',
-    },
-    contentLabelA: {
-      backgroundColor: '#5aab34',
-    },
-    contentEditor: {
-      padding: theme.spacing(2, 2, 2, 10),
-    },
-    label: {
-      padding: theme.spacing(2),
-      textAlign: 'center',
-      backgroundColor: theme.palette.background.default,
-    },
-    number: {
-      padding: theme.spacing(2),
-      textAlign: 'right',
-    },
-    mgt1: {
-      marginTop: theme.spacing(1),
-    },
-    mgl3: {
-      marginLeft: theme.spacing(3),
-    },
-  }),
-)
+  },
+  content: {
+    position: 'relative',
+    padding: theme.spacing(2),
+    minHeight: '120px',
+  },
+  contentTitle: {
+    marginTop: theme.spacing(0),
+  },
+  contentCreator: {
+    marginTop: theme.spacing(1),
+    display: 'flex',
+  },
+  contentCreatorLeft: {
+    flex: 1,
+  },
+  commentIcon: {
+    marginRight: theme.spacing(0.5),
+    verticalAlign: 'middle',
+  },
+  contentLabel: {
+    display: 'block',
+    position: 'absolute',
+    left: '30px',
+    top: '40px',
+    width: '40px',
+    height: '40px',
+    fontSize: '20px',
+    fontWeight: 700,
+    textAlign: 'center',
+    lineHeight: '40px',
+    borderRadius: '50%',
+    color: '#fff',
+    backgroundColor: '#1a4890',
+  },
+  contentLabelQ: {
+    backgroundColor: '#1a4890',
+  },
+  contentLabelA: {
+    backgroundColor: '#5aab34',
+  },
+  contentEditor: {
+    padding: theme.spacing(2, 2, 2, 10),
+  },
+  label: {
+    padding: theme.spacing(2),
+    textAlign: 'center',
+    backgroundColor: theme.palette.background.default,
+  },
+  number: {
+    padding: theme.spacing(2),
+    textAlign: 'right',
+  },
+  mgt1: {
+    marginTop: theme.spacing(1),
+  },
+  mgl3: {
+    marginLeft: theme.spacing(3),
+  },
+}))
 
 export interface IPostsItemsProps {
   boardNo: number
@@ -106,15 +104,15 @@ export interface IPostsItemsProps {
 }
 
 const PostsItem = ({ boardNo, postsNo, board, initData }: IPostsItemsProps) => {
-  const classes = useStyles()
+  const { classes, cx } = useStyles()
   const route = useRouter()
   const { t } = useTranslation()
 
   // 버튼 component 상태 전이
-  const setSuccessSnackBar = useSetRecoilState(detailButtonsSnackAtom)
+  const setSuccessSnackBar = useSetAtom(detailButtonsSnackAtom)
 
   // 상태관리 hook
-  const setErrorState = useSetRecoilState(errorStateSelector)
+  const setErrorState = useSetAtom(errorStateSelector)
 
   const [deleteAt, setDeleteAt] = useState<number>(initData.deleteAt)
 
@@ -313,8 +311,18 @@ const PostsItem = ({ boardNo, postsNo, board, initData }: IPostsItemsProps) => {
   return (
     <div className={classes.root}>
       <Grid container spacing={1}>
-        <Grid item xs={12} sm={12}>
-          <Box boxShadow={1} className={classes.content}>
+        <Grid
+          size={{
+            xs: 12,
+            sm: 12,
+          }}
+        >
+          <Box
+            className={classes.content}
+            sx={{
+              boxShadow: 1,
+            }}
+          >
             <Typography variant="h3">
               {(initData.noticeAt ? '[공지] ' : '') + initData.postsTitle}
             </Typography>
@@ -345,17 +353,32 @@ const PostsItem = ({ boardNo, postsNo, board, initData }: IPostsItemsProps) => {
             </Box>
           </Box>
         </Grid>
-        <Grid item xs={12} sm={12}>
+        <Grid
+          size={{
+            xs: 12,
+            sm: 12,
+          }}
+        >
           {board.uploadUseAt && attachData && (
             <AttachList data={attachData} setData={setAttachData} readonly />
           )}
         </Grid>
-        <Grid item xs={12} sm={12}>
+        <Grid
+          size={{
+            xs: 12,
+            sm: 12,
+          }}
+        >
           {(board.skinTypeCode === SKINT_TYPE_CODE_FAQ ||
             board.skinTypeCode === SKINT_TYPE_CODE_QNA) && (
-            <Box boxShadow={1} className={classes.content}>
+            <Box
+              className={classes.content}
+              sx={{
+                boxShadow: 1,
+              }}
+            >
               <div
-                className={classNames({
+                className={cx({
                   [classes.contentLabel]: true,
                   [classes.contentLabelQ]: true,
                 })}
@@ -369,7 +392,12 @@ const PostsItem = ({ boardNo, postsNo, board, initData }: IPostsItemsProps) => {
             </Box>
           )}
           {board.skinTypeCode === SKINT_TYPE_CODE_NORMAL && (
-            <Box boxShadow={1} className={classes.content}>
+            <Box
+              className={classes.content}
+              sx={{
+                boxShadow: 1,
+              }}
+            >
               <div
                 dangerouslySetInnerHTML={{ __html: initData.postsContent }}
               />
@@ -378,10 +406,20 @@ const PostsItem = ({ boardNo, postsNo, board, initData }: IPostsItemsProps) => {
         </Grid>
         {(board.skinTypeCode === SKINT_TYPE_CODE_FAQ ||
           board.skinTypeCode === SKINT_TYPE_CODE_QNA) && (
-          <Grid item xs={12} sm={12}>
-            <Box boxShadow={1} className={classes.content}>
+          <Grid
+            size={{
+              xs: 12,
+              sm: 12,
+            }}
+          >
+            <Box
+              className={classes.content}
+              sx={{
+                boxShadow: 1,
+              }}
+            >
               <div
-                className={classNames({
+                className={cx({
                   [classes.contentLabel]: true,
                   [classes.contentLabelA]: true,
                 })}

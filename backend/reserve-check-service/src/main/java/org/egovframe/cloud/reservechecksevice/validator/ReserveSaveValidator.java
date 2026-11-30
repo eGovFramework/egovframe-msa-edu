@@ -2,15 +2,18 @@ package org.egovframe.cloud.reservechecksevice.validator;
 
 import java.lang.reflect.Field;
 import java.time.LocalDateTime;
+
+import org.egovframe.cloud.common.util.MessageUtil;
+import org.egovframe.cloud.reservechecksevice.domain.Category;
+import org.egovframe.cloud.reservechecksevice.validator.annotation.ReserveSaveValid;
+import org.springframework.util.StringUtils;
+
 import javax.annotation.Resource;
 import javax.validation.ConstraintValidator;
 import javax.validation.ConstraintValidatorContext;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
-import org.egovframe.cloud.common.util.MessageUtil;
-import org.egovframe.cloud.reservechecksevice.validator.annotation.ReserveSaveValid;
-import org.springframework.util.StringUtils;
 
 /**
  * org.egovframe.cloud.reservechecksevice.validator.ReserveSaveValidator
@@ -39,7 +42,6 @@ public class ReserveSaveValidator implements ConstraintValidator<ReserveSaveVali
     protected MessageUtil messageUtil;
 
     private String message;
-    private boolean fieldValid;
 
 
     @Override
@@ -48,7 +50,7 @@ public class ReserveSaveValidator implements ConstraintValidator<ReserveSaveVali
     }
 
     /**
-     * 예약 신청 시 비지니스 로직에 의한 validation check
+     * 예약 신청 시 비즈니스 로직에 의한 validation check
      *
      * @param value
      * @param context
@@ -57,31 +59,27 @@ public class ReserveSaveValidator implements ConstraintValidator<ReserveSaveVali
     @SneakyThrows
     @Override
     public boolean isValid(Object value, ConstraintValidatorContext context) {
-        fieldValid = true;
-
         String categoryId = String.valueOf(getFieldValue(value, "categoryId"));
-        if ("education".equals(categoryId)) {
+        if (Category.EDUCATION.isEquals(categoryId)) {
             //교육인 경우
             //신청인원
             return checkReserveQty(value, context);
         }
 
-        if ("equipment".equals(categoryId)) {
+        if (Category.EQUIPMENT.isEquals(categoryId)) {
             //장비인 경우
             //신청일자(기간), 신청수량
-            fieldValid = checkReserveDate(value, context);
-            fieldValid = checkReserveQty(value, context);
-
-            return fieldValid;
+            // 두 검사를 모두 수행해 위반 사유를 함께 담는다
+            return checkReserveDate(value, context) & checkReserveQty(value, context);
         }
 
-        if ("place".equals(categoryId)) {
+        if (Category.SPACE.isEquals(categoryId)) {
             //공간인 경우
             //신청일자(기간)
             return checkReserveDate(value, context);
         }
 
-        return fieldValid;
+        return true;
     }
 
     /**
@@ -103,7 +101,7 @@ public class ReserveSaveValidator implements ConstraintValidator<ReserveSaveVali
                 .addConstraintViolation();
             return false;
         }
-        return fieldValid;
+        return true;
     }
 
     /**
@@ -153,7 +151,7 @@ public class ReserveSaveValidator implements ConstraintValidator<ReserveSaveVali
             return false;
         }
 
-        return fieldValid;
+        return true;
     }
 
     /**

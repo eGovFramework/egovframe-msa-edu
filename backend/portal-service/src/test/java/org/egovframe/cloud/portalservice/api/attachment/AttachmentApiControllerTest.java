@@ -27,7 +27,6 @@ import org.egovframe.cloud.portalservice.domain.attachment.AttachmentRepository;
 import org.egovframe.cloud.portalservice.service.attachment.AttachmentService;
 import org.egovframe.cloud.portalservice.util.RestResponsePage;
 import org.egovframe.cloud.portalservice.utils.FileStorageUtils;
-import org.egovframe.cloud.portalservice.utils.StorageUtils;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
@@ -46,7 +45,6 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.TestPropertySource;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.multipart.MultipartFile;
@@ -54,14 +52,13 @@ import org.springframework.web.multipart.MultipartFile;
 @Slf4j
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @EnableConfigurationProperties
-@TestPropertySource(properties = {"spring.config.location=classpath:application-test.yml"})
 @ActiveProfiles(profiles = "test")
 class AttachmentApiControllerTest {
     @Autowired
     TestRestTemplate restTemplate;
 
     @Autowired
-    StorageUtils storageUtils;
+    FileStorageUtils fileStorageUtils;
 
     @Autowired
     AttachmentService attachmentService;
@@ -466,7 +463,7 @@ class AttachmentApiControllerTest {
         assertThat(responseEntity.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         List<Attachment> attachmentList = attachmentRepository.findByCode(responseEntity.getBody());
         attachmentList.stream().forEach(attachment -> {
-            Path filePath = Paths.get(((FileStorageUtils) storageUtils).getFileStorageLocation()+"/" +attachment.getPhysicalFileName())
+            Path filePath = Paths.get(fileStorageUtils.getFileStorageLocation()+"/" +attachment.getPhysicalFileName())
                     .toAbsolutePath().normalize();
             assertThat(Files.exists(filePath));
         });

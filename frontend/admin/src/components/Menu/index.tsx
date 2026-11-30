@@ -1,26 +1,25 @@
 import React from 'react'
-import { List } from '@material-ui/core'
-import { makeStyles, createStyles, Theme } from '@material-ui/core/styles'
+import { List } from '@mui/material'
+import { Theme } from '@mui/material/styles'
+import { makeStyles } from 'tss-react/mui'
 import MenuItem from './MenuItem'
-import { useRecoilValue } from 'recoil'
+import { useAtomValue } from 'jotai'
 import { menuStateAtom } from '@stores'
 
-const useStyles = makeStyles((theme: Theme) =>
-  createStyles({
-    root: {
-      listStyle: 'none',
-      position: 'unset',
-    },
-  }),
-)
+const useStyles = makeStyles()((theme: Theme) => ({
+  root: {
+    listStyle: 'none',
+    position: 'unset',
+  },
+}))
 
 export interface IMenuProps {
   open: boolean
 }
 
 const Menu = ({ open }: IMenuProps) => {
-  const classes = useStyles()
-  const menus = useRecoilValue(menuStateAtom)
+  const { classes } = useStyles()
+  const menus = useAtomValue(menuStateAtom)
 
   return (
     <List component="nav" className={classes.root}>

@@ -27,10 +27,10 @@ export class EmailStorage {
   }
 
   load() {
-    var storageData = this.storageWorker.get(this.storageKey)
+    let storageData = this.storageWorker.get(this.storageKey)
 
     if (storageData != null && storageData.length > 0) {
-      var info = JSON.parse(storageData)
+      let info = JSON.parse(storageData)
       if (info) {
         this.loginInfo = info
       }
@@ -60,7 +60,7 @@ export class EmailStorage {
 
   // save to storage (save as JSON string)
   save() {
-    var jsonInfo = JSON.stringify(this.loginInfo)
+    let jsonInfo = JSON.stringify(this.loginInfo)
     this.storageWorker.add(this.storageKey, jsonInfo)
   }
 }

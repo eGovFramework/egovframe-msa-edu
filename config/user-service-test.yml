@@ -3,14 +3,17 @@ spring:
     name: user-service
 
   datasource:
-    url: jdbc:h2:mem:testdb;MODE=MYSQL;DB_CLOSE_DELAY=-1;DATABASE_TO_UPPER=false
+    url: jdbc:h2:mem:testdb;MODE=MYSQL;DB_CLOSE_DELAY=-1;DATABASE_TO_UPPER=false;NON_KEYWORDS=USER,VALUE,AUTHORIZATION
     username: sa
     password: 
     driver-class-name: org.h2.Driver
-    initialization-mode: always
-#    schema: classpath:h2/schema.sql
-    data: classpath:h2/data.sql
+  sql:
+    init:
+      mode: always
+#      schema-locations: classpath:h2/schema.sql
+      data-locations: classpath:h2/data.sql
   jpa:
+    defer-datasource-initialization: true # Hibernate ddl-auto 로 테이블 생성 후 data.sql 실행
     hibernate:
       generate-ddl: true
       ddl-auto: create-drop
@@ -94,7 +97,7 @@ messages:
 token:
   expiration_time: 7200000
   refresh_time: 86400000
-  secret: egovframe_token_secret
+  secret: egovframe-msa-jwt-shared-secret-minimum-256-bits-for-hmac-sha256
 
 # ftp server
 ftp:

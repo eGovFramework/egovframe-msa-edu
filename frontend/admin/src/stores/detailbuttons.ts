@@ -1,6 +1,5 @@
-import { atom } from 'recoil'
+import { atom } from 'jotai'
 
-export const detailButtonsSnackAtom = atom<'none' | 'success' | 'loading'>({
-  key: 'detailButtonsSnackAtom',
-  default: 'none',
-})
+export const detailButtonsSnackAtom = atom<'none' | 'success' | 'loading'>(
+  'none',
+)

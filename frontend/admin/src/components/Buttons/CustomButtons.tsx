@@ -1,59 +1,58 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSnackbar } from 'notistack'
-import { useRecoilState } from 'recoil'
+import { useAtom } from 'jotai'
 
-import { createStyles, makeStyles, Theme } from '@material-ui/core/styles'
-import Box from '@material-ui/core/Box'
-import Button, { ButtonProps } from '@material-ui/core/Button'
-import Card from '@material-ui/core/Card'
-import CardActions from '@material-ui/core/CardActions'
-import CardContent from '@material-ui/core/CardContent'
-import Popover from '@material-ui/core/Popover'
-import Typography from '@material-ui/core/Typography'
+import { Theme } from '@mui/material/styles'
+import { makeStyles } from 'tss-react/mui'
+import Box from '@mui/material/Box'
+import Button, { ButtonProps } from '@mui/material/Button'
+import Card from '@mui/material/Card'
+import CardActions from '@mui/material/CardActions'
+import CardContent from '@mui/material/CardContent'
+import Popover from '@mui/material/Popover'
+import Typography from '@mui/material/Typography'
 
 import { detailButtonsSnackAtom } from '@stores'
 
-const useStyles = makeStyles((theme: Theme) =>
-  createStyles({
-    root: {
-      flexGrow: 1,
-    },
-    container: {
-      display: 'flex',
+const useStyles = makeStyles()((theme: Theme) => ({
+  root: {
+    flexGrow: 1,
+  },
+  container: {
+    display: 'flex',
+    margin: theme.spacing(1),
+    justifyContent: 'center',
+    '& .MuiButton-root': {
       margin: theme.spacing(1),
-      justifyContent: 'center',
-      '& .MuiButton-root': {
-        margin: theme.spacing(1),
-      },
     },
-    containerLeft: {
-      display: 'flex',
-      float: 'left',
-      margin: theme.spacing(1, 0),
-      justifyContent: 'left',
-      '& .MuiButton-root': {
-        margin: theme.spacing(1),
-      },
+  },
+  containerLeft: {
+    display: 'flex',
+    float: 'left',
+    margin: theme.spacing(1, 0),
+    justifyContent: 'left',
+    '& .MuiButton-root': {
+      margin: theme.spacing(1),
     },
-    containerRight: {
-      display: 'flex',
-      float: 'right',
-      margin: theme.spacing(1, 0),
-      justifyContent: 'right',
-      '& .MuiButton-root': {
-        margin: theme.spacing(1),
-      },
+  },
+  containerRight: {
+    display: 'flex',
+    float: 'right',
+    margin: theme.spacing(1, 0),
+    justifyContent: 'right',
+    '& .MuiButton-root': {
+      margin: theme.spacing(1),
     },
-    backdrop: {
-      zIndex: theme.zIndex.drawer + 1,
-      color: '#fff',
-    },
-    mg0: {
-      margin: theme.spacing(0),
-    },
-  }),
-)
+  },
+  backdrop: {
+    zIndex: theme.zIndex.drawer + 1,
+    color: '#fff',
+  },
+  mg0: {
+    margin: theme.spacing(0),
+  },
+}))
 
 export interface IButtonProps extends ButtonProps {
   label: string
@@ -74,7 +73,7 @@ const CustomButtons: React.FC<ICustomButtonProps> = ({
   row,
   className,
 }) => {
-  const classes = useStyles()
+  const { classes } = useStyles()
 
   const topBoxClass =
     typeof className !== 'undefined' ? classes[className] : classes.container
@@ -82,7 +81,7 @@ const CustomButtons: React.FC<ICustomButtonProps> = ({
   const { t } = useTranslation()
   const { enqueueSnackbar } = useSnackbar()
 
-  const [isSuccessSnackBar, setSuccessSnackBar] = useRecoilState(
+  const [isSuccessSnackBar, setSuccessSnackBar] = useAtom(
     detailButtonsSnackAtom,
   )
 

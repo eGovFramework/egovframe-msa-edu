@@ -1,6 +1,9 @@
 HELP.md
 **/.gitignore
 **/.gradle
+
+### Gradle ###
+!**/gradle/wrapper/gradle-wrapper.jar
 **/build/
 !**/src/main/**/build/
 !**/src/test/**/build/
@@ -75,3 +78,8 @@ yarn-error.log*
 **/.env.development.local
 **/.env.test.local
 **/.env.production.local
+
+**/logs/**
+
+# typescript
+**/*.tsbuildinfo

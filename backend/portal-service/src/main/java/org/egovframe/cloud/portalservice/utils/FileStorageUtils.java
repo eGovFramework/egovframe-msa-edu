@@ -2,10 +2,7 @@ package org.egovframe.cloud.portalservice.utils;
 
 import static org.egovframe.cloud.portalservice.utils.PortalUtils.getPhysicalFileName;
 
-import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -17,13 +14,12 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Base64;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
-
-import javax.annotation.PostConstruct;
 
 import org.egovframe.cloud.common.exception.BusinessException;
 import org.egovframe.cloud.common.exception.BusinessMessageException;
@@ -38,6 +34,7 @@ import org.springframework.util.StringUtils;
 import org.springframework.util.unit.DataSize;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.annotation.PostConstruct;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
@@ -83,12 +80,12 @@ public class FileStorageUtils implements StorageUtils {
     }
 
     private static Set<String> parseAllowedExtensions(Environment environment) {
-        String raw = environment.getProperty(PROPERTY_ALLOWED_EXTENSIONS, "jpg,jpeg,png,gif,bmp,webp,pdf,xlsx,xls,htm,html,txt");
+        String raw = environment.getProperty(PROPERTY_ALLOWED_EXTENSIONS, "jpg,jpeg,png,gif,bmp,webp,pdf,xlsx,xls,txt");
         return Arrays.stream(raw.split(","))
                 .map(String::trim)
                 .filter(StringUtils::hasText)
                 .map(s -> s.toLowerCase(Locale.ROOT).replaceFirst("^\\.+", ""))
-                .collect(Collectors.toUnmodifiableSet());
+                .collect(Collectors.collectingAndThen(Collectors.toSet(), Collections::unmodifiableSet)); // Java 8 (toUnmodifiableSet 은 Java 10+)
     }
 
     private static long resolveMaxFileSizeBytes(Environment environment) {
@@ -235,10 +232,11 @@ public class FileStorageUtils implements StorageUtils {
 
         File file = source.toFile();
         File renameFile = target.toFile();
-        try {
-            file.renameTo(renameFile);
-        } catch (NullPointerException ex) {
-            // 파일을 찾을 수 없습니다.
+        // File.renameTo는 실패 시 예외가 아니라 false를 반환하므로 반환값을 검사한다.
+        // (기존 catch(NullPointerException)는 rename 실패를 감지하지 못해 실패가 조용히 무시되어
+        //  존재하지 않는 파일 경로가 그대로 저장되는 문제가 있었다.)
+        if (!file.renameTo(renameFile)) {
+            // 원본 파일을 찾을 수 없거나 이름 변경에 실패한 경우
             throw new BusinessMessageException(messageUtil.getMessage("valid.file.not_found"));
         }
         return renamedRelative;
@@ -419,22 +417,21 @@ public class FileStorageUtils implements StorageUtils {
     public AttachmentImageResponseDto loadImage(String imagename) {
         try {
             Path imagePath = resolvePathUnderFileStorage(imagename);
-            try (InputStream is = new FileInputStream(imagePath.toFile())) {
-                try (ByteArrayOutputStream buffer = new ByteArrayOutputStream()) {
-                    int read;
-                    byte[] data = new byte[(int) imagePath.toFile().length()];
-                    while ((read = is.read(data, 0, data.length)) != -1) {
-                        buffer.write(data, 0, read);
-                    }
+            byte[] data = Files.readAllBytes(imagePath);
 
-                    return AttachmentImageResponseDto.builder()
-                            .mimeType(probeContentType(imagePath))
-                            .data(data)
-                            .build();
-                }
+            // /image/* 만 허용(저장형 XSS 방지)
+            String mimeType = probeContentType(imagePath);
+            if (mimeType == null || !mimeType.toLowerCase(Locale.ROOT).startsWith("image/")) {
+                log.warn("Rejected non-image content type on image load: {}", mimeType);
+                throw new BusinessMessageException(messageUtil.getMessage("valid.file.invalid_name"));
             }
 
-        } catch (FileNotFoundException | NoSuchFileException ex) {
+            return AttachmentImageResponseDto.builder()
+                    .mimeType(mimeType)
+                    .data(data)
+                    .build();
+
+        } catch (NoSuchFileException ex) {
             // 파일을 찾을 수 없습니다.
             throw new BusinessMessageException(messageUtil.getMessage("valid.file.not_found"));
         } catch (IOException iex) {

@@ -1,12 +1,9 @@
+import { CollapseCellParams, CollapseColDef } from '@components/TableList'
 import CollapsibleTable from '@components/TableList/CollapsibleTable'
 import { convertStringToDateFormat, format as dateFormat } from '@libs/date'
-import {
-  GridCellParams,
-  GridRowData,
-  GridValueFormatterParams,
-} from '@material-ui/data-grid'
+import { GridCellParams, GridValidRowModel } from '@mui/x-data-grid'
 import { Page } from '@service'
-import { useTranslation } from 'next-i18next'
+import { useTranslation } from 'react-i18next'
 import React, { useCallback, useMemo } from 'react'
 import { ColumnsType } from '.'
 
@@ -20,7 +17,7 @@ interface FAQBoardListProps {
   ) => void
 }
 
-const getColumns: ColumnsType = (data, t) => {
+const getColumns: ColumnsType<CollapseColDef> = (data, t) => {
   return [
     {
       field: 'postsTitle',
@@ -38,10 +35,8 @@ const getColumns: ColumnsType = (data, t) => {
       minWidth: 140,
       cellClassName: 'span',
       sortable: false,
-      valueFormatter: (params: GridValueFormatterParams) =>
-        params.value
-          ? dateFormat(new Date(params.value as string), 'yyyy-MM-dd')
-          : null,
+      valueFormatter: (value: any) =>
+        value ? dateFormat(new Date(value as string), 'yyyy-MM-dd') : null,
     },
     {
       field: 'readCount',
@@ -55,7 +50,7 @@ const getColumns: ColumnsType = (data, t) => {
   ]
 }
 
-const getXsColumns: ColumnsType = (data, t) => {
+const getXsColumns: ColumnsType<CollapseColDef> = (data, t) => {
   return [
     {
       field: 'postsTitle',
@@ -66,10 +61,10 @@ const getXsColumns: ColumnsType = (data, t) => {
     },
   ]
 
-  function renderCell(params: GridCellParams) {
+  function renderCell(params: CollapseCellParams) {
     return (
       <div>
-        <div className="title">{params.value}</div>
+        <div className="title">{params.value as React.ReactNode}</div>
         <div className="sub">
           <p>
             {convertStringToDateFormat(params.row.createdDate, 'yyyy-MM-dd')}
@@ -92,7 +87,7 @@ const FAQBaordList = ({
   const columns = useMemo(() => getColumns(data, t), [data, t])
   const xsColumns = useMemo(() => getXsColumns(data, t), [data, t])
 
-  const renderCollapseRow = useCallback((row: GridRowData) => {
+  const renderCollapseRow = useCallback((row: GridValidRowModel) => {
     return (
       <>
         <p dangerouslySetInnerHTML={{ __html: row.postsContent }} />

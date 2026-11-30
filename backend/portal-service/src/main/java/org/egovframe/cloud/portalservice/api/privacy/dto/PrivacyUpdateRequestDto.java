@@ -1,9 +1,8 @@
 package org.egovframe.cloud.portalservice.api.privacy.dto;
 
-import lombok.Getter;
-
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
+import lombok.Getter;
 
 /**
  * org.egovframe.cloud.portalservice.api.privacy.dto.PrivacyUpdateRequestDto

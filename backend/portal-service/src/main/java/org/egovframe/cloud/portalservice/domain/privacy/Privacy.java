@@ -1,11 +1,15 @@
 package org.egovframe.cloud.portalservice.domain.privacy;
 
+import org.egovframe.cloud.servlet.domain.BaseEntity;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.egovframe.cloud.servlet.domain.BaseEntity;
-
-import javax.persistence.*;
 
 /**
  * org.egovframe.cloud.portalservice.domain.privacy.Privacy

@@ -1,12 +1,12 @@
 package org.egovframe.cloud.portalservice.domain.attachment;
 
-import lombok.Builder;
-import lombok.Data;
+import java.io.Serializable;
+import java.util.UUID;
 
 import javax.persistence.Column;
 import javax.persistence.Embeddable;
-import java.io.Serializable;
-import java.util.UUID;
+import lombok.Builder;
+import lombok.Data;
 
 /**
  * org.egovframe.cloud.portalservice.domain.attachment.AttachmentId

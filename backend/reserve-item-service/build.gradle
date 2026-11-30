@@ -1,86 +1,120 @@
 plugins {
-    id 'io.spring.dependency-management' version '1.1.0'
     id 'java'
+    id 'org.springframework.boot' version '2.7.18'
+    id 'io.spring.dependency-management' version '1.1.7'
 }
 
 group = 'org.egovframe.cloud'
-version = '1.0.0'
-sourceCompatibility = '1.8'
+version = '4.3.2'
+description = '예약 물품/지역 관리 서비스 (WebFlux · R2DBC)'
 
-configurations {
-    compileOnly {
-        extendsFrom annotationProcessor
-    }
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
 }
 
 repositories {
     mavenCentral()
-    maven { url "https://maven.egovframe.go.kr/maven/" } // egovframe maven 원격 저장소
+    maven {
+        url = 'https://maven.egovframe.go.kr/maven/' // egovframe maven 원격 저장소
+        mavenContent { releasesOnly() }
+    }
 }
 
 ext {
-    set('egovframeBootVersion', '4.3.0')
-    set('springCloudVersion', '2021.0.9')
-    set('log4j2.version', '2.23.1') // log4j 보안 패치
+    set('egovframeBootParentVersion', '4.3.2')
+    set('jjwtVersion', '0.11.5')
+    set('logstashLogbackEncoderVersion', '7.2') // 7.3+ 는 logback 1.3 API(ILoggingEvent.getInstant) 필요, Boot 2.7 은 logback 1.2.x
+    set('springdocVersion', '1.7.0')
+    // feign-reactor 3.2.x 가 Spring Boot 2.7 / Spring Cloud 2021.0 (Java 8) 호환 버전이다
+    set('feignReactorVersion', '3.2.11')
+    // r2dbc-mysql 0.9.x 가 Spring Boot 2.7 의 R2DBC SPI 0.9 와 호환된다 (1.x 는 R2DBC SPI 1.0 / Boot 3 전용)
+    set('r2dbcMysqlVersion', '0.9.7')
+}
+
+dependencyManagement {
+    imports {
+        // eGovFramework Boot Parent 설정 (Spring Boot 2.7.18 · Spring Cloud 2021.0.9 · 실행환경 4.3.2)
+        mavenBom("org.egovframe.boot:org.egovframe.boot.starter.parent:${egovframeBootParentVersion}") {
+            // 내장 Tomcat : Spring Boot 2.7.18 기본값(9.0.83) 재정의. Boot BOM 이 ${tomcat.version} 으로 tomcat-embed-* 를 함께 관리한다.
+            bomProperty 'tomcat.version', '9.0.123'
+        }
+    }
 }
 
 dependencies {
-//    implementation files('../module-common/build/libs/module-common-4.3.0-plain.jar') // @ComponentScan(basePackages={"org.egovframe.cloud"}) 추가해야 적용된다
-    implementation 'org.egovframe.cloud:module-common:4.3.0'
-    implementation('org.egovframe.rte:org.egovframe.rte.fdl.cmmn:4.3.0') {
+    // 표준프레임워크 실행환경
+    // EgovAbstractServiceImpl, LeaveaTrace
+    implementation('org.egovframe.rte:org.egovframe.rte.fdl.cmmn') {
+        // Logback 을 사용하므로 log4j2 바인딩을 가져오는 fdl-logging 은 제외한다
         exclude group: 'org.egovframe.rte', module: 'org.egovframe.rte.fdl.logging'
     }
+
+    // Spring Boot
     implementation 'org.springframework.boot:spring-boot-starter-data-r2dbc'
     implementation 'org.springframework.boot:spring-boot-starter-webflux'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.springframework.boot:spring-boot-starter-security'
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
+
+    // Spring Cloud
     implementation 'org.springframework.cloud:spring-cloud-starter-netflix-eureka-client'
-    implementation 'org.springframework.cloud:spring-cloud-starter-config' // config
-    implementation 'org.springframework.cloud:spring-cloud-starter-bootstrap' // config
-    implementation 'org.springframework.cloud:spring-cloud-starter-bus-amqp'  // bus
-    implementation 'org.springframework.cloud:spring-cloud-starter-circuitbreaker-reactor-resilience4j'
-    implementation 'com.playtika.reactivefeign:feign-reactor-spring-cloud-starter:3.2.11'
-
-    implementation 'io.jsonwebtoken:jjwt:0.9.1'
-
-    implementation 'org.springframework.cloud:spring-cloud-starter-sleuth'
-    implementation 'org.springframework.cloud:spring-cloud-sleuth-zipkin'
-    implementation 'net.logstash.logback:logstash-logback-encoder:7.4'        // logstash logback
-
-    implementation 'dev.miku:r2dbc-mysql:0.8.2.RELEASE'
-    implementation 'mysql:mysql-connector-java:8.0.33'
-
-    // openapi docs
-    implementation 'org.springdoc:springdoc-openapi-webflux-ui:1.7.0'
-
-    //messaging
+    implementation 'org.springframework.cloud:spring-cloud-starter-config'
+    implementation 'org.springframework.cloud:spring-cloud-starter-bootstrap'
+    implementation 'org.springframework.cloud:spring-cloud-starter-bus-amqp'
+    implementation('org.springframework.cloud:spring-cloud-starter-circuitbreaker-reactor-resilience4j') {
+        // Gradle 모듈 메타데이터로 전이되는 컴파일 전용 모듈은 실행 jar 에 포함하지 않는다 (Maven 빌드 결과와 동일하게 맞춤)
+        exclude group: 'org.springframework.boot', module: 'spring-boot-configuration-processor'
+    }
     implementation 'org.springframework.cloud:spring-cloud-stream'
     implementation 'org.springframework.cloud:spring-cloud-stream-binder-rabbit'
+    // Reactive Feign Client (스타터가 pom 패키징으로 배포됨)
+    implementation "com.playtika.reactivefeign:feign-reactor-spring-cloud-starter:${feignReactorVersion}"
 
-    //lombok
-    implementation 'org.projectlombok:lombok'
+    // Tracing (Sleuth + Zipkin)
+    implementation 'org.springframework.cloud:spring-cloud-starter-sleuth'
+    implementation 'org.springframework.cloud:spring-cloud-sleuth-zipkin'
+
+    // logstash logback
+    implementation "net.logstash.logback:logstash-logback-encoder:${logstashLogbackEncoderVersion}"
+
+    // Database (R2DBC MySQL)
+    implementation "io.asyncer:r2dbc-mysql:${r2dbcMysqlVersion}"
+
+    // JWT
+    implementation "io.jsonwebtoken:jjwt-api:${jjwtVersion}"
+    runtimeOnly "io.jsonwebtoken:jjwt-impl:${jjwtVersion}"
+    runtimeOnly "io.jsonwebtoken:jjwt-jackson:${jjwtVersion}"
+
+    // OpenAPI
+    implementation "org.springdoc:springdoc-openapi-webflux-ui:${springdocVersion}"
+
+    // lombok
+    compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'
-    testImplementation 'org.projectlombok:lombok'
+    testCompileOnly 'org.projectlombok:lombok'
     testAnnotationProcessor 'org.projectlombok:lombok'
 
-    testImplementation 'com.h2database:h2'
-    testImplementation 'io.r2dbc:r2dbc-h2'
-
+    // Test
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    // Spring Cloud Stream 3.2 의 StreamBridge(final 클래스) 등을 mock 하기 위해 inline mock maker 사용 (Mockito 4.x 기본 mock maker 는 final 미지원)
+    testImplementation 'org.mockito:mockito-inline'
     testImplementation 'io.projectreactor:reactor-test'
     testImplementation 'org.springframework.security:spring-security-test'
-
-	implementation 'org.webjars:webjars-locator-core:0.53'
+    testImplementation 'com.h2database:h2'
+    testImplementation 'io.r2dbc:r2dbc-h2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
-test {
+// Maven finalName 과 동일하게 build/libs/reserve-item-service.jar 하나만 생성한다.
+bootJar {
+    archiveFileName = "${project.name}.jar"
+}
+
+jar {
+    enabled = false
+}
+
+tasks.named('test') {
     useJUnitPlatform()
-}
-
-dependencyManagement {
-    imports {
-        mavenBom "org.egovframe.boot:org.egovframe.boot.starter.parent:${egovframeBootVersion}" // egovframe Boot Parent 설정
-        mavenBom "org.springframework.cloud:spring-cloud-dependencies:${springCloudVersion}"
-    }
 }
