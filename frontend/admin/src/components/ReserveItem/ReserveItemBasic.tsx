@@ -4,53 +4,52 @@ import {
   ControlledSwitchField,
   ControlledTextField,
 } from '@components/ControlledField'
-import Box from '@material-ui/core/Box'
-import Card from '@material-ui/core/Card'
-import CardActions from '@material-ui/core/CardActions'
-import CardContent from '@material-ui/core/CardContent'
-import CardHeader from '@material-ui/core/CardHeader'
-import Collapse from '@material-ui/core/Collapse'
-import Divider from '@material-ui/core/Divider'
-import FormHelperText from '@material-ui/core/FormHelperText'
-import Grid from '@material-ui/core/Grid'
-import IconButton from '@material-ui/core/IconButton'
-import MenuItem from '@material-ui/core/MenuItem'
-import { createStyles, makeStyles, Theme } from '@material-ui/core/styles'
-import Switch from '@material-ui/core/Switch'
-import Typography from '@material-ui/core/Typography'
-import ExpandMoreIcon from '@material-ui/icons/ExpandMore'
+import Box from '@mui/material/Box'
+import Card from '@mui/material/Card'
+import CardActions from '@mui/material/CardActions'
+import CardContent from '@mui/material/CardContent'
+import CardHeader from '@mui/material/CardHeader'
+import Collapse from '@mui/material/Collapse'
+import Divider from '@mui/material/Divider'
+import FormHelperText from '@mui/material/FormHelperText'
+import Grid from '@mui/material/Grid'
+import IconButton from '@mui/material/IconButton'
+import MenuItem from '@mui/material/MenuItem'
+import { Theme } from '@mui/material/styles'
+import { makeStyles } from 'tss-react/mui'
+import Switch from '@mui/material/Switch'
+import Typography from '@mui/material/Typography'
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import { ICode, ILocation, IReserveItem, ReserveItemFormProps } from '@service'
 import React, { useEffect, useState } from 'react'
 import { Controller, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { ReserveItemMethod } from './ReserveItemMethod'
 
-const useStyles = makeStyles((theme: Theme) =>
-  createStyles({
-    root: {
-      flexGrow: 1,
-      marginBottom: theme.spacing(2),
-    },
-    header: {
-      justifyContent: 'space-between',
-    },
-    help: {
-      marginLeft: theme.spacing(2),
-    },
-    container: {
-      display: 'flex',
-      flexDirection: 'column',
-    },
-    switch: {
-      width: '100%',
-      justifyContent: 'start',
-      border: '1px solid rgba(0, 0, 0, 0.23)',
-      borderRadius: theme.spacing(0.5),
-      padding: theme.spacing(1),
-      margin: theme.spacing(1, 0),
-    },
-  }),
-)
+const useStyles = makeStyles()((theme: Theme) => ({
+  root: {
+    flexGrow: 1,
+    marginBottom: theme.spacing(2),
+  },
+  header: {
+    justifyContent: 'space-between',
+  },
+  help: {
+    marginLeft: theme.spacing(2),
+  },
+  container: {
+    display: 'flex',
+    flexDirection: 'column',
+  },
+  switch: {
+    width: '100%',
+    justifyContent: 'start',
+    border: '1px solid rgba(0, 0, 0, 0.23)',
+    borderRadius: theme.spacing(0.5),
+    padding: theme.spacing(1),
+    margin: theme.spacing(1, 0),
+  },
+}))
 
 export interface ReserveItemBasicProps extends ReserveItemFormProps {
   data: IReserveItem
@@ -93,7 +92,7 @@ const ReserveItemBasic = (props: ReserveItemBasicProps) => {
     reserveMeans,
     selectionMeans,
   } = props
-  const classes = useStyles()
+  const { classes } = useStyles()
   const { t } = useTranslation()
   const [expanded, setExpanded] = useState<boolean>(true)
   const [errorText, setErrorText] = useState<string | undefined>(undefined)
@@ -143,12 +142,14 @@ const ReserveItemBasic = (props: ReserveItemBasicProps) => {
           <CardHeader
             title={`${t('common.basic')} ${t('common.information')}`}
             subheader={errorText && errorText}
-            subheaderTypographyProps={{
-              color: 'error',
+            slotProps={{
+              subheader: {
+                color: 'error',
+              },
             }}
           />
 
-          <IconButton onClick={handleExpandClick}>
+          <IconButton onClick={handleExpandClick} size="large">
             <ExpandMoreIcon />
           </IconButton>
         </CardActions>
@@ -286,26 +287,32 @@ const ReserveItemBasic = (props: ReserveItemBasicProps) => {
                 <Grid
                   component="label"
                   container
-                  alignItems="center"
                   spacing={1}
+                  sx={{
+                    alignItems: 'center',
+                  }}
                 >
-                  <Grid item>{t('common.free')}</Grid>
-                  <Grid item>
+                  <Grid>{t('common.free')}</Grid>
+                  <Grid>
                     <Controller
                       name="isPaid"
                       control={control}
                       defaultValue={false}
                       render={({ field: { onChange, ref, value } }) => (
                         <Switch
-                          inputProps={{ 'aria-label': 'secondary checkbox' }}
                           onChange={onChange}
-                          inputRef={ref}
                           checked={value}
+                          slotProps={{
+                            input: {
+                              'aria-label': 'secondary checkbox',
+                              ref: ref,
+                            },
+                          }}
                         />
                       )}
                     />
                   </Grid>
-                  <Grid item>{t('common.paid')}</Grid>
+                  <Grid>{t('common.paid')}</Grid>
                 </Grid>
               </Typography>
             </Box>

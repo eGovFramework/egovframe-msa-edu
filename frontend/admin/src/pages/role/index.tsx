@@ -1,18 +1,19 @@
 import React, { useCallback, useMemo, useState } from 'react'
 import { useRouter } from 'next/router'
 import { NextPage } from 'next'
-import { TFunction, useTranslation } from 'next-i18next'
+import { TFunction } from 'i18next'
+import { useTranslation } from 'react-i18next'
 
 // material-ui deps
-import { createStyles, makeStyles, Theme } from '@material-ui/core/styles'
+import { Theme } from '@mui/material/styles'
+import { makeStyles } from 'tss-react/mui'
 import {
+  GridRenderCellParams,
   GridCellParams,
   GridColDef,
-  GridValueFormatterParams,
-  GridValueGetterParams,
-} from '@material-ui/data-grid'
-import Box from '@material-ui/core/Box'
-import { Button } from '@material-ui/core'
+} from '@mui/x-data-grid'
+import Box from '@mui/material/Box'
+import { Button } from '@mui/material'
 
 // 내부 컴포넌트 및 custom hook, etc...
 import { convertStringToDateFormat } from '@libs/date'
@@ -21,7 +22,7 @@ import Search, { IKeywordType } from '@components/Search'
 import { Page, rownum } from '@utils'
 
 // 상태관리 recoil
-import { useRecoilValue } from 'recoil'
+import { useAtomValue } from 'jotai'
 import { conditionAtom } from '@stores'
 
 // api
@@ -30,28 +31,26 @@ import usePage from '@hooks/usePage'
 import { GRID_PAGE_SIZE } from '@constants'
 
 // material-ui style
-const useStyles = makeStyles((theme: Theme) =>
-  createStyles({
-    root: {
-      flexGrow: 1,
-      '& .MuiOutlinedInput-input': {
-        padding: theme.spacing(1),
-      },
-    },
-    search: {
+const useStyles = makeStyles()((theme: Theme) => ({
+  root: {
+    flexGrow: 1,
+    '& .MuiOutlinedInput-input': {
       padding: theme.spacing(1),
-      textAlign: 'center',
     },
-    iconButton: {
-      padding: theme.spacing(1),
-      marginLeft: theme.spacing(1),
-      backgroundColor: theme.palette.background.default,
-    },
-    fab: {
-      marginLeft: theme.spacing(1),
-    },
-  }),
-)
+  },
+  search: {
+    padding: theme.spacing(1),
+    textAlign: 'center',
+  },
+  iconButton: {
+    padding: theme.spacing(1),
+    marginLeft: theme.spacing(1),
+    backgroundColor: theme.palette.background.default,
+  },
+  fab: {
+    marginLeft: theme.spacing(1),
+  },
+}))
 
 // 그리드 컬럼 정의
 type ColumnsType = (
@@ -67,8 +66,12 @@ const getColumns: ColumnsType = (data, handleManageRole, t) => [
     headerAlign: 'center',
     align: 'center',
     sortable: false,
-    valueGetter: (params: GridValueGetterParams) =>
-      rownum(data, params.api.getRowIndex(params.id), 'asc'),
+    renderCell: (params: GridRenderCellParams) =>
+      rownum(
+        data,
+        params.api.getRowIndexRelativeToVisibleRows(params.id),
+        'asc',
+      ),
   },
   {
     field: 'roleId',
@@ -100,8 +103,8 @@ const getColumns: ColumnsType = (data, handleManageRole, t) => [
     align: 'center',
     width: 200,
     sortable: false,
-    valueFormatter: (params: GridValueFormatterParams) =>
-      convertStringToDateFormat(params.value as string, 'yyyy-MM-dd HH:mm:ss'),
+    valueFormatter: (value: any) =>
+      convertStringToDateFormat(value as string, 'yyyy-MM-dd HH:mm:ss'),
   },
   {
     field: 'buttons',
@@ -138,7 +141,7 @@ const conditionKey = 'role'
 const Role: NextPage<any> = () => {
   // props 및 전역변수
   // const { id } = props
-  const classes = useStyles()
+  const { classes } = useStyles()
   const route = useRouter()
   const { t } = useTranslation()
 
@@ -159,7 +162,7 @@ const Role: NextPage<any> = () => {
    */
 
   // 조회조건 상태관리
-  const keywordState = useRecoilValue(conditionAtom(conditionKey))
+  const keywordState = useAtomValue(conditionAtom(conditionKey))
 
   // 현 페이지내 필요한 hook
   const { page, setPageValue } = usePage(conditionKey)

@@ -1,45 +1,68 @@
 plugins {
-    id 'org.springframework.boot' version '3.5.6'
-    id 'org.sonarqube' version '3.5.0.2730'
-    id 'io.spring.dependency-management' version '1.1.0'
     id 'java'
+    id 'eclipse'
+    id 'org.springframework.boot' version '3.5.16'
+    id 'io.spring.dependency-management' version '1.1.7'
 }
 
 group = 'org.egovframe.cloud'
-version = '5.0.0'
-sourceCompatibility = '17'
-targetCompatibility = '17'
+version = '5.1.0'
+description = '사용자, 권한, 인가, 로그인 서비스 (Servlet · JPA)'
 
-configurations {
-    compileOnly {
-        extendsFrom annotationProcessor
-    }
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
 }
 
 repositories {
-    mavenLocal()
     mavenCentral()
-    maven { url "https://maven.egovframe.go.kr/maven/" } // egovframe maven 원격 저장소
+    maven {
+        url = 'https://maven.egovframe.go.kr/maven/' // egovframe maven 원격 저장소
+        mavenContent { releasesOnly() }
+    }
 }
 
 ext {
-    set('egovframeBootParentVersion', '5.0.0')
-    set('springCloudVersion', '2025.0.0')
+    set('egovframeBootParentVersion', '5.1.0')
+    set('jjwtVersion', '0.13.0')
+    set('logstashLogbackEncoderVersion', '8.1')
+    set('springdocVersion', '2.9.1')
+    set('guavaVersion', '33.7.2-jre')
+    set('googleApiClientVersion', '2.9.1')
+    set('p6spySpringBootStarterVersion', '1.12.1')
+}
+
+dependencyManagement {
+    imports {
+        // eGovFramework Boot Parent 설정 (Spring Boot 3.5.16 · Spring Cloud 2025.0.3 · 실행환경 5.1.0)
+        mavenBom("org.egovframe.boot:egovframe-boot-starter-parent:${egovframeBootParentVersion}") {
+            // parent 가 httpclient5 를 5.6.1 로 올렸으나 httpcore5 는 Spring Boot 관리 버전(5.3.x)으로 남아 Eureka client 레지스트리 조회 시
+            // NoClassDefFoundError(org.apache.hc.core5.io.IOFunction)가 발생하므로 httpclient5 5.6.x 가 요구하는 5.4.x 로 맞춘다.
+            bomProperty 'httpcore5.version', '5.4.4'
+            // 내장 Tomcat : Spring Boot 3.5.16 기본값(10.1.55) 재정의. Boot BOM 이 ${tomcat.version} 으로 tomcat-embed-* 를 함께 관리한다.
+            bomProperty 'tomcat.version', '10.1.61'
+        }
+    }
 }
 
 dependencies {
-//    implementation files('../module-common/build/libs/egovframe-cloud-module-common.jar') // @ComponentScan(basePackages={"org.egovframe.cloud"}) 추가해야 적용된다
-    implementation("org.egovframe.cloud:egovframe-cloud-module-common:${egovframeBootParentVersion}") {
-        // egovframe-rte-fdl-logging이 log4j-slf4j2-impl(slf4j→log4j2)을 끌어와
-        // Spring Boot 기본 logback의 log4j-to-slf4j(log4j2→slf4j)와 충돌하므로 제외한다.
-        exclude group: 'org.egovframe.rte', module: 'egovframe-rte-fdl-logging'
-        exclude group: 'commons-logging', module: 'commons-logging'
+    // 표준프레임워크 실행환경
+    // EgovAbstractServiceImpl, LeaveaTrace
+    implementation('org.egovframe.rte:egovframe-rte-fdl-cmmn') {
+        // Logback 을 사용하므로 log4j2 바인딩을 가져오는 fdl-logging 은 제외한다
         exclude group: 'org.egovframe.rte', module: 'egovframe-rte-fdl-logging'
     }
-    implementation("org.egovframe.rte:egovframe-rte-fdl-cmmn:${egovframeBootParentVersion}") {
-        exclude group: 'org.egovframe.rte', module: 'egovframe-rte-fdl-logging'
-        exclude group: 'commons-logging', module: 'commons-logging'
+    // EgovBaseEntity (JPA 감사 필드)
+    implementation('org.egovframe.rte:egovframe-rte-psl-data-jpa') {
+        // MyBatis 기반 DAO 는 사용하지 않는다
+        exclude group: 'org.egovframe.rte', module: 'egovframe-rte-psl-dataaccess'
+        // JPA 스택(spring-data-jpa, hibernate, spring-orm)은 spring-boot-starter-data-jpa 가 제공한다.
+        exclude group: 'org.springframework.data', module: 'spring-data-jpa'
+        exclude group: 'org.hibernate.orm', module: 'hibernate-core'
+        exclude group: 'com.mysql', module: 'mysql-connector-j'
     }
+
+    // Spring Boot
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     implementation 'org.springframework.boot:spring-boot-starter-security'
     implementation 'org.springframework.boot:spring-boot-starter-oauth2-client'
@@ -47,90 +70,98 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
     implementation 'org.springframework.boot:spring-boot-starter-mail'
-    implementation 'org.springframework.cloud:spring-cloud-starter-netflix-eureka-client'
-    implementation 'org.springframework.cloud:spring-cloud-starter-config' // config
-    implementation 'org.springframework.cloud:spring-cloud-starter-bootstrap' // config
-    implementation 'org.springframework.cloud:spring-cloud-starter-bus-amqp'  // bus
+    implementation 'org.springframework.boot:spring-boot-starter-cache'
 
-    // Micrometer Tracing (Spring Cloud 2025.0.0에서 Sleuth 대체)
+    // Spring Cloud
+    implementation 'org.springframework.cloud:spring-cloud-starter-netflix-eureka-client'
+    implementation 'org.springframework.cloud:spring-cloud-starter-config'
+    implementation 'org.springframework.cloud:spring-cloud-starter-bootstrap'
+    implementation 'org.springframework.cloud:spring-cloud-starter-bus-amqp'
+    implementation 'org.springframework.cloud:spring-cloud-stream'
+    implementation 'org.springframework.cloud:spring-cloud-stream-binder-rabbit'
+
+    // Tracing (Zipkin)
     implementation 'io.micrometer:micrometer-tracing-bridge-brave'
     implementation 'io.zipkin.reporter2:zipkin-reporter-brave'
-    implementation 'io.zipkin.reporter2:zipkin-reporter'
-    implementation 'io.zipkin.zipkin2:zipkin'
 
-    implementation 'net.logstash.logback:logstash-logback-encoder:8.0'        // logstash logback
-    implementation 'com.mysql:mysql-connector-j:8.4.0'
-    implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
-    implementation 'io.jsonwebtoken:jjwt-impl:0.12.6'
-    implementation 'io.jsonwebtoken:jjwt-jackson:0.12.6'
+    // logstash logback
+    implementation "net.logstash.logback:logstash-logback-encoder:${logstashLogbackEncoderVersion}"
 
-    // querydsl
-    implementation 'com.querydsl:querydsl-jpa:5.0.0:jakarta'
-    annotationProcessor 'com.querydsl:querydsl-apt:5.0.0:jakarta'
-    annotationProcessor 'jakarta.annotation:jakarta.annotation-api'
+    // Database
+    runtimeOnly 'com.mysql:mysql-connector-j'
+
+    // QueryDSL (Q클래스는 build/generated/sources/annotationProcessor 에 생성된다)
+    implementation 'com.querydsl:querydsl-jpa::jakarta'
+    annotationProcessor 'com.querydsl:querydsl-apt::jakarta'
     annotationProcessor 'jakarta.persistence:jakarta.persistence-api'
+    annotationProcessor 'jakarta.annotation:jakarta.annotation-api'
 
-    // cache
-    implementation 'org.springframework.boot:spring-boot-starter-cache'
-    implementation 'org.ehcache:ehcache'
-    implementation 'javax.cache:cache-api' // expiry를 위해 필요
+    // JWT
+    implementation "io.jsonwebtoken:jjwt-api:${jjwtVersion}"
+    runtimeOnly "io.jsonwebtoken:jjwt-impl:${jjwtVersion}"
+    runtimeOnly "io.jsonwebtoken:jjwt-jackson:${jjwtVersion}"
 
-    implementation 'javax.xml.bind:jaxb-api:2.3.1'
-    implementation 'org.glassfish.jaxb:jaxb-runtime:2.3.8'
+    // Cache : JCache(JSR-107) + Ehcache 3 (Jakarta XML Binding 사용 버전)
+    implementation 'javax.cache:cache-api'
+    implementation('org.ehcache:ehcache') {
+        capabilities {
+            requireCapability 'org.ehcache:ehcache-jakarta'
+        }
+    }
+    runtimeOnly 'org.glassfish.jaxb:jaxb-runtime'
 
-    implementation 'com.google.api-client:google-api-client:2.2.0'
+    // Google ID Token 검증 (소셜 로그인)
+    implementation "com.google.api-client:google-api-client:${googleApiClientVersion}"
+    // CaseFormat (정렬 컬럼명 변환)
+    implementation "com.google.guava:guava:${guavaVersion}"
 
-    // openapi docs
-    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.13'
+    // springdoc 및 테스트 코드(StringUtils)에서 사용
+    implementation 'org.apache.commons:commons-lang3'
+
+    // OpenAPI
+    implementation "org.springdoc:springdoc-openapi-starter-webmvc-ui:${springdocVersion}"
+
     annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
 
     // lombok
-    implementation 'org.projectlombok:lombok'
+    compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'
-    testImplementation 'org.projectlombok:lombok'
+    testCompileOnly 'org.projectlombok:lombok'
     testAnnotationProcessor 'org.projectlombok:lombok'
 
-    testImplementation 'com.h2database:h2'
-    testImplementation 'com.github.gavlyukovskiy:p6spy-spring-boot-starter:1.8.1'
+    // Test
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     testImplementation 'org.springframework.security:spring-security-test'
-
-    implementation 'org.javassist:javassist:3.29.2-GA'
-    implementation 'org.webjars:webjars-locator-core:0.59'
-    implementation 'com.google.guava:guava:32.1.3-jre'
+    testImplementation 'com.h2database:h2'
+    testImplementation "com.github.gavlyukovskiy:p6spy-spring-boot-starter:${p6spySpringBootStarterVersion}"
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
-dependencyManagement {
-    imports {
-        mavenBom "org.egovframe.boot:egovframe-boot-starter-parent:${egovframeBootParentVersion}" // egovframe Boot Parent 설정
-        mavenBom "org.springframework.cloud:spring-cloud-dependencies:${springCloudVersion}"
-    }
+// Maven finalName 과 동일하게 build/libs/user-service.jar 하나만 생성한다.
+bootJar {
+    archiveFileName = "${project.name}.jar"
 }
 
-test {
+jar {
+    enabled = false
+}
+
+tasks.named('test') {
     useJUnitPlatform()
-    // 테스트 클래스패스에 log4j-slf4j2-impl 과 log4j-to-slf4j 가 함께 존재하여 발생하는 바인딩 충돌을 방지한다.
     // 운영과 동일하게 logback 을 slf4j 프로바이더로 고정한다.
     systemProperty 'slf4j.provider', 'ch.qos.logback.classic.spi.LogbackServiceProvider'
 }
 
-// querydsl 추가 시작
-def querydslDir = "$buildDir/generated/querydsl"
-
-// annotationProcessor가 querydslDir에 직접 생성하도록 설정
-tasks.withType(JavaCompile) {
-    options.generatedSourceOutputDirectory = file(querydslDir)
-    // Spring Cache의 SpEL 표현식에서 파라미터 이름을 사용하기 위해 필요
-    options.compilerArgs.add('-parameters')
+// Eclipse(Buildship)는 Gradle 의 annotationProcessor 를 실행하지 않고 생성 경로도 소스 폴더로 등록하지 않아
+// QueryDSL Q클래스를 찾지 못한다. Gradle 동기화(Refresh Gradle Project) 시 compileJava 로 Q클래스를 생성하고,
+// 생성 경로를 main 소스 폴더로 등록한다.
+eclipse {
+    synchronizationTasks 'compileJava'
+    classpath.file.whenMerged {
+        def generated = new org.gradle.plugins.ide.eclipse.model.SourceFolder('build/generated/sources/annotationProcessor/java/main', 'bin/main')
+        generated.entryAttributes['gradle_scope'] = 'main'
+        generated.entryAttributes['gradle_used_by_scope'] = 'main,test'
+        generated.entryAttributes['ignore_optional_problems'] = 'true'
+        entries += generated
+    }
 }
-
-sourceSets {
-    main.java.srcDirs += [querydslDir]
-}
-
-// clean 시 querydsl 디렉토리도 삭제
-clean {
-    delete file(querydslDir)
-}
-// querydsl 추가 끝

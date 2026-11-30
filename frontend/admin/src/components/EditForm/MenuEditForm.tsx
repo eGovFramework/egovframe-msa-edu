@@ -1,61 +1,60 @@
 import { DetailButtons } from '@components/Buttons'
 import DialogPopup from '@components/DialogPopup'
-import Button from '@material-ui/core/Button'
-import Card from '@material-ui/core/Card'
-import CardContent from '@material-ui/core/CardContent'
-import CardHeader from '@material-ui/core/CardHeader'
-import Divider from '@material-ui/core/Divider'
-import FormControlLabel from '@material-ui/core/FormControlLabel'
-import FormGroup from '@material-ui/core/FormGroup'
-import FormHelperText from '@material-ui/core/FormHelperText'
-import Paper from '@material-ui/core/Paper'
-import { createStyles, makeStyles, Theme } from '@material-ui/core/styles'
-import Switch from '@material-ui/core/Switch'
-import TextField from '@material-ui/core/TextField'
-import ToggleButton from '@material-ui/lab/ToggleButton'
-import ToggleButtonGroup from '@material-ui/lab/ToggleButtonGroup'
+import Button from '@mui/material/Button'
+import Card from '@mui/material/Card'
+import CardContent from '@mui/material/CardContent'
+import CardHeader from '@mui/material/CardHeader'
+import Divider from '@mui/material/Divider'
+import FormControlLabel from '@mui/material/FormControlLabel'
+import FormGroup from '@mui/material/FormGroup'
+import FormHelperText from '@mui/material/FormHelperText'
+import Paper from '@mui/material/Paper'
+import { Theme } from '@mui/material/styles'
+import { makeStyles } from 'tss-react/mui'
+import Switch from '@mui/material/Switch'
+import TextField from '@mui/material/TextField'
+import ToggleButton from '@mui/material/ToggleButton'
+import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
 import Board from '@pages/board'
 import Content from '@pages/content'
 import { MenuFormContext } from '@pages/menu'
 import { ICode, IMenuInfoForm } from '@service'
-import produce from 'immer'
+import { produce } from 'immer'
 import React, { useContext, useEffect, useState } from 'react'
 import { Controller, FormProvider, useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import ValidationAlert from './ValidationAlert'
 
-const useStyles = makeStyles((theme: Theme) =>
-  createStyles({
-    root: {
-      flexGrow: 1,
+const useStyles = makeStyles()((theme: Theme) => ({
+  root: {
+    flexGrow: 1,
+  },
+  content: {
+    padding: theme.spacing(1, 2),
+  },
+  buttons: {
+    marginBottom: theme.spacing(1),
+    '& .MuiToggleButtonGroup-grouped': {
+      lineHeight: 1,
     },
-    content: {
-      padding: theme.spacing(1, 2),
-    },
-    buttons: {
-      marginBottom: theme.spacing(1),
-      '& .MuiToggleButtonGroup-grouped': {
-        lineHeight: 1,
-      },
-    },
-    searchButton: {
-      whiteSpace: 'nowrap',
-    },
-    search: {
-      display: 'flex',
-      alignItems: 'center',
-      boxShadow: theme.shadows[0],
-    },
-    select: {
-      marginLeft: theme.spacing(1),
-      flex: 1,
-    },
-    verticalDivider: {
-      height: 28,
-      margin: 4,
-    },
-  }),
-)
+  },
+  searchButton: {
+    whiteSpace: 'nowrap',
+  },
+  search: {
+    display: 'flex',
+    alignItems: 'center',
+    boxShadow: theme.shadows[0],
+  },
+  select: {
+    marginLeft: theme.spacing(1),
+    flex: 1,
+  },
+  verticalDivider: {
+    height: 28,
+    margin: 4,
+  },
+}))
 
 export interface MenuEditFormProps {
   handleSave: (formData: IMenuInfoForm) => void
@@ -70,7 +69,7 @@ interface IConnectId {
 
 const MenuEditForm = (props: MenuEditFormProps) => {
   const { handleSave, menuTypes } = props
-  const classes = useStyles()
+  const { classes } = useStyles()
   const { t } = useTranslation()
 
   const { menuFormData, setMenuFormDataHandler } = useContext(MenuFormContext)
@@ -480,10 +479,14 @@ const MenuEditForm = (props: MenuEditFormProps) => {
                     name="isUse"
                     render={({ field: { onChange, ref, value } }) => (
                       <Switch
-                        inputProps={{ 'aria-label': 'secondary checkbox' }}
                         onChange={onChange}
-                        inputRef={ref}
                         checked={value}
+                        slotProps={{
+                          input: {
+                            'aria-label': 'secondary checkbox',
+                            ref: ref,
+                          },
+                        }}
                       />
                     )}
                     control={control}
@@ -503,10 +506,14 @@ const MenuEditForm = (props: MenuEditFormProps) => {
                     name="isShow"
                     render={({ field: { onChange, ref, value } }) => (
                       <Switch
-                        inputProps={{ 'aria-label': 'secondary checkbox' }}
                         onChange={onChange}
-                        inputRef={ref}
                         checked={value}
+                        slotProps={{
+                          input: {
+                            'aria-label': 'secondary checkbox',
+                            ref: ref,
+                          },
+                        }}
                       />
                     )}
                     control={control}

@@ -1,22 +1,42 @@
 plugins {
-    id 'org.springframework.boot' version '3.5.6'
-    id 'io.spring.dependency-management' version '1.1.0'
     id 'java'
+    id 'org.springframework.boot' version '3.5.16'
+    id 'io.spring.dependency-management' version '1.1.7'
 }
 
 group = 'org.egovframe.cloud'
-version = '5.0.0'
-sourceCompatibility = '17'
-targetCompatibility = '17'
+version = '5.1.0'
+description = 'Spring Cloud Config Server'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
 
 repositories {
     mavenCentral()
-    maven { url "https://maven.egovframe.go.kr/maven/" } // egovframe maven 원격 저장소
+    maven {
+        url = 'https://maven.egovframe.go.kr/maven/' // egovframe maven 원격 저장소
+        mavenContent { releasesOnly() }
+    }
 }
 
 ext {
-    set('egovframeBootParentVersion', '5.0.0')
-    set('springCloudVersion', '2025.0.0')
+    set('egovframeBootParentVersion', '5.1.0')
+    set('logstashLogbackEncoderVersion', '8.1')
+}
+
+dependencyManagement {
+    imports {
+        // eGovFramework Boot Parent 설정 (Spring Boot 3.5.16 · Spring Cloud 2025.0.3 · 실행환경 5.1.0)
+        mavenBom("org.egovframe.boot:egovframe-boot-starter-parent:${egovframeBootParentVersion}") {
+            // parent 가 httpclient5 를 5.6.1 로 올렸으나 httpcore5 는 Spring Boot 관리 버전(5.3.x)으로 남아 Eureka client 레지스트리 조회 시
+            // NoClassDefFoundError(org.apache.hc.core5.io.IOFunction)가 발생하므로 httpclient5 5.6.x 가 요구하는 5.4.x 로 맞춘다.
+            bomProperty 'httpcore5.version', '5.4.4'
+            // 내장 Tomcat : Spring Boot 3.5.16 기본값(10.1.55) 재정의. Boot BOM 이 ${tomcat.version} 으로 tomcat-embed-* 를 함께 관리한다.
+            bomProperty 'tomcat.version', '10.1.61'
+        }
+    }
 }
 
 dependencies {
@@ -24,24 +44,22 @@ dependencies {
     implementation 'org.springframework.cloud:spring-cloud-config-monitor'    // webhook
     implementation 'org.springframework.cloud:spring-cloud-starter-bootstrap'
     implementation 'org.springframework.cloud:spring-cloud-starter-bus-amqp'  // bus
-    implementation 'org.springframework.boot:spring-boot-starter-actuator'    // bus
-    implementation 'net.logstash.logback:logstash-logback-encoder:8.0'        // logstash logback
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation "net.logstash.logback:logstash-logback-encoder:${logstashLogbackEncoderVersion}" // logstash logback
+
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
-dependencyManagement {
-    imports {
-        mavenBom "org.egovframe.boot:egovframe-boot-starter-parent:${egovframeBootParentVersion}" // egovframe Boot Parent 설정
-        mavenBom "org.springframework.cloud:spring-cloud-dependencies:${springCloudVersion}"
-    }
+// Maven finalName 과 동일하게 build/libs/config.jar 하나만 생성한다.
+bootJar {
+    archiveFileName = "${project.name}.jar"
 }
 
-test {
+jar {
+    enabled = false
+}
+
+tasks.named('test') {
     useJUnitPlatform()
-}
-
-// Spring Cache의 SpEL 표현식에서 파라미터 이름을 사용하기 위해 필요
-tasks.withType(JavaCompile) {
-    options.compilerArgs.add('-parameters')
 }

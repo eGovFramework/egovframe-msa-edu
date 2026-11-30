@@ -10,9 +10,9 @@ spring:
   cloud:
     bus:
       destination: springCloudBus
+    function: # Spring Cloud Stream 4.x 는 spring.cloud.function.definition 만 인식한다
+      definition: attachmentEntity;busConsumer # 첨부파일 entity 정보 업데이트 하기 위한 이벤트에 대한 consumer function & springcloudbus consumer function
     stream:
-      function:
-        definition: attachmentEntity;busConsumer # 첨부파일 entity 정보 업데이트 하기 위한 이벤트에 대한 consumer function & springcloudbus consumer function
       bindings:
         busConsumer-in-0:
           destination: ${spring.cloud.bus.destination}

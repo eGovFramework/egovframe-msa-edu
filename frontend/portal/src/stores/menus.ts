@@ -1,4 +1,4 @@
-import { atom, selector } from 'recoil'
+import { atom } from 'jotai'
 
 export interface ISideMenu {
   children: ISideMenu[]
@@ -18,47 +18,35 @@ export interface ISideMenu {
   menuType: string
 }
 
-export const menuStateAtom = atom({
-  key: 'menuStateAtom',
-  default: [] as ISideMenu[],
-})
+export const menuStateAtom = atom([] as ISideMenu[])
 
-export const currentMenuStateAtom = atom({
-  key: 'currentMenuStateAtom',
-  default: {} as ISideMenu,
-})
+export const currentMenuStateAtom = atom({} as ISideMenu)
 
-export const flatMenusSelect = selector<ISideMenu[]>({
-  key: 'flatMenusSelect',
-  get: ({ get }) => {
-    const menus = get(menuStateAtom)
+export const flatMenusSelect = atom(get => {
+  const menus = get(menuStateAtom)
 
-    let flatMenus = []
-    const getAllItems = (menu: ISideMenu) => {
-      flatMenus.push(menu)
-      if (menu.children) {
-        return menu.children.map(i => getAllItems(i))
-      }
+  let flatMenus: ISideMenu[] = []
+  const getAllItems = (menu: ISideMenu) => {
+    flatMenus.push(menu)
+    if (menu.children) {
+      return menu.children.map(i => getAllItems(i))
     }
+  }
 
-    menus.forEach(item => {
-      getAllItems(item)
-    })
+  menus.forEach(item => {
+    getAllItems(item)
+  })
 
-    return flatMenus
-  },
+  return flatMenus
 })
 
-export const sideMenuSelect = selector<ISideMenu[]>({
-  key: 'sideMenuSelect',
-  get: ({ get }) => {
-    const current = get(currentMenuStateAtom)
-    const flatMenus = get(flatMenusSelect)
-    if (!current.parentId) {
-      return undefined
-    }
+export const sideMenuSelect = atom(get => {
+  const current = get(currentMenuStateAtom)
+  const flatMenus = get(flatMenusSelect)
+  if (!current.parentId) {
+    return undefined
+  }
 
-    const parent = flatMenus.find(item => item.id === current.parentId)
-    return parent.children
-  },
+  const parent = flatMenus.find(item => item.id === current.parentId)
+  return parent.children
 })

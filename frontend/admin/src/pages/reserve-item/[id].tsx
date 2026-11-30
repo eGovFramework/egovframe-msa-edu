@@ -4,7 +4,8 @@ import {
   ReserveItemBasic,
   ReserveItemManager,
 } from '@components/ReserveItem'
-import { createStyles, makeStyles, Theme } from '@material-ui/core/styles'
+import { Theme } from '@mui/material/styles'
+import { makeStyles } from 'tss-react/mui'
 import {
   ICode,
   ILocation,
@@ -13,39 +14,37 @@ import {
   reserveItemService,
 } from '@service'
 import { detailButtonsSnackAtom, errorStateSelector } from '@stores'
-import produce from 'immer'
+import { produce } from 'immer'
 import { GetServerSideProps } from 'next'
-import { useTranslation } from 'next-i18next'
+import { useTranslation } from 'react-i18next'
 import { useRouter } from 'next/router'
 import React, { useEffect } from 'react'
 import { FormProvider, useForm } from 'react-hook-form'
-import { useSetRecoilState } from 'recoil'
+import { useSetAtom } from 'jotai'
 
-const useStyles = makeStyles((theme: Theme) =>
-  createStyles({
-    root: {
-      flexGrow: 1,
-      marginTop: theme.spacing(1),
-      '& .MuiOutlinedInput-input': {
-        padding: theme.spacing(2),
-      },
+const useStyles = makeStyles()((theme: Theme) => ({
+  root: {
+    flexGrow: 1,
+    marginTop: theme.spacing(1),
+    '& .MuiOutlinedInput-input': {
+      padding: theme.spacing(2),
     },
-    card: {
-      width: '100%',
-    },
-    cardActions: {
-      justifyContent: 'center',
-    },
-    switch: {
-      width: '100%',
-      justifyContent: 'start',
-      border: '1px solid rgba(0, 0, 0, 0.23)',
-      borderRadius: theme.spacing(0.5),
-      padding: theme.spacing(1),
-      marginTop: theme.spacing(1),
-    },
-  }),
-)
+  },
+  card: {
+    width: '100%',
+  },
+  cardActions: {
+    justifyContent: 'center',
+  },
+  switch: {
+    width: '100%',
+    justifyContent: 'start',
+    border: '1px solid rgba(0, 0, 0, 0.23)',
+    borderRadius: theme.spacing(0.5),
+    padding: theme.spacing(1),
+    marginTop: theme.spacing(1),
+  },
+}))
 
 interface ReserveItemDetailProps {
   reserveItemId: string
@@ -60,7 +59,7 @@ interface ReserveItemDetailProps {
 
 const ReserveItemDetail = (props: ReserveItemDetailProps) => {
   const { reserveItemId, initData, targets, ...rest } = props
-  const classes = useStyles()
+  const { classes } = useStyles()
   const route = useRouter()
   const { t } = useTranslation()
 
@@ -73,9 +72,9 @@ const ReserveItemDetail = (props: ReserveItemDetailProps) => {
     methods
 
   //상태관리 hook
-  const setErrorState = useSetRecoilState(errorStateSelector)
+  const setErrorState = useSetAtom(errorStateSelector)
   // <목록, 저장> 버튼 component 상태 전이
-  const setSuccessSnackBar = useSetRecoilState(detailButtonsSnackAtom)
+  const setSuccessSnackBar = useSetAtom(detailButtonsSnackAtom)
 
   useEffect(() => {
     if (formState.errors) {

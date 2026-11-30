@@ -3,7 +3,7 @@ spring:
     name: reserve-item-service
 
   datasource:
-    url: jdbc:h2:mem:testdb;MODE=MYSQL;DB_CLOSE_DELAY=-1;DATABASE_TO_UPPER=false
+    url: jdbc:h2:mem:testdb;MODE=MYSQL;DB_CLOSE_DELAY=-1;DATABASE_TO_UPPER=false;NON_KEYWORDS=USER,VALUE,AUTHORIZATION
     username: sa
     password: 
     driver-class-name: org.h2.Driver

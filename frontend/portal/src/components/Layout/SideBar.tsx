@@ -1,13 +1,13 @@
 import React from 'react'
-import { useRecoilValue } from 'recoil'
+import { useAtomValue } from 'jotai'
 import { currentMenuStateAtom, sideMenuSelect } from '@stores'
 import ActiveLink from '@components/ActiveLink'
 import { useTranslation } from 'react-i18next'
 import { translateToLang } from '@utils'
 
 const SideBar = () => {
-  const currentMenu = useRecoilValue(currentMenuStateAtom)
-  const menus = useRecoilValue(sideMenuSelect)
+  const currentMenu = useAtomValue(currentMenuStateAtom)
+  const menus = useAtomValue(sideMenuSelect)
   const { i18n } = useTranslation()
 
   return (

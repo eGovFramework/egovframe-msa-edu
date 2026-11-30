@@ -1,0 +1,14 @@
+1795400641089|0|statement|connection 126|url jdbc:h2:mem:testdb|     alter table role_authorization         drop         foreign key FKoorksul796dfb91qk9vqr2jbj|     alter table role_authorization         drop         foreign key FKoorksul796dfb91qk9vqr2jbj
+1795400641090|0|statement|connection 126|url jdbc:h2:mem:testdb|     drop table if exists authorization|     drop table if exists authorization
+1795400641091|0|statement|connection 126|url jdbc:h2:mem:testdb|     drop table if exists login_log|     drop table if exists login_log
+1795400641091|0|statement|connection 126|url jdbc:h2:mem:testdb|     drop table if exists role|     drop table if exists role
+1795400641091|0|statement|connection 126|url jdbc:h2:mem:testdb|     drop table if exists role_authorization|     drop table if exists role_authorization
+1795400641091|0|statement|connection 126|url jdbc:h2:mem:testdb|     drop table if exists user|     drop table if exists user
+1795400641091|0|statement|connection 126|url jdbc:h2:mem:testdb|     drop table if exists user_find_password|     drop table if exists user_find_password
+1795400641106|0|statement|connection 127|url jdbc:h2:mem:testdb|     alter table role_authorization         drop         foreign key FKoorksul796dfb91qk9vqr2jbj|     alter table role_authorization         drop         foreign key FKoorksul796dfb91qk9vqr2jbj
+1795400641107|0|statement|connection 127|url jdbc:h2:mem:testdb|     drop table if exists authorization|     drop table if exists authorization
+1795400641107|0|statement|connection 127|url jdbc:h2:mem:testdb|     drop table if exists login_log|     drop table if exists login_log
+1795400641107|0|statement|connection 127|url jdbc:h2:mem:testdb|     drop table if exists role|     drop table if exists role
+1795400641107|0|statement|connection 127|url jdbc:h2:mem:testdb|     drop table if exists role_authorization|     drop table if exists role_authorization
+1795400641107|0|statement|connection 127|url jdbc:h2:mem:testdb|     drop table if exists user|     drop table if exists user
+1795400641107|0|statement|connection 127|url jdbc:h2:mem:testdb|     drop table if exists user_find_password|     drop table if exists user_find_password

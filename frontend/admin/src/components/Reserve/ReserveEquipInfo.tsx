@@ -3,8 +3,9 @@ import {
   ControlledTextField,
 } from '@components/ControlledField'
 import { convertStringToDate, convertStringToDateFormat } from '@libs/date'
-import FormHelperText from '@material-ui/core/FormHelperText'
-import { createStyles, makeStyles, Theme } from '@material-ui/core/styles'
+import FormHelperText from '@mui/material/FormHelperText'
+import { Theme } from '@mui/material/styles'
+import { makeStyles } from 'tss-react/mui'
 import {
   IReserve,
   IReserveItemRelation,
@@ -13,21 +14,19 @@ import {
 } from '@service'
 import { errorStateSelector } from '@stores'
 import { format } from '@utils'
-import isAfter from 'date-fns/isAfter'
-import isBefore from 'date-fns/isBefore'
+import { isAfter } from 'date-fns'
+import { isBefore } from 'date-fns'
 import React, { useEffect, useState } from 'react'
 import { UseFormClearErrors, UseFormSetError, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { useSetRecoilState } from 'recoil'
+import { useSetAtom } from 'jotai'
 
-const useStyles = makeStyles((theme: Theme) =>
-  createStyles({
-    help: {
-      marginLeft: theme.spacing(2),
-      width: '20em',
-    },
-  }),
-)
+const useStyles = makeStyles()((theme: Theme) => ({
+  help: {
+    marginLeft: theme.spacing(2),
+    width: '20em',
+  },
+}))
 
 interface ReserveEquipInfoProps extends ReserveFormProps {
   item: IReserveItemRelation
@@ -37,9 +36,9 @@ interface ReserveEquipInfoProps extends ReserveFormProps {
 
 const ReserveEquipInfo = (props: ReserveEquipInfoProps) => {
   const { control, formState, getValues, item, setError, clearErrors } = props
-  const classes = useStyles()
+  const { classes } = useStyles()
   const { t } = useTranslation()
-  const setErrorState = useSetRecoilState(errorStateSelector)
+  const setErrorState = useSetAtom(errorStateSelector)
 
   const [inventory, setInventory] = useState<number | null>(0)
 

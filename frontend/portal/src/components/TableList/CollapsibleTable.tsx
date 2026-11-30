@@ -1,38 +1,50 @@
-import Paper from '@material-ui/core/Paper'
-import Table from '@material-ui/core/Table'
-import TableBody from '@material-ui/core/TableBody'
-import TableCell from '@material-ui/core/TableCell'
-import TableContainer from '@material-ui/core/TableContainer'
-import TableHead from '@material-ui/core/TableHead'
-import TableRow from '@material-ui/core/TableRow'
-import withWidth, { WithWidthProps } from '@material-ui/core/withWidth'
-import {
-  GridColDef,
-  GridRowData,
-  GridRowId,
-  GridRowsProp,
-} from '@material-ui/data-grid'
+import Paper from '@mui/material/Paper'
+import Table from '@mui/material/Table'
+import TableBody from '@mui/material/TableBody'
+import TableCell from '@mui/material/TableCell'
+import TableContainer from '@mui/material/TableContainer'
+import TableHead from '@mui/material/TableHead'
+import TableRow from '@mui/material/TableRow'
+import { GridRowId, GridRowsProp, GridValidRowModel } from '@mui/x-data-grid'
+import useWidth from '@hooks/useWidth'
 import React from 'react'
 import CollapseRow from './CollapseRow'
 import CustomPagination from './CustomPagination'
 
-export interface CollapseColDef
-  extends Omit<
-    GridColDef,
-    | 'sortComparator'
-    | 'valueGetter'
-    | 'valueParser'
-    | 'renderEditCell'
-    | 'renderHeader'
-  > {}
+/**
+ * 접히는 테이블(DataGrid 미사용)의 컬럼 정의
+ * DataGrid GridColDef 와 같은 이름의 속성을 사용한다.
+ */
+export interface CollapseColDef {
+  field: string
+  headerName?: string
+  headerAlign?: 'left' | 'right' | 'center'
+  align?: 'left' | 'right' | 'center'
+  width?: number
+  flex?: number
+  sortable?: boolean
+  editable?: boolean
+  headerClassName?: string
+  cellClassName?: string
+  valueFormatter?: (value: any, row: GridValidRowModel) => React.ReactNode
+  renderCell?: (params: CollapseCellParams) => React.ReactNode
+}
 
-interface CollapsibleTableProps extends WithWidthProps {
+export interface CollapseCellParams {
+  id: GridRowId
+  field: string
+  value: any
+  formattedValue: any
+  row: GridValidRowModel
+}
+
+interface CollapsibleTableProps {
   hideColumns?: boolean
   columns: CollapseColDef[]
   xsColumns: CollapseColDef[]
   rows: GridRowsProp
   rowId?: GridRowId
-  renderCollapseRow: (row: GridRowData) => React.ReactNode
+  renderCollapseRow: (row: GridValidRowModel) => React.ReactNode
   page: number
   first: boolean
   last: boolean
@@ -44,8 +56,8 @@ interface CollapsibleTableProps extends WithWidthProps {
 }
 
 const CollapsibleTable = (props: CollapsibleTableProps) => {
+  const width = useWidth()
   const {
-    width,
     hideColumns = false,
     columns,
     xsColumns,
@@ -117,4 +129,4 @@ const CollapsibleTable = (props: CollapsibleTableProps) => {
   )
 }
 
-export default withWidth()(CollapsibleTable)
+export default CollapsibleTable

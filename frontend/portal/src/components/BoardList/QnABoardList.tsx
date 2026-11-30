@@ -1,12 +1,9 @@
+import { CollapseCellParams, CollapseColDef } from '@components/TableList'
 import CollapsibleTable from '@components/TableList/CollapsibleTable'
 import { convertStringToDateFormat, format as dateFormat } from '@libs/date'
-import {
-  GridCellParams,
-  GridRowData,
-  GridValueFormatterParams,
-} from '@material-ui/data-grid'
+import { GridCellParams, GridValidRowModel } from '@mui/x-data-grid'
 import { Page } from '@service'
-import { useTranslation } from 'next-i18next'
+import { useTranslation } from 'react-i18next'
 import { useRouter } from 'next/router'
 import React, { useCallback, useMemo } from 'react'
 import { ColumnsType } from '.'
@@ -21,7 +18,7 @@ interface QnABaordListProps {
   ) => void
 }
 
-const getColumns: ColumnsType = (data, t) => {
+const getColumns: ColumnsType<CollapseColDef> = (data, t) => {
   return [
     {
       field: 'postsTitle',
@@ -38,15 +35,17 @@ const getColumns: ColumnsType = (data, t) => {
       width: 100,
       sortable: false,
       cellClassName: 'span',
-      renderCell: (params: GridCellParams) => {
+      renderCell: (params: CollapseCellParams) => {
         /**
          * @todo
          * 상태 컬럼 생기면 수정 필요
          */
         if (params.value === 'ing') {
-          return <span className="answering">{params.value}</span>
+          return (
+            <span className="answering">{params.value as React.ReactNode}</span>
+          )
         } else {
-          return <span>{params.value}test</span>
+          return <span>{params.value as React.ReactNode}test</span>
         }
       },
     },
@@ -58,10 +57,8 @@ const getColumns: ColumnsType = (data, t) => {
       width: 140,
       cellClassName: 'span',
       sortable: false,
-      valueFormatter: (params: GridValueFormatterParams) =>
-        params.value
-          ? dateFormat(new Date(params.value as string), 'yyyy-MM-dd')
-          : null,
+      valueFormatter: (value: any) =>
+        value ? dateFormat(new Date(value as string), 'yyyy-MM-dd') : null,
     },
     {
       field: 'readCount',
@@ -75,17 +72,17 @@ const getColumns: ColumnsType = (data, t) => {
   ]
 }
 
-const getXsColumns: ColumnsType = (data, t) => {
+const getXsColumns: ColumnsType<CollapseColDef> = (data, t) => {
   return [
     {
       field: 'postsTitle',
       headerName: t('posts.posts_title'),
       headerAlign: 'center',
       sortable: false,
-      renderCell: (params: GridCellParams) => {
+      renderCell: (params: CollapseCellParams) => {
         return (
           <div>
-            <div className="title">{params.value}</div>
+            <div className="title">{params.value as React.ReactNode}</div>
             <div className="sub">
               <p>{params.row.postsState}</p>
               <p>
@@ -113,7 +110,7 @@ const QnABaordList = ({ data, page, handleChangePage }: QnABaordListProps) => {
     [data, router.query, i18n],
   )
   const renderCollapseRow = useCallback(
-    (row: GridRowData) => {
+    (row: GridValidRowModel) => {
       return (
         <>
           <p>{row['postContent']}</p>

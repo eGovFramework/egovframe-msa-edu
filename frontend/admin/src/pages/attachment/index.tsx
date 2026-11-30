@@ -5,36 +5,34 @@ import { GRID_PAGE_SIZE } from '@constants'
 import usePage from '@hooks/usePage'
 import useSearchTypes from '@hooks/useSearchType'
 import { convertStringToDateFormat } from '@libs/date'
-import Link from '@material-ui/core/Link'
-import { createStyles, makeStyles, Theme } from '@material-ui/core/styles'
-import Switch from '@material-ui/core/Switch'
-import Typography from '@material-ui/core/Typography'
+import Link from '@mui/material/Link'
+import { Theme } from '@mui/material/styles'
+import { makeStyles } from 'tss-react/mui'
+import Switch from '@mui/material/Switch'
+import Typography from '@mui/material/Typography'
 import {
+  GridRenderCellParams,
   GridCellParams,
   GridColDef,
-  GridValueFormatterParams,
-  GridValueGetterParams,
-} from '@material-ui/data-grid'
+} from '@mui/x-data-grid'
 import { attachmentService, fileService } from '@service'
 import { conditionAtom, errorStateSelector } from '@stores'
 import { formatBytes, Page, rownum } from '@utils'
 import { AxiosError } from 'axios'
-import { TFunction } from 'next-i18next'
+import { TFunction } from 'i18next'
 import React, { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useRecoilValue, useSetRecoilState } from 'recoil'
+import { useAtomValue, useSetAtom } from 'jotai'
 
 // material-ui style
-const useStyles = makeStyles((theme: Theme) =>
-  createStyles({
-    root: {
-      flexGrow: 1,
-      '& .MuiOutlinedInput-input': {
-        padding: theme.spacing(1),
-      },
+const useStyles = makeStyles()((theme: Theme) => ({
+  root: {
+    flexGrow: 1,
+    '& .MuiOutlinedInput-input': {
+      padding: theme.spacing(1),
     },
-  }),
-)
+  },
+}))
 
 type ColumnType = (
   data: Page,
@@ -63,10 +61,10 @@ const getColumns: ColumnType = (
       headerAlign: 'center',
       align: 'center',
       sortable: false,
-      valueGetter: (params: GridValueGetterParams) => {
+      renderCell: (params: GridRenderCellParams) => {
         return rownum(
           data,
-          data?.content.findIndex(v => v.id === params.id),
+          data?.content.findIndex((v: any) => v.id === params.id),
           'desc',
         )
       },
@@ -98,14 +96,14 @@ const getColumns: ColumnType = (
         <Typography>
           <Link
             href={`${fileService.downloadUrl}/${params.row.id}`}
-            download={params.value}
+            download={String(params.value)}
             variant="body2"
-            onClick={(event) => {
+            onClick={event => {
               event.preventDefault()
               attachmentService.download(params.row.id)
             }}
           >
-            {params.value}
+            {String(params.value)}
           </Link>
         </Typography>
       ),
@@ -117,8 +115,8 @@ const getColumns: ColumnType = (
       align: 'right',
       width: 100,
       sortable: false,
-      valueFormatter: (params: GridValueFormatterParams) => {
-        return formatBytes(params.value as number)
+      valueFormatter: (value: any) => {
+        return formatBytes(value as number)
       },
     },
     {
@@ -136,11 +134,8 @@ const getColumns: ColumnType = (
       align: 'center',
       width: 120,
       sortable: false,
-      valueFormatter: (params: GridValueFormatterParams) => {
-        return convertStringToDateFormat(
-          params.value as string,
-          'yyyy-MM-dd HH:mm',
-        )
+      valueFormatter: (value: any) => {
+        return convertStringToDateFormat(value as string, 'yyyy-MM-dd HH:mm')
       },
     },
     {
@@ -179,13 +174,13 @@ const getColumns: ColumnType = (
 const conditionKey = 'attachment'
 
 const Attachment = () => {
-  const classes = useStyles()
+  const { classes } = useStyles()
   const { t } = useTranslation()
 
   //조회조건 상태관리
-  const keywordState = useRecoilValue(conditionAtom(conditionKey))
+  const keywordState = useAtomValue(conditionAtom(conditionKey))
   // 에러 상태관리
-  const setErrorState = useSetRecoilState(errorStateSelector)
+  const setErrorState = useSetAtom(errorStateSelector)
   // pagination 상태관리
   const { page, setPageValue } = usePage(conditionKey)
   //조회조건 select items

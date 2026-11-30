@@ -4,7 +4,7 @@ import axios from 'axios'
 import { AUTH_USER_ID } from '@constants/env'
 import { loginSerivce } from '@service'
 import { userAtom } from '@stores'
-import { useSetRecoilState } from 'recoil'
+import { useSetAtom } from 'jotai'
 
 export default function useUser() {
   const { data, error, mutate } = useSWR(
@@ -26,7 +26,7 @@ export default function useUser() {
     },
   )
 
-  const setUser = useSetRecoilState(userAtom)
+  const setUser = useSetAtom(userAtom)
   useEffect(() => {
     if (data) {
       setUser(data)

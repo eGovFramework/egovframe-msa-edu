@@ -1,7 +1,8 @@
 import ValidationAlert from '@components/ValidationAlert'
-import CircularProgress from '@material-ui/core/CircularProgress'
-import { makeStyles, Theme } from '@material-ui/core/styles'
-import Alert from '@material-ui/lab/Alert'
+import CircularProgress from '@mui/material/CircularProgress'
+import { Theme } from '@mui/material/styles'
+import { makeStyles } from 'tss-react/mui'
+import Alert from '@mui/material/Alert'
 import { userService } from '@service'
 import { EMAIL_PATTERN, format } from '@utils'
 import { useRouter } from 'next/router'
@@ -9,7 +10,7 @@ import React, { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
-const useStyles = makeStyles((theme: Theme) => ({
+const useStyles = makeStyles()((theme: Theme) => ({
   alert: {
     marginTop: theme.spacing(2),
   },
@@ -37,7 +38,7 @@ interface IUserPasswordForm {
 
 const FindPassword = () => {
   const router = useRouter()
-  const classes = useStyles()
+  const { classes } = useStyles()
   const { t } = useTranslation()
 
   const [requestChange, setRequestChange] = useState<boolean>(false)

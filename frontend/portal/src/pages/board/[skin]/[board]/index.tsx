@@ -4,10 +4,10 @@ import usePage from '@hooks/usePage'
 import { boardService, IBoard } from '@service'
 import { conditionAtom, userAtom } from '@stores'
 import { GetServerSideProps } from 'next'
-import { useTranslation } from 'next-i18next'
+import { useTranslation } from 'react-i18next'
 import { useRouter } from 'next/router'
 import React, { useMemo, useState } from 'react'
-import { useRecoilValue } from 'recoil'
+import { useAtomValue } from 'jotai'
 
 interface BoardProps {
   board: IBoard
@@ -18,7 +18,7 @@ const Board = ({ board }: BoardProps) => {
   const { query } = router
   const { t } = useTranslation()
 
-  const user = useRecoilValue(userAtom)
+  const user = useAtomValue(userAtom)
 
   const conditionKey = useMemo(() => {
     if (query) {
@@ -29,7 +29,7 @@ const Board = ({ board }: BoardProps) => {
   }, [query])
 
   // 조회조건 상태관리
-  const keywordState = useRecoilValue(conditionAtom(conditionKey))
+  const keywordState = useAtomValue(conditionAtom(conditionKey))
 
   const { page, setPageValue } = usePage(conditionKey)
   const [pageSize, setPageSize] = useState<number>(board?.postDisplayCount)

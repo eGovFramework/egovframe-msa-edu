@@ -1,62 +1,32 @@
 import Loader from '@components/Loader'
-import React, { useEffect, useRef, useState } from 'react'
+import dynamic from 'next/dynamic'
+import React from 'react'
+
+// CKEditor 는 브라우저 전용이므로 SSR 에서 제외하고 동적으로 불러온다.
+const ClassicEditorView = dynamic(() => import('./ClassicEditorView'), {
+  ssr: false,
+  loading: () => <Loader />,
+})
 
 export interface IEditor {
   contents: string
-  setContents: (data: string) => void
+  setContents?: (data: string) => void
   readonly?: boolean
 }
 
 const Editor = (props: IEditor) => {
-  const { contents, setContents, readonly = false } = props
-  const editorRef = useRef<any>()
-  const [editorLoaded, setEditorLoaded] = useState<boolean>(false)
-  const { CKEditor, ClassicEditor } = editorRef.current || {}
-
-  useEffect(() => {
-    editorRef.current = {
-      CKEditor: require('@ckeditor/ckeditor5-react').CKEditor,
-      ClassicEditor: require('@ckeditor/ckeditor5-build-classic'),
-    }
-
-    setEditorLoaded(true)
-  }, [])
+  const { contents, setContents = () => {}, readonly = false } = props
 
   return (
-    <>
-      {editorLoaded ? (
-        <div>
-          <div id="editor" className={readonly ? 'editor-readonly' : ''}>
-            <CKEditor
-              editor={ClassicEditor}
-              data={contents}
-              disabled={readonly}
-              config={{
-                ckfinder: {
-                  uploadUrl: `/api/editor`,
-                },
-                isReadOnly: readonly,
-              }}
-              onReady={(editor: any) => {
-                console.info('editor is ready to use', editor)
-              }}
-              onChange={(event: any, editor: any) => {
-                let chanagedata = editor.getData()
-                setContents(chanagedata)
-              }}
-              onBlur={(event: any, editor: any) => {
-                console.info('Blur.', editor)
-              }}
-              onFocus={(event: any, editor: any) => {
-                console.info('Focus.', editor)
-              }}
-            />
-          </div>
-        </div>
-      ) : (
-        <Loader />
-      )}
-    </>
+    <div>
+      <div id="editor" className={readonly ? 'editor-readonly' : ''}>
+        <ClassicEditorView
+          contents={contents}
+          setContents={setContents}
+          readonly={readonly}
+        />
+      </div>
+    </div>
   )
 }
 

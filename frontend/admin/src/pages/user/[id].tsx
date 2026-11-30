@@ -1,13 +1,14 @@
 import { DetailButtons } from '@components/Buttons'
 import ValidationAlert from '@components/EditForm/ValidationAlert'
-import Box from '@material-ui/core/Box'
-import FormControl from '@material-ui/core/FormControl'
-import Grid from '@material-ui/core/Grid'
-import InputLabel from '@material-ui/core/InputLabel'
-import MenuItem from '@material-ui/core/MenuItem'
-import Select from '@material-ui/core/Select'
-import { createStyles, makeStyles, Theme } from '@material-ui/core/styles'
-import TextField from '@material-ui/core/TextField'
+import Box from '@mui/material/Box'
+import FormControl from '@mui/material/FormControl'
+import Grid from '@mui/material/Grid'
+import InputLabel from '@mui/material/InputLabel'
+import MenuItem from '@mui/material/MenuItem'
+import Select from '@mui/material/Select'
+import { Theme } from '@mui/material/styles'
+import { makeStyles } from 'tss-react/mui'
+import TextField from '@mui/material/TextField'
 import {
   codeService,
   ICode,
@@ -20,44 +21,42 @@ import { detailButtonsSnackAtom, errorStateSelector } from '@stores'
 import { format } from '@utils'
 import { AxiosError } from 'axios'
 import { GetServerSideProps } from 'next'
-import { useTranslation } from 'next-i18next'
+import { useTranslation } from 'react-i18next'
 import { useRouter } from 'next/router'
 import React from 'react'
 import { Controller, FormProvider, useForm } from 'react-hook-form'
-import { useSetRecoilState } from 'recoil'
+import { useSetAtom } from 'jotai'
 
-const useStyles = makeStyles((theme: Theme) =>
-  createStyles({
-    root: {
-      flexGrow: 1,
-      marginTop: theme.spacing(1),
-      '& .MuiOutlinedInput-input': {
-        padding: theme.spacing(2),
-      },
+const useStyles = makeStyles()((theme: Theme) => ({
+  root: {
+    flexGrow: 1,
+    marginTop: theme.spacing(1),
+    '& .MuiOutlinedInput-input': {
+      padding: theme.spacing(2),
     },
-    formControl: {
-      width: '100%',
-    },
-    switch: {
-      paddingTop: theme.spacing(1),
-      paddingBottom: theme.spacing(1),
-      paddingLeft: theme.spacing(2),
-      paddingRight: theme.spacing(2),
-    },
-    buttonContainer: {
-      display: 'flex',
+  },
+  formControl: {
+    width: '100%',
+  },
+  switch: {
+    paddingTop: theme.spacing(1),
+    paddingBottom: theme.spacing(1),
+    paddingLeft: theme.spacing(2),
+    paddingRight: theme.spacing(2),
+  },
+  buttonContainer: {
+    display: 'flex',
+    margin: theme.spacing(1),
+    justifyContent: 'center',
+    '& .MuiButton-root': {
       margin: theme.spacing(1),
-      justifyContent: 'center',
-      '& .MuiButton-root': {
-        margin: theme.spacing(1),
-      },
     },
-    backdrop: {
-      zIndex: theme.zIndex.drawer + 1,
-      color: '#fff',
-    },
-  }),
-)
+  },
+  backdrop: {
+    zIndex: theme.zIndex.drawer + 1,
+    color: '#fff',
+  },
+}))
 
 interface IUserFormInput {
   email: string
@@ -81,15 +80,15 @@ const UserItem = ({
   roles,
   userStateCodeList,
 }: IUserItemsProps) => {
-  const classes = useStyles()
+  const { classes } = useStyles()
   const route = useRouter()
   const { t } = useTranslation()
 
   // 버튼 component 상태 전이
-  const setSuccessSnackBar = useSetRecoilState(detailButtonsSnackAtom)
+  const setSuccessSnackBar = useSetAtom(detailButtonsSnackAtom)
 
   // 상태관리 hook
-  const setErrorState = useSetRecoilState(errorStateSelector)
+  const setErrorState = useSetAtom(errorStateSelector)
 
   // form hook
   const methods = useForm<IUserFormInput>({
@@ -159,8 +158,17 @@ const UserItem = ({
       <FormProvider {...methods}>
         <form>
           <Grid container spacing={1}>
-            <Grid item xs={12} sm={12}>
-              <Box boxShadow={1}>
+            <Grid
+              size={{
+                xs: 12,
+                sm: 12,
+              }}
+            >
+              <Box
+                sx={{
+                  boxShadow: 1,
+                }}
+              >
                 <Controller
                   name="email"
                   control={control}
@@ -171,13 +179,15 @@ const UserItem = ({
                       label={t('user.email')}
                       name="email"
                       required
-                      inputProps={{ maxLength: 100 }}
                       placeholder={format(t('msg.placeholder.format'), [
                         t('user.email'),
                       ])}
                       fullWidth
                       variant="outlined"
                       {...field}
+                      slotProps={{
+                        htmlInput: { maxLength: 100 },
+                      }}
                     />
                   )}
                 />
@@ -190,8 +200,17 @@ const UserItem = ({
                 )}
               </Box>
             </Grid>
-            <Grid item xs={12} sm={12}>
-              <Box boxShadow={1}>
+            <Grid
+              size={{
+                xs: 12,
+                sm: 12,
+              }}
+            >
+              <Box
+                sx={{
+                  boxShadow: 1,
+                }}
+              >
                 <Controller
                   name="password"
                   control={control}
@@ -212,13 +231,15 @@ const UserItem = ({
                       label={t('user.password')}
                       name="password"
                       required={userId === '-1'}
-                      inputProps={{ maxLength: 20 }}
                       placeholder={format(t('msg.placeholder.format'), [
                         t('user.password'),
                       ])}
                       fullWidth
                       variant="outlined"
                       {...field}
+                      slotProps={{
+                        htmlInput: { maxLength: 20 },
+                      }}
                     />
                   )}
                 />
@@ -231,8 +252,17 @@ const UserItem = ({
                 )}
               </Box>
             </Grid>
-            <Grid item xs={12} sm={12}>
-              <Box boxShadow={1}>
+            <Grid
+              size={{
+                xs: 12,
+                sm: 12,
+              }}
+            >
+              <Box
+                sx={{
+                  boxShadow: 1,
+                }}
+              >
                 <Controller
                   name="passwordConfirm"
                   control={control}
@@ -254,13 +284,15 @@ const UserItem = ({
                       label={t('label.title.password_confirm')}
                       name="passwordConfirm"
                       required={userId === '-1'}
-                      inputProps={{ maxLength: 20 }}
                       placeholder={format(t('msg.placeholder.format'), [
                         t('label.title.password_confirm'),
                       ])}
                       fullWidth
                       variant="outlined"
                       {...field}
+                      slotProps={{
+                        htmlInput: { maxLength: 20 },
+                      }}
                     />
                   )}
                 />
@@ -273,8 +305,17 @@ const UserItem = ({
                 )}
               </Box>
             </Grid>
-            <Grid item xs={12} sm={12}>
-              <Box boxShadow={1}>
+            <Grid
+              size={{
+                xs: 12,
+                sm: 12,
+              }}
+            >
+              <Box
+                sx={{
+                  boxShadow: 1,
+                }}
+              >
                 <Controller
                   name="userName"
                   control={control}
@@ -284,7 +325,6 @@ const UserItem = ({
                       label={t('user.user_name')}
                       name="userName"
                       required
-                      inputProps={{ maxLength: 25 }}
                       id="outlined-full-width"
                       placeholder={format(t('msg.placeholder.format'), [
                         t('user.user_name'),
@@ -292,6 +332,9 @@ const UserItem = ({
                       fullWidth
                       variant="outlined"
                       {...field}
+                      slotProps={{
+                        htmlInput: { maxLength: 25 },
+                      }}
                     />
                   )}
                 />
@@ -304,7 +347,12 @@ const UserItem = ({
                 )}
               </Box>
             </Grid>
-            <Grid item xs={12} sm={12}>
+            <Grid
+              size={{
+                xs: 12,
+                sm: 12,
+              }}
+            >
               <FormControl variant="outlined" className={classes.formControl}>
                 <InputLabel id="roleId-label" required>
                   {t('role')}
@@ -334,7 +382,12 @@ const UserItem = ({
                 />
               </FormControl>
             </Grid>
-            <Grid item xs={12} sm={12}>
+            <Grid
+              size={{
+                xs: 12,
+                sm: 12,
+              }}
+            >
               <FormControl variant="outlined" className={classes.formControl}>
                 <InputLabel id="userStateCode-label" required>
                   {t('user.user_state_code')}

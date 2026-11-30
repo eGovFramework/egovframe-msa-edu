@@ -4,9 +4,9 @@ import {
   TreeDestinationPosition,
   TreeItem,
   TreeSourcePosition,
-} from '@atlaskit/tree'
+} from './TreeModel'
 import { IMenuTree } from '@service'
-import produce from 'immer'
+import { produce } from 'immer'
 
 export class TreeJson {
   private readonly treeJson: IMenuTree[]

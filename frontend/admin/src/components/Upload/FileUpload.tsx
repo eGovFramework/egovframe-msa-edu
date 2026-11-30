@@ -1,42 +1,41 @@
 import React, { useContext, useEffect, useState } from 'react'
-import { makeStyles, Theme, createStyles } from '@material-ui/core/styles'
-import Divider from '@material-ui/core/Divider'
-import InputBase from '@material-ui/core/InputBase'
-import Paper from '@material-ui/core/Paper'
-import AttachFileIcon from '@material-ui/icons/AttachFile'
-import Button from '@material-ui/core/Button'
+import { Theme } from '@mui/material/styles'
+import { makeStyles } from 'tss-react/mui'
+import Divider from '@mui/material/Divider'
+import InputBase from '@mui/material/InputBase'
+import Paper from '@mui/material/Paper'
+import AttachFileIcon from '@mui/icons-material/AttachFile'
+import Button from '@mui/material/Button'
 import { DEFAULT_ACCEPT_FILE_EXT } from '@constants'
 import { IFile } from '@service'
 import { FileContext, UploadProps } from '.'
 import { useTranslation } from 'react-i18next'
 
-const useStyles = makeStyles((theme: Theme) =>
-  createStyles({
-    root: {
-      padding: theme.spacing(1),
-      display: 'flex',
-      alignItems: 'center',
-    },
-    input: {
-      marginLeft: theme.spacing(1),
-      flex: 1,
-    },
-    iconButton: {
-      padding: 10,
-    },
-    divider: {
-      height: 28,
-      margin: 4,
-    },
-    fileInput: {
-      display: 'none',
-    },
-  }),
-)
+const useStyles = makeStyles()((theme: Theme) => ({
+  root: {
+    padding: theme.spacing(1),
+    display: 'flex',
+    alignItems: 'center',
+  },
+  input: {
+    marginLeft: theme.spacing(1),
+    flex: 1,
+  },
+  iconButton: {
+    padding: 10,
+  },
+  divider: {
+    height: 28,
+    margin: 4,
+  },
+  fileInput: {
+    display: 'none',
+  },
+}))
 
 const FileUpload = (props: UploadProps) => {
   const { accept, multi } = props
-  const classes = useStyles()
+  const { classes } = useStyles()
 
   const { t } = useTranslation()
 

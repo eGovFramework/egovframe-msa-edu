@@ -1,104 +1,120 @@
 plugins {
-    id 'org.springframework.boot' version '3.5.6'
-    id 'io.spring.dependency-management' version '1.1.0'
     id 'java'
+    id 'org.springframework.boot' version '3.5.16'
+    id 'io.spring.dependency-management' version '1.1.7'
 }
 
 group = 'org.egovframe.cloud'
-version = '5.0.0'
-sourceCompatibility = '17'
-targetCompatibility = '17'
+version = '5.1.0'
+description = '예약 물품/지역 관리 서비스 (WebFlux · R2DBC)'
 
-configurations {
-    compileOnly {
-        extendsFrom annotationProcessor
-    }
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
 }
 
 repositories {
     mavenCentral()
-    maven { url "https://maven.egovframe.go.kr/maven/" } // egovframe maven 원격 저장소
+    maven {
+        url = 'https://maven.egovframe.go.kr/maven/' // egovframe maven 원격 저장소
+        mavenContent { releasesOnly() }
+    }
 }
 
 ext {
-    set('egovframeBootParentVersion', '5.0.0')
-    set('springCloudVersion', '2025.0.0')
+    set('egovframeBootParentVersion', '5.1.0')
+    set('jjwtVersion', '0.13.0')
+    set('logstashLogbackEncoderVersion', '8.1')
+    set('springdocVersion', '2.9.1')
+    // feign-reactor 5.x 는 Spring Boot 4 / Spring Cloud 2025.1 기반이므로 Boot 3.5 호환 최신 4.x 를 사용한다
+    set('feignReactorVersion', '4.2.1')
+    set('r2dbcMysqlVersion', '1.4.3')
+}
+
+dependencyManagement {
+    imports {
+        // eGovFramework Boot Parent 설정 (Spring Boot 3.5.16 · Spring Cloud 2025.0.3 · 실행환경 5.1.0)
+        mavenBom("org.egovframe.boot:egovframe-boot-starter-parent:${egovframeBootParentVersion}") {
+            // parent 가 httpclient5 를 5.6.1 로 올렸으나 httpcore5 는 Spring Boot 관리 버전(5.3.x)으로 남아 Eureka client 레지스트리 조회 시
+            // NoClassDefFoundError(org.apache.hc.core5.io.IOFunction)가 발생하므로 httpclient5 5.6.x 가 요구하는 5.4.x 로 맞춘다.
+            bomProperty 'httpcore5.version', '5.4.4'
+            // r2dbc-h2 1.1.0(parent 관리) 은 H2 2.4.x 기준으로 빌드되어 Spring Boot 관리 버전(2.3.x)과 맞지 않으므로 테스트용 H2 를 맞춘다
+            bomProperty 'h2.version', '2.4.240'
+        }
+    }
 }
 
 dependencies {
-//    implementation files('../module-common/build/libs/egovframe-cloud-module-common.jar') // @ComponentScan(basePackages={"org.egovframe.cloud"}) 추가해야 적용된다
-    implementation("org.egovframe.cloud:egovframe-cloud-module-common:${egovframeBootParentVersion}") {
-        exclude group: 'org.egovframe.rte', module: 'egovframe-rte-fdl-logging'
-        exclude group: 'commons-logging', module: 'commons-logging'
+    // 표준프레임워크 실행환경
+    // EgovAbstractServiceImpl, LeaveaTrace
+    implementation('org.egovframe.rte:egovframe-rte-fdl-cmmn') {
+        // Logback 을 사용하므로 log4j2 바인딩을 가져오는 fdl-logging 은 제외한다
         exclude group: 'org.egovframe.rte', module: 'egovframe-rte-fdl-logging'
     }
-    implementation("org.egovframe.rte:egovframe-rte-fdl-cmmn:${egovframeBootParentVersion}") {
-        exclude group: 'org.egovframe.rte', module: 'egovframe-rte-fdl-logging'
-        exclude group: 'commons-logging', module: 'commons-logging'
-    }
+
+    // Spring Boot
     implementation 'org.springframework.boot:spring-boot-starter-data-r2dbc'
     implementation 'org.springframework.boot:spring-boot-starter-webflux'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.springframework.boot:spring-boot-starter-security'
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
+
+    // Spring Cloud
     implementation 'org.springframework.cloud:spring-cloud-starter-netflix-eureka-client'
-    implementation 'org.springframework.cloud:spring-cloud-starter-config' // config
-    implementation 'org.springframework.cloud:spring-cloud-starter-bootstrap' // config
-    implementation 'org.springframework.cloud:spring-cloud-starter-bus-amqp'  // bus
-    implementation 'org.springframework.cloud:spring-cloud-starter-circuitbreaker-reactor-resilience4j'
-    implementation 'com.playtika.reactivefeign:feign-reactor-spring-cloud-starter:4.2.1'
-
-    implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
-    implementation 'io.jsonwebtoken:jjwt-impl:0.12.6'
-    implementation 'io.jsonwebtoken:jjwt-jackson:0.12.6'
-
-    // Micrometer Tracing (Spring Cloud 2025.0.0에서 Sleuth 대체)
-    implementation 'io.micrometer:micrometer-tracing-bridge-brave'
-    implementation 'io.zipkin.reporter2:zipkin-reporter-brave'
-    implementation 'io.zipkin.reporter2:zipkin-reporter'
-    implementation 'io.zipkin.zipkin2:zipkin'
-
-    implementation 'net.logstash.logback:logstash-logback-encoder:8.0'        // logstash logback
-
-    implementation 'io.asyncer:r2dbc-mysql:1.2.0'
-    implementation 'com.mysql:mysql-connector-j:8.4.0'
-
-    // openapi docs
-    implementation 'org.springdoc:springdoc-openapi-starter-webflux-ui:2.8.13'
-
-    //messaging
+    implementation 'org.springframework.cloud:spring-cloud-starter-config'
+    implementation 'org.springframework.cloud:spring-cloud-starter-bootstrap'
+    implementation 'org.springframework.cloud:spring-cloud-starter-bus-amqp'
+    implementation('org.springframework.cloud:spring-cloud-starter-circuitbreaker-reactor-resilience4j') {
+        // Gradle 모듈 메타데이터로 전이되는 컴파일 전용 모듈은 실행 jar 에 포함하지 않는다 (Maven 빌드 결과와 동일하게 맞춤)
+        exclude group: 'org.springframework.boot', module: 'spring-boot-configuration-processor'
+    }
     implementation 'org.springframework.cloud:spring-cloud-stream'
     implementation 'org.springframework.cloud:spring-cloud-stream-binder-rabbit'
+    // Reactive Feign Client (스타터가 pom 패키징으로 배포됨)
+    implementation "com.playtika.reactivefeign:feign-reactor-spring-cloud-starter:${feignReactorVersion}"
+
+    // Tracing (Zipkin)
+    implementation 'io.micrometer:micrometer-tracing-bridge-brave'
+    implementation 'io.zipkin.reporter2:zipkin-reporter-brave'
+
+    // logstash logback
+    implementation "net.logstash.logback:logstash-logback-encoder:${logstashLogbackEncoderVersion}"
+
+    // Database (R2DBC MySQL)
+    implementation "io.asyncer:r2dbc-mysql:${r2dbcMysqlVersion}"
+
+    // JWT
+    implementation "io.jsonwebtoken:jjwt-api:${jjwtVersion}"
+    runtimeOnly "io.jsonwebtoken:jjwt-impl:${jjwtVersion}"
+    runtimeOnly "io.jsonwebtoken:jjwt-jackson:${jjwtVersion}"
+
+    // OpenAPI
+    implementation "org.springdoc:springdoc-openapi-starter-webflux-ui:${springdocVersion}"
 
     // lombok
-    implementation 'org.projectlombok:lombok'
+    compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'
-    testImplementation 'org.projectlombok:lombok'
+    testCompileOnly 'org.projectlombok:lombok'
     testAnnotationProcessor 'org.projectlombok:lombok'
 
-    testImplementation 'com.h2database:h2'
-    testImplementation 'io.r2dbc:r2dbc-h2'
-
+    // Test
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     testImplementation 'io.projectreactor:reactor-test'
     testImplementation 'org.springframework.security:spring-security-test'
-
-    implementation 'org.webjars:webjars-locator-core:0.59'
+    testImplementation 'com.h2database:h2'
+    testImplementation 'io.r2dbc:r2dbc-h2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
-test {
+// Maven finalName 과 동일하게 build/libs/reserve-item-service.jar 하나만 생성한다.
+bootJar {
+    archiveFileName = "${project.name}.jar"
+}
+
+jar {
+    enabled = false
+}
+
+tasks.named('test') {
     useJUnitPlatform()
-}
-
-// Spring Cache의 SpEL 표현식에서 파라미터 이름을 사용하기 위해 필요
-tasks.withType(JavaCompile) {
-    options.compilerArgs.add('-parameters')
-}
-
-dependencyManagement {
-    imports {
-        mavenBom "org.egovframe.boot:egovframe-boot-starter-parent:${egovframeBootParentVersion}" // egovframe Boot Parent 설정
-        mavenBom "org.springframework.cloud:spring-cloud-dependencies:${springCloudVersion}"
-    }
 }

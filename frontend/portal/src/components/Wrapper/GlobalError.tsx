@@ -1,22 +1,21 @@
 import CustomAlert from '@components/CustomAlert'
-import { ButtonProps } from '@material-ui/core/Button'
-import { createStyles, makeStyles, Theme } from '@material-ui/core/styles'
+import { ButtonProps } from '@mui/material/Button'
+import { Theme } from '@mui/material/styles'
+import { makeStyles } from 'tss-react/mui'
 import { errorStateAtom } from '@stores'
 import { useSnackbar } from 'notistack'
 import React, { useEffect, useState } from 'react'
-import { useRecoilState } from 'recoil'
+import { useAtom } from 'jotai'
 
-const useStyles = makeStyles((theme: Theme) =>
-  createStyles({
-    root: {
-      flexGrow: 1,
-    },
-    paper: {
-      display: 'flex',
-      margin: theme.spacing(1),
-    },
-  }),
-)
+const useStyles = makeStyles()((theme: Theme) => ({
+  root: {
+    flexGrow: 1,
+  },
+  paper: {
+    display: 'flex',
+    margin: theme.spacing(1),
+  },
+}))
 
 const customAlertButtonProps: ButtonProps = {
   variant: 'outlined',
@@ -24,8 +23,8 @@ const customAlertButtonProps: ButtonProps = {
 }
 
 const GlobalError = () => {
-  const classes = useStyles()
-  const [errorState, setErrorState] = useRecoilState(errorStateAtom)
+  const { classes } = useStyles()
+  const [errorState, setErrorState] = useAtom(errorStateAtom)
   const { enqueueSnackbar } = useSnackbar()
   const [alertState, setAlertState] = useState<{
     open: boolean

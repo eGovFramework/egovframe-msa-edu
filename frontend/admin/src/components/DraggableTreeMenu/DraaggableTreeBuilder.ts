@@ -1,6 +1,6 @@
-import { ItemId, TreeItem } from '@atlaskit/tree'
+import { ItemId, TreeItem } from './TreeModel'
 import { IMenuTree } from '@service'
-import produce from 'immer'
+import { produce } from 'immer'
 
 export type TreeItemType = TreeItem & {
   parentId?: number

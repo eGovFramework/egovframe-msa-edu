@@ -1,22 +1,23 @@
 import React, { useState } from 'react'
-import Container from '@material-ui/core/Container'
-import CssBaseline from '@material-ui/core/CssBaseline'
-import Avatar from '@material-ui/core/Avatar'
-import Typography from '@material-ui/core/Typography'
-import LockOutlinedIcon from '@material-ui/icons/LockOutlined'
-import TextField from '@material-ui/core/TextField'
-import FormControlLabel from '@material-ui/core/FormControlLabel'
-import Checkbox from '@material-ui/core/Checkbox'
-import Button from '@material-ui/core/Button'
-import Alert from '@material-ui/lab/Alert'
-import { makeStyles, Theme } from '@material-ui/core/styles'
+import Container from '@mui/material/Container'
+import CssBaseline from '@mui/material/CssBaseline'
+import Avatar from '@mui/material/Avatar'
+import Typography from '@mui/material/Typography'
+import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
+import TextField from '@mui/material/TextField'
+import FormControlLabel from '@mui/material/FormControlLabel'
+import Checkbox from '@mui/material/Checkbox'
+import Button from '@mui/material/Button'
+import Alert from '@mui/material/Alert'
+import { Theme } from '@mui/material/styles'
+import { makeStyles } from 'tss-react/mui'
 import { useForm } from 'react-hook-form'
 import { PageProps } from '@pages/_app'
 import { EmailStorage } from '@libs/Storage/emailStorage'
 import { DEFAULT_APP_NAME } from '@constants'
 import { EMAIL_PATTERN } from '@utils'
 
-const useStyles = makeStyles((theme: Theme) => ({
+const useStyles = makeStyles()((theme: Theme) => ({
   paper: {
     marginTop: theme.spacing(10),
     display: 'flex',
@@ -48,7 +49,7 @@ interface ILoginFormProps extends PageProps {
 }
 
 const LoginForm = ({ handleLogin, errorMessage }: ILoginFormProps) => {
-  const classes = useStyles()
+  const { classes } = useStyles()
   const emails = new EmailStorage('login')
 
   const [checked, setChecked] = useState<boolean>(emails.get().isRemember)

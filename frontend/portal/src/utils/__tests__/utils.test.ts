@@ -15,7 +15,7 @@ const page = (overrides: Partial<Page> = {}): Page =>
     number: 0,
     totalElements: 35,
     ...overrides,
-  } as Page)
+  }) as Page
 
 describe('rownum', () => {
   it('오름차순은 페이지 시작 번호에 행 순서를 더한다', () => {
@@ -81,7 +81,9 @@ describe('truncateText', () => {
 
 describe('format', () => {
   it('{n} 자리를 인자로 치환한다', () => {
-    expect(format('{0}자 이내로 입력하세요', [20])).toBe('20자 이내로 입력하세요')
+    expect(format('{0}자 이내로 입력하세요', [20])).toBe(
+      '20자 이내로 입력하세요',
+    )
     expect(format('{0} ~ {1}', ['가', '나'])).toBe('가 ~ 나')
   })
 
@@ -105,7 +107,9 @@ describe('translateToLang', () => {
 
   it('키 이름을 직접 지정할 수 있다', () => {
     const site = { siteKoName: '사이트', siteEnName: 'Site' }
-    expect(translateToLang('ko', site, 'siteKoName', 'siteEnName')).toBe('사이트')
+    expect(translateToLang('ko', site, 'siteKoName', 'siteEnName')).toBe(
+      '사이트',
+    )
     expect(translateToLang('en', site, 'siteKoName', 'siteEnName')).toBe('Site')
   })
 })

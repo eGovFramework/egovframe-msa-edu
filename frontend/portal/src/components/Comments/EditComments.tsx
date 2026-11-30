@@ -4,7 +4,7 @@ import { CommentSavePayload } from '@service'
 import { userAtom } from '@stores'
 import React, { createRef, forwardRef, useImperativeHandle } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useRecoilValue } from 'recoil'
+import { useAtomValue } from 'jotai'
 
 export type EditCommentsType = {
   clear: () => void
@@ -21,7 +21,7 @@ const EditComments = forwardRef<EditCommentsType, EditCommentsProps>(
   (props: EditCommentsProps, ref) => {
     const { handleRegist, handleCancel, comment } = props
     const { t } = useTranslation()
-    const user = useRecoilValue(userAtom)
+    const user = useAtomValue(userAtom)
     const commentContentRef = createRef<HTMLTextAreaElement>()
     const { currentCount, clear, ...textarea } = useTextarea({
       value: '',

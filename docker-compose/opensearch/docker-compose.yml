@@ -10,7 +10,7 @@ services:
       - cluster.initial_master_nodes=opensearch
       - bootstrap.memory_lock=true # along with the memlock settings below, disables swapping
       - "OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m" # minimum and maximum Java heap size, recommend setting both to 50% of system RAM
-      - OPENSEARCH_INITIAL_ADMIN_PASSWORD=Egovframe123!
+      - OPENSEARCH_INITIAL_ADMIN_PASSWORD=${OPENSEARCH_INITIAL_ADMIN_PASSWORD:-Egovframe123!} # 기본값은 로컬 실습용, 공유 환경에서는 환경변수로 변경
     ulimits:
       memlock:
         soft: -1
@@ -33,6 +33,7 @@ services:
       - "5001:5001"
     environment:
       LS_JAVA_OPTS: "-Xmx256m -Xms256m"
+      OPENSEARCH_PASSWORD: ${OPENSEARCH_INITIAL_ADMIN_PASSWORD:-Egovframe123!} # logstash.conf 의 opensearch output 인증에 사용
       TZ: Asia/Seoul
     volumes:
       - type: bind

@@ -1,5 +1,5 @@
 import { IMenuTree } from '@service'
-import produce from 'immer'
+import { produce } from 'immer'
 import DraggableTreeBuilder from './DraaggableTreeBuilder'
 
 /**

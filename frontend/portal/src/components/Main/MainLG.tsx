@@ -8,7 +8,7 @@ import { userAtom } from '@stores'
 import { useRouter } from 'next/router'
 import { useSnackbar } from 'notistack'
 import React, { useCallback, useEffect, useState } from 'react'
-import { useRecoilValue } from 'recoil'
+import { useAtomValue } from 'jotai'
 import { SwiperSlide } from 'swiper/react'
 import { bannerTypeCodes, MainProps } from '.'
 
@@ -20,7 +20,7 @@ const MainLG = (props: MainLGProps) => {
   const { banners, boards, reserveItems } = props
   const router = useRouter()
 
-  const user = useRecoilValue(userAtom)
+  const user = useAtomValue(userAtom)
   const { enqueueSnackbar } = useSnackbar()
 
   const [activeNotice, setActiveNotice] = useState<number>(
@@ -202,8 +202,8 @@ const MainLG = (props: MainLGProps) => {
             {Number(no) === activeBoard
               ? board
               : Number(no) === activeNotice
-              ? notice
-              : null}
+                ? notice
+                : null}
           </>,
         ),
       )

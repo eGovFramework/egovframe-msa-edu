@@ -1,17 +1,16 @@
 import { ConfirmPopover } from '@components/Confirm'
-import { Button } from '@material-ui/core'
-import Box from '@material-ui/core/Box'
-import { createStyles, makeStyles, Theme } from '@material-ui/core/styles'
+import { Button } from '@mui/material'
+import Box from '@mui/material/Box'
+import { Theme } from '@mui/material/styles'
+import { makeStyles } from 'tss-react/mui'
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-const useStyles = makeStyles((theme: Theme) =>
-  createStyles({
-    root: {
-      display: 'flex',
-    },
-  }),
-)
+const useStyles = makeStyles()((theme: Theme) => ({
+  root: {
+    display: 'flex',
+  },
+}))
 
 export interface IGridButtonProps {
   id: string
@@ -24,7 +23,7 @@ const GridButtons: React.FC<IGridButtonProps> = ({
   handleDelete,
   handleUpdate,
 }) => {
-  const classes = useStyles()
+  const { classes } = useStyles()
   const { t } = useTranslation()
 
   const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null)
@@ -47,7 +46,11 @@ const GridButtons: React.FC<IGridButtonProps> = ({
   return (
     <div className={classes.root}>
       {handleUpdate && (
-        <Box mr={0.5}>
+        <Box
+          sx={{
+            mr: 0.5,
+          }}
+        >
           <Button
             variant="outlined"
             color="primary"
@@ -59,7 +62,11 @@ const GridButtons: React.FC<IGridButtonProps> = ({
         </Box>
       )}
       {handleDelete && (
-        <Box ml={0.5}>
+        <Box
+          sx={{
+            ml: 0.5,
+          }}
+        >
           <Button
             variant="outlined"
             color="secondary"

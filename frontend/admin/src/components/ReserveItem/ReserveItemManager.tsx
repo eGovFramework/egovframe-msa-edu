@@ -1,35 +1,34 @@
 import { ControlledTextField } from '@components/ControlledField'
-import Card from '@material-ui/core/Card'
-import CardActions from '@material-ui/core/CardActions'
-import CardContent from '@material-ui/core/CardContent'
-import CardHeader from '@material-ui/core/CardHeader'
-import Collapse from '@material-ui/core/Collapse'
-import Divider from '@material-ui/core/Divider'
-import IconButton from '@material-ui/core/IconButton'
-import { createStyles, makeStyles, Theme } from '@material-ui/core/styles'
-import ExpandMoreIcon from '@material-ui/icons/ExpandMore'
+import Card from '@mui/material/Card'
+import CardActions from '@mui/material/CardActions'
+import CardContent from '@mui/material/CardContent'
+import CardHeader from '@mui/material/CardHeader'
+import Collapse from '@mui/material/Collapse'
+import Divider from '@mui/material/Divider'
+import IconButton from '@mui/material/IconButton'
+import { Theme } from '@mui/material/styles'
+import { makeStyles } from 'tss-react/mui'
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import { ReserveItemFormProps } from '@service'
-import { useTranslation } from 'next-i18next'
+import { useTranslation } from 'react-i18next'
 import React, { useEffect, useState } from 'react'
 
-const useStyles = makeStyles((theme: Theme) =>
-  createStyles({
-    root: {
-      flexGrow: 1,
-      marginBottom: theme.spacing(2),
-      '& .MuiInputLabel-outlined': {
-        zIndex: 0,
-      },
+const useStyles = makeStyles()((theme: Theme) => ({
+  root: {
+    flexGrow: 1,
+    marginBottom: theme.spacing(2),
+    '& .MuiInputLabel-outlined': {
+      zIndex: 0,
     },
-    header: {
-      justifyContent: 'space-between',
-    },
-    container: {
-      display: 'flex',
-      flexDirection: 'column',
-    },
-  }),
-)
+  },
+  header: {
+    justifyContent: 'space-between',
+  },
+  container: {
+    display: 'flex',
+    flexDirection: 'column',
+  },
+}))
 
 const containKeys: string[] = ['managerDept', 'managerName', 'managerContact']
 
@@ -37,7 +36,7 @@ interface ReserveItemManagerProps extends ReserveItemFormProps {}
 
 const ReserveItemManager = (props: ReserveItemManagerProps) => {
   const { control, formState } = props
-  const classes = useStyles()
+  const { classes } = useStyles()
   const { t } = useTranslation()
   const [expanded, setExpanded] = useState<boolean>(true)
 
@@ -65,11 +64,13 @@ const ReserveItemManager = (props: ReserveItemManagerProps) => {
           <CardHeader
             title={`${t('reserve_item.manager')} ${t('common.information')}`}
             subheader={errorText && errorText}
-            subheaderTypographyProps={{
-              color: 'error',
+            slotProps={{
+              subheader: {
+                color: 'error',
+              },
             }}
           />
-          <IconButton onClick={handleExpandClick}>
+          <IconButton onClick={handleExpandClick} size="large">
             <ExpandMoreIcon />
           </IconButton>
         </CardActions>

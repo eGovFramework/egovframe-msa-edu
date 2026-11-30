@@ -9,7 +9,9 @@
 
 ### Docker로 실행하기
 ```bash
-docker build -t discovery .
-docker run -d -p 8761:8761 --name discovery discovery
+./gradlew clean bootJar   # build/libs/discovery.jar 생성 (Dockerfile 이 build/libs/*.jar 를 복사한다)
+docker build -t egovframe/msa-discovery .
+docker run -d -p 8761:8761 --name discovery egovframe/msa-discovery
 ```
+Eureka 대시보드(http://localhost:8761)는 `application.yml` 의 `spring.security.user`(기본 admin / admin) 계정으로 접속합니다.
 설정에 따라 포트와 환경변수는 변경될 수 있습니다.

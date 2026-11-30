@@ -6,9 +6,9 @@ spring:
   cloud:
     bus:
       destination: springCloudBus
+    function: # Spring Cloud Stream 4.x 는 spring.cloud.function.definition 만 인식한다
+      definition: inventoryUpdated;busConsumer # 예약 요청후 물품 재고업데이트 결과에 이벤트에 대한 consumer function & springcloudbus consumer function
     stream:
-      function:
-        definition: inventoryUpdated;busConsumer # 예약 요청후 물품 재고업데이트 결과에 이벤트에 대한 consumer function & springcloudbus consumer function
       bindings:
         busConsumer-in-0:
           destination: ${spring.cloud.bus.destination}

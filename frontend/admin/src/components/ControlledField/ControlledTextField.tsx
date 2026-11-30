@@ -2,21 +2,20 @@ import React from 'react'
 import { Controller, ControllerProps } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import ValidationAlert from '@components/EditForm/ValidationAlert'
-import TextField, { TextFieldProps } from '@material-ui/core/TextField'
-import { createStyles, makeStyles, Theme } from '@material-ui/core/styles'
+import TextField, { TextFieldProps } from '@mui/material/TextField'
+import { Theme } from '@mui/material/styles'
+import { makeStyles } from 'tss-react/mui'
 import { ControlledFieldProps } from '.'
 
-const useStyles = makeStyles((theme: Theme) =>
-  createStyles({
-    root: {
-      flexGrow: 1,
-    },
-    content: {
-      display: 'flex',
-      alignItems: 'center',
-    },
-  }),
-)
+const useStyles = makeStyles()((theme: Theme) => ({
+  root: {
+    flexGrow: 1,
+  },
+  content: {
+    display: 'flex',
+    alignItems: 'center',
+  },
+}))
 
 interface ControlledTextFieldProps extends ControlledFieldProps {
   name: any
@@ -46,7 +45,7 @@ const ControlledTextField = (props: ControlledTextFieldProps) => {
     contollerProps,
   } = props
   const { t } = useTranslation()
-  const classes = useStyles()
+  const { classes } = useStyles()
 
   return (
     <div className={classes.root}>

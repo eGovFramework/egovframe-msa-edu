@@ -4,7 +4,7 @@ import { fileService, IAttachmentResponse, IReserve } from '@service'
 import { errorStateSelector } from '@stores'
 import React, { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSetRecoilState } from 'recoil'
+import { useSetAtom } from 'jotai'
 
 interface ReserveInfoProps {
   data: IReserve
@@ -12,7 +12,7 @@ interface ReserveInfoProps {
 
 const ReserveInfo = ({ data }: ReserveInfoProps) => {
   const { t } = useTranslation()
-  const setErrorState = useSetRecoilState(errorStateSelector)
+  const setErrorState = useSetAtom(errorStateSelector)
 
   // 첨부파일
   const [attachList, setAttachList] = useState<IAttachmentResponse[]>(undefined)

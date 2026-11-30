@@ -15,16 +15,16 @@ import { useRouter } from 'next/router'
 import React, { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { useRecoilValue, useSetRecoilState } from 'recoil'
+import { useAtomValue, useSetAtom } from 'jotai'
 
 const EditPassword = () => {
   const router = useRouter()
   const { t } = useTranslation()
 
-  const user = useRecoilValue(userAtom)
-  const setUser = useSetRecoilState(userAtom)
+  const user = useAtomValue(userAtom)
+  const setUser = useSetAtom(userAtom)
 
-  const setErrorState = useSetRecoilState(errorStateSelector)
+  const setErrorState = useSetAtom(errorStateSelector)
 
   const [modified, setModified] = useState<boolean>(false)
 

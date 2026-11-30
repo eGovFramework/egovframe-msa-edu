@@ -5,39 +5,39 @@ import CustomDataGrid from '@components/Table/CustomDataGrid'
 import { GRID_PAGE_SIZE } from '@constants'
 import usePage from '@hooks/usePage'
 import useSearchTypes from '@hooks/useSearchType'
-import Box from '@material-ui/core/Box'
-import Button from '@material-ui/core/Button'
+import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
 // material-ui deps
-import { createStyles, makeStyles, Theme } from '@material-ui/core/styles'
-import Switch from '@material-ui/core/Switch'
+import { Theme } from '@mui/material/styles'
+import { makeStyles } from 'tss-react/mui'
+import Switch from '@mui/material/Switch'
 import {
+  GridRenderCellParams,
   GridCellParams,
   GridColDef,
-  GridValueGetterParams,
-} from '@material-ui/data-grid'
+} from '@mui/x-data-grid'
 //api
 import { codeService } from '@service'
 import { conditionAtom, errorStateSelector } from '@stores'
 import { Page, rownum } from '@utils'
 import { AxiosError } from 'axios'
 import { NextPage } from 'next'
-import { TFunction, useTranslation } from 'next-i18next'
+import { TFunction } from 'i18next'
+import { useTranslation } from 'react-i18next'
 import { useRouter } from 'next/router'
 import React, { useCallback, useMemo } from 'react'
 // 상태관리 recoil
-import { useRecoilValue, useSetRecoilState } from 'recoil'
+import { useAtomValue, useSetAtom } from 'jotai'
 
 // material-ui style
-const useStyles = makeStyles((theme: Theme) =>
-  createStyles({
-    root: {
-      flexGrow: 1,
-      '& .MuiOutlinedInput-input': {
-        padding: theme.spacing(1),
-      },
+const useStyles = makeStyles()((theme: Theme) => ({
+  root: {
+    flexGrow: 1,
+    '& .MuiOutlinedInput-input': {
+      padding: theme.spacing(1),
     },
-  }),
-)
+  },
+}))
 
 //그리드 컬럼 정의
 type ColumnsType = (
@@ -64,8 +64,12 @@ const getColumns: ColumnsType = (
       headerAlign: 'center',
       align: 'center',
       sortable: false,
-      valueGetter: (params: GridValueGetterParams) =>
-        rownum(data, params.api.getRowIndex(params.id), 'desc'),
+      renderCell: (params: GridRenderCellParams) =>
+        rownum(
+          data,
+          params.api.getRowIndexRelativeToVisibleRows(params.id),
+          'desc',
+        ),
     },
     {
       field: 'codeId',
@@ -114,10 +118,13 @@ const getColumns: ColumnsType = (
       sortable: false,
       renderCell: (params: GridCellParams) => (
         <>
-          <Box mr={1}>
+          <Box
+            sx={{
+              mr: 1,
+            }}
+          >
             <Button
               variant="outlined"
-              color="default"
               size="small"
               onClick={() => routeCodeDetail(params.row.codeId)}
             >
@@ -141,7 +148,7 @@ const conditionKey = 'code'
 const Code: NextPage = () => {
   // props 및 전역변수
   // const { id } = props
-  const classes = useStyles()
+  const { classes } = useStyles()
   const route = useRouter()
 
   const { t } = useTranslation()
@@ -162,8 +169,8 @@ const Code: NextPage = () => {
    * 상태관리 필요한 훅
    */
   //조회조건 상태관리
-  const keywordState = useRecoilValue(conditionAtom(conditionKey))
-  const setErrorState = useSetRecoilState(errorStateSelector)
+  const keywordState = useAtomValue(conditionAtom(conditionKey))
+  const setErrorState = useSetAtom(errorStateSelector)
 
   //현 페이지내 필요한 hook
   const { page, setPageValue } = usePage(conditionKey)

@@ -1,18 +1,19 @@
 import { DetailButtons } from '@components/Buttons'
 import ValidationAlert from '@components/EditForm/ValidationAlert'
-import Card from '@material-ui/core/Card'
-import CardContent from '@material-ui/core/CardContent'
-import CardHeader from '@material-ui/core/CardHeader'
-import Divider from '@material-ui/core/Divider'
-import FormControl from '@material-ui/core/FormControl'
-import FormControlLabel from '@material-ui/core/FormControlLabel'
-import Grid from '@material-ui/core/Grid'
-import InputLabel from '@material-ui/core/InputLabel'
-import MenuItem from '@material-ui/core/MenuItem'
-import Select from '@material-ui/core/Select'
-import { createStyles, makeStyles, Theme } from '@material-ui/core/styles'
-import Switch from '@material-ui/core/Switch'
-import TextField from '@material-ui/core/TextField'
+import Card from '@mui/material/Card'
+import CardContent from '@mui/material/CardContent'
+import CardHeader from '@mui/material/CardHeader'
+import Divider from '@mui/material/Divider'
+import FormControl from '@mui/material/FormControl'
+import FormControlLabel from '@mui/material/FormControlLabel'
+import Grid from '@mui/material/Grid'
+import InputLabel from '@mui/material/InputLabel'
+import MenuItem from '@mui/material/MenuItem'
+import Select from '@mui/material/Select'
+import { Theme } from '@mui/material/styles'
+import { makeStyles } from 'tss-react/mui'
+import Switch from '@mui/material/Switch'
+import TextField from '@mui/material/TextField'
 import { CodeSavePayload, codeService, ICode } from '@service'
 import { detailButtonsSnackAtom, errorStateSelector } from '@stores'
 import { AxiosError } from 'axios'
@@ -21,30 +22,28 @@ import { useRouter } from 'next/router'
 import React from 'react'
 import { Controller, FormProvider, useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { useSetRecoilState } from 'recoil'
+import { useSetAtom } from 'jotai'
 
-const useStyles = makeStyles((theme: Theme) =>
-  createStyles({
-    root: {
-      flexGrow: 1,
-    },
-    content: {
-      padding: `${theme.spacing(1)}px ${theme.spacing(2)}px`,
-    },
-    formControl: {
-      marginTop: theme.spacing(0.5),
-      paddingTop: theme.spacing(1),
-      paddingBottom: theme.spacing(0.5),
-      minWidth: 120,
-    },
-    switch: {
-      paddingTop: theme.spacing(1),
-      paddingBottom: theme.spacing(1),
-      paddingLeft: theme.spacing(2),
-      paddingRight: theme.spacing(2),
-    },
-  }),
-)
+const useStyles = makeStyles()((theme: Theme) => ({
+  root: {
+    flexGrow: 1,
+  },
+  content: {
+    padding: `${theme.spacing(1)} ${theme.spacing(2)}`,
+  },
+  formControl: {
+    marginTop: theme.spacing(0.5),
+    paddingTop: theme.spacing(1),
+    paddingBottom: theme.spacing(0.5),
+    minWidth: 120,
+  },
+  switch: {
+    paddingTop: theme.spacing(1),
+    paddingBottom: theme.spacing(1),
+    paddingLeft: theme.spacing(2),
+    paddingRight: theme.spacing(2),
+  },
+}))
 
 interface ICodeFormInput {
   parentCodeId: string
@@ -62,12 +61,12 @@ export interface ICodeItemsProps {
 }
 
 const CodeItem = ({ id, parentCodes, initData }: ICodeItemsProps) => {
-  const classes = useStyles()
+  const { classes } = useStyles()
   const route = useRouter()
   const { t } = useTranslation()
 
   //상태관리 hook
-  const setErrorState = useSetRecoilState(errorStateSelector)
+  const setErrorState = useSetAtom(errorStateSelector)
 
   //form hook
   const methods = useForm<ICodeFormInput>({
@@ -90,7 +89,7 @@ const CodeItem = ({ id, parentCodes, initData }: ICodeItemsProps) => {
   const disabled = Object.keys(initData).length > 0
 
   // <목록, 저장> 버튼 component 상태 전이
-  const setSuccessSnackBar = useSetRecoilState(detailButtonsSnackAtom)
+  const setSuccessSnackBar = useSetAtom(detailButtonsSnackAtom)
 
   const successCallback = () => {
     setSuccessSnackBar('success')
@@ -137,7 +136,12 @@ const CodeItem = ({ id, parentCodes, initData }: ICodeItemsProps) => {
       <FormProvider {...methods}>
         <form>
           <Grid container spacing={1}>
-            <Grid item xs={12} sm={6}>
+            <Grid
+              size={{
+                xs: 12,
+                sm: 6,
+              }}
+            >
               <Card className={classes.root}>
                 <CardHeader title={t('code.title')} />
                 <Divider />
@@ -284,10 +288,14 @@ const CodeItem = ({ id, parentCodes, initData }: ICodeItemsProps) => {
                         rules={{ required: false, maxLength: 3 }}
                         render={({ field: { onChange, ref, value } }) => (
                           <Switch
-                            inputProps={{ 'aria-label': 'secondary checkbox' }}
                             onChange={onChange}
-                            inputRef={ref}
                             checked={value}
+                            slotProps={{
+                              input: {
+                                'aria-label': 'secondary checkbox',
+                                ref: ref,
+                              },
+                            }}
                           />
                         )}
                       />
@@ -300,7 +308,12 @@ const CodeItem = ({ id, parentCodes, initData }: ICodeItemsProps) => {
         </form>
       </FormProvider>
       <Grid container spacing={1}>
-        <Grid item xs={12} sm={6}>
+        <Grid
+          size={{
+            xs: 12,
+            sm: 6,
+          }}
+        >
           <DetailButtons
             handleList={() => {
               route.push('/code/detail')

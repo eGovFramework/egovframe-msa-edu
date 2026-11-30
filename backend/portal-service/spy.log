@@ -1,0 +1,34 @@
+1795400043227|0|statement|connection 518|url jdbc:h2:mem:testdb|     alter table banner         drop         foreign key FKs9dxw968xvl3ad4yaai77q3ye|     alter table banner         drop         foreign key FKs9dxw968xvl3ad4yaai77q3ye
+1795400043227|0|statement|connection 518|url jdbc:h2:mem:testdb|     alter table menu         drop         foreign key FKht6h4dvumr09qxk95r1qcgjd8|     alter table menu         drop         foreign key FKht6h4dvumr09qxk95r1qcgjd8
+1795400043228|0|statement|connection 518|url jdbc:h2:mem:testdb|     alter table menu         drop         foreign key FK4qst6t3g41rgiqkbqj45cooyf|     alter table menu         drop         foreign key FK4qst6t3g41rgiqkbqj45cooyf
+1795400043228|0|statement|connection 518|url jdbc:h2:mem:testdb|     alter table menu_role         drop         foreign key FK3gapbw9hw4pgxo6x90qb1b69|     alter table menu_role         drop         foreign key FK3gapbw9hw4pgxo6x90qb1b69
+1795400043228|0|statement|connection 518|url jdbc:h2:mem:testdb|     drop table if exists attachment|     drop table if exists attachment
+1795400043228|0|statement|connection 518|url jdbc:h2:mem:testdb|     drop table if exists banner|     drop table if exists banner
+1795400043228|0|statement|connection 518|url jdbc:h2:mem:testdb|     drop table if exists board|     drop table if exists board
+1795400043228|0|statement|connection 518|url jdbc:h2:mem:testdb|     drop table if exists code|     drop table if exists code
+1795400043229|0|statement|connection 518|url jdbc:h2:mem:testdb|     drop table if exists content|     drop table if exists content
+1795400043229|0|statement|connection 518|url jdbc:h2:mem:testdb|     drop table if exists menu|     drop table if exists menu
+1795400043229|0|statement|connection 518|url jdbc:h2:mem:testdb|     drop table if exists menu_role|     drop table if exists menu_role
+1795400043229|0|statement|connection 518|url jdbc:h2:mem:testdb|     drop table if exists message|     drop table if exists message
+1795400043229|0|statement|connection 518|url jdbc:h2:mem:testdb|     drop table if exists policy|     drop table if exists policy
+1795400043229|0|statement|connection 518|url jdbc:h2:mem:testdb|     drop table if exists privacy|     drop table if exists privacy
+1795400043229|0|statement|connection 518|url jdbc:h2:mem:testdb|     drop table if exists site|     drop table if exists site
+1795400043229|0|statement|connection 518|url jdbc:h2:mem:testdb|     drop table if exists statistics|     drop table if exists statistics
+1795400043230|0|statement|connection 518|url jdbc:h2:mem:testdb|     drop table if exists user|     drop table if exists user
+1795400043256|0|statement|connection 519|url jdbc:h2:mem:testdb|     alter table banner         drop         foreign key FKs9dxw968xvl3ad4yaai77q3ye|     alter table banner         drop         foreign key FKs9dxw968xvl3ad4yaai77q3ye
+1795400043256|0|statement|connection 519|url jdbc:h2:mem:testdb|     alter table menu         drop         foreign key FKht6h4dvumr09qxk95r1qcgjd8|     alter table menu         drop         foreign key FKht6h4dvumr09qxk95r1qcgjd8
+1795400043257|0|statement|connection 519|url jdbc:h2:mem:testdb|     alter table menu         drop         foreign key FK4qst6t3g41rgiqkbqj45cooyf|     alter table menu         drop         foreign key FK4qst6t3g41rgiqkbqj45cooyf
+1795400043257|0|statement|connection 519|url jdbc:h2:mem:testdb|     alter table menu_role         drop         foreign key FK3gapbw9hw4pgxo6x90qb1b69|     alter table menu_role         drop         foreign key FK3gapbw9hw4pgxo6x90qb1b69
+1795400043257|0|statement|connection 519|url jdbc:h2:mem:testdb|     drop table if exists attachment|     drop table if exists attachment
+1795400043257|0|statement|connection 519|url jdbc:h2:mem:testdb|     drop table if exists banner|     drop table if exists banner
+1795400043257|0|statement|connection 519|url jdbc:h2:mem:testdb|     drop table if exists board|     drop table if exists board
+1795400043257|0|statement|connection 519|url jdbc:h2:mem:testdb|     drop table if exists code|     drop table if exists code
+1795400043257|0|statement|connection 519|url jdbc:h2:mem:testdb|     drop table if exists content|     drop table if exists content
+1795400043257|0|statement|connection 519|url jdbc:h2:mem:testdb|     drop table if exists menu|     drop table if exists menu
+1795400043257|0|statement|connection 519|url jdbc:h2:mem:testdb|     drop table if exists menu_role|     drop table if exists menu_role
+1795400043258|0|statement|connection 519|url jdbc:h2:mem:testdb|     drop table if exists message|     drop table if exists message
+1795400043258|0|statement|connection 519|url jdbc:h2:mem:testdb|     drop table if exists policy|     drop table if exists policy
+1795400043258|0|statement|connection 519|url jdbc:h2:mem:testdb|     drop table if exists privacy|     drop table if exists privacy
+1795400043258|0|statement|connection 519|url jdbc:h2:mem:testdb|     drop table if exists site|     drop table if exists site
+1795400043258|0|statement|connection 519|url jdbc:h2:mem:testdb|     drop table if exists statistics|     drop table if exists statistics
+1795400043258|0|statement|connection 519|url jdbc:h2:mem:testdb|     drop table if exists user|     drop table if exists user

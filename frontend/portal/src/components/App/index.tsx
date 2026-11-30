@@ -22,9 +22,8 @@ import { useRouter } from 'next/router'
 import { useSnackbar } from 'notistack'
 import React, { useCallback, useEffect } from 'react'
 import { useCookies } from 'react-cookie'
-import { useRecoilState, useRecoilValue, useSetRecoilState } from 'recoil'
+import { useAtom, useAtomValue, useSetAtom } from 'jotai'
 import { SWRConfig } from 'swr'
-import { v4 as uuidv4 } from 'uuid'
 
 type AppProps = {
   component: NextComponentType<any, any, any>
@@ -43,10 +42,10 @@ const App = ({ component: Component, ...pageProps }: AppProps) => {
 
   const { loading } = useUser()
 
-  const user = useRecoilValue(userAtom)
-  const setMenus = useSetRecoilState(menuStateAtom)
-  const [currentMenu, setCurrentMenus] = useRecoilState(currentMenuStateAtom)
-  const flatMenus = useRecoilValue(flatMenusSelect)
+  const user = useAtomValue(userAtom)
+  const setMenus = useSetAtom(menuStateAtom)
+  const [currentMenu, setCurrentMenus] = useAtom(currentMenuStateAtom)
+  const flatMenus = useAtomValue(flatMenusSelect)
   const mounted = useMounted()
   const { data, mutate } = menuService.getMenus()
 
@@ -63,7 +62,7 @@ const App = ({ component: Component, ...pageProps }: AppProps) => {
           expires: date,
         })
       } else {
-        const uuid = uuidv4()
+        const uuid = crypto.randomUUID()
         setCookie(ACCESS_LOG_ID, uuid, { path: '/', expires: date })
         try {
           statisticsService.save(uuid)

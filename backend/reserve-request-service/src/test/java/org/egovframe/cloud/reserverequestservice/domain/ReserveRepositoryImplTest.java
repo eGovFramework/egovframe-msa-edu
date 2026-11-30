@@ -40,6 +40,7 @@ class ReserveRepositoryImplTest {
             H2ConnectionConfiguration.builder()
                 .inMemory("reserve_repository_impl_test")
                 .property(H2ConnectionOption.DB_CLOSE_DELAY, "-1")
+                .property(H2ConnectionOption.MODE, "MySQL") // H2 2.4 : DATETIME 등 MySQL 문법 사용
                 .username("sa")
                 .build());
 

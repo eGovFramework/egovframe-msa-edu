@@ -88,7 +88,7 @@ public class Comment extends BaseEntity {
      * 생성자 엔티티
      */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "createdBy", referencedColumnName = "userId", insertable = false, updatable = false)
+    @JoinColumn(name = "created_by", referencedColumnName = "userId", insertable = false, updatable = false)
     private User creator;
 
     /**

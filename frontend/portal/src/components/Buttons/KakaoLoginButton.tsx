@@ -11,7 +11,8 @@ export interface ISocialKakaoButton extends ISocialButton {
 }
 
 const KakaoLoginButton = (props: ISocialKakaoButton) => {
-  const { handleClick, confirmMessage, kakaoLoginMode, setKakaoLoginMode } = props
+  const { handleClick, confirmMessage, kakaoLoginMode, setKakaoLoginMode } =
+    props
   const { t } = useTranslation()
 
   const [customConfirm, setCustomConfirm] = useState<CustomConfirmPrpps>({
@@ -22,16 +23,19 @@ const KakaoLoginButton = (props: ISocialKakaoButton) => {
 
   useEffect(() => {
     // 라이브러리에서 로그인 상태를 유지하고 바꿀 수 없어서 이런 코드를..
-    if (kakaoLoginMode !== 'logout' || !document || !document.querySelector('#kakaoIdLogin')) {
+    if (
+      kakaoLoginMode !== 'logout' ||
+      !document ||
+      !document.querySelector('#kakaoIdLogin')
+    ) {
       return
     }
 
-    const kakaoLoginButton = document.querySelector('#kakaoIdLogin')
+    const kakaoLoginButton =
+      document.querySelector<HTMLAnchorElement>('#kakaoIdLogin')
 
-    // @ts-ignore
     kakaoLoginButton.href = 'javascript:void(0);'
 
-    // @ts-ignore
     kakaoLoginButton.click()
 
     setKakaoLoginMode(null)

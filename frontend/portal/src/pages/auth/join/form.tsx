@@ -1,7 +1,8 @@
 import CustomAlert, { CustomAlertPrpps } from '@components/CustomAlert'
 import { DLWrapper } from '@components/WriteDLFields'
-import { makeStyles, Theme } from '@material-ui/core/styles'
-import Alert from '@material-ui/lab/Alert'
+import { Theme } from '@mui/material/styles'
+import { makeStyles } from 'tss-react/mui'
+import Alert from '@mui/material/Alert'
 import { ISocialUser, userService } from '@service'
 import { EMAIL_PATTERN, format, isValidEmail, isValidPassword } from '@utils'
 import { GetServerSideProps } from 'next'
@@ -10,7 +11,7 @@ import React, { createRef, useEffect, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
-const useStyles = makeStyles((theme: Theme) => ({
+const useStyles = makeStyles()((theme: Theme) => ({
   alert: {
     marginTop: theme.spacing(2),
   },
@@ -33,7 +34,7 @@ const Form = (props: FormProps) => {
   const { socialUser } = props
 
   const router = useRouter()
-  const classes = useStyles()
+  const { classes } = useStyles()
   const { t } = useTranslation()
 
   const [errorState, setErrorState] = useState<string | null>(null)

@@ -5,48 +5,47 @@ import CustomDataGrid from '@components/Table/CustomDataGrid'
 import { GRID_PAGE_SIZE } from '@constants'
 import usePage from '@hooks/usePage'
 import useSearchTypes from '@hooks/useSearchType'
-import Box from '@material-ui/core/Box'
-import MenuItem from '@material-ui/core/MenuItem'
+import Box from '@mui/material/Box'
+import MenuItem from '@mui/material/MenuItem'
 // material-ui deps
-import { createStyles, makeStyles, Theme } from '@material-ui/core/styles'
-import Switch from '@material-ui/core/Switch'
-import TextField from '@material-ui/core/TextField'
+import { Theme } from '@mui/material/styles'
+import { makeStyles } from 'tss-react/mui'
+import Switch from '@mui/material/Switch'
+import TextField from '@mui/material/TextField'
 import {
+  GridRenderCellParams,
   GridCellParams,
   GridColDef,
-  GridValueGetterParams,
-} from '@material-ui/data-grid'
+} from '@mui/x-data-grid'
 //api
 import { codeService, ICode } from '@service'
 import { conditionAtom, conditionValue, errorStateSelector } from '@stores'
 import { Page, rownum } from '@utils'
 import { AxiosError } from 'axios'
 import { GetServerSideProps, NextPage } from 'next'
-import { TFunction } from 'next-i18next'
+import { TFunction } from 'i18next'
 import { useRouter } from 'next/router'
 import React, { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 // 상태관리 recoil
-import { useRecoilState, useSetRecoilState } from 'recoil'
+import { useAtom, useSetAtom } from 'jotai'
 
 // material-ui style
-const useStyles = makeStyles((theme: Theme) =>
-  createStyles({
-    root: {
-      flexGrow: 1,
-      '& .MuiOutlinedInput-input': {
-        padding: theme.spacing(1),
-      },
-    },
-    search: {
+const useStyles = makeStyles()((theme: Theme) => ({
+  root: {
+    flexGrow: 1,
+    '& .MuiOutlinedInput-input': {
       padding: theme.spacing(1),
-      textAlign: 'center',
-      width: '20vw',
-      minWidth: 80,
-      maxWidth: 200,
     },
-  }),
-)
+  },
+  search: {
+    padding: theme.spacing(1),
+    textAlign: 'center',
+    width: '20vw',
+    minWidth: 80,
+    maxWidth: 200,
+  },
+}))
 
 //그리드 컬럼 정의
 type ColumnsType = (
@@ -71,8 +70,12 @@ const getColumns: ColumnsType = (
       headerAlign: 'center',
       align: 'center',
       sortable: false,
-      valueGetter: (params: GridValueGetterParams) =>
-        rownum(data, params.api.getRowIndex(params.id), 'desc'),
+      renderCell: (params: GridRenderCellParams) =>
+        rownum(
+          data,
+          params.api.getRowIndexRelativeToVisibleRows(params.id),
+          'desc',
+        ),
     },
     {
       field: 'parentCodeId',
@@ -138,7 +141,7 @@ const conditionKey = 'code-detail'
 // 실제 render되는 컴포넌트
 const CodeDetail: NextPage<IParentCodeProps> = ({ parentCodes }) => {
   // props 및 전역변수
-  const classes = useStyles()
+  const { classes } = useStyles()
   const route = useRouter()
   const { t } = useTranslation()
 
@@ -158,10 +161,8 @@ const CodeDetail: NextPage<IParentCodeProps> = ({ parentCodes }) => {
    * 상태관리 필요한 훅
    */
   //조회조건 상태관리
-  const [keywordState, setKeywordState] = useRecoilState(
-    conditionAtom(conditionKey),
-  )
-  const setErrorState = useSetRecoilState(errorStateSelector)
+  const [keywordState, setKeywordState] = useAtom(conditionAtom(conditionKey))
+  const setErrorState = useSetAtom(errorStateSelector)
 
   // 공통코드 관리 기능에서 넘어오는 경우 parameter
   const queryParentCodeId = route.query.parentCodeId as string

@@ -1,12 +1,15 @@
 # MSA templates (for training)
 
-![Spring](https://img.shields.io/badge/Spring_Boot-F2F4F9?style=for-the-badge&logo=spring-boot)
-![Gradle](https://img.shields.io/badge/Gradle-02303A.svg?style=for-the-badge&logo=Gradle&logoColor=white)
-![React](https://img.shields.io/badge/react-%2320232a.svg?style=for-the-badge&logo=react&logoColor=%2361DAFB)
-![NextJS](https://img.shields.io/badge/Next-black?style=for-the-badge&logo=next.js&logoColor=white)
-![NodeJS](https://img.shields.io/badge/node.js-6DA55F?style=for-the-badge&logo=node.js&logoColor=white)
-![Docker](https://img.shields.io/badge/docker-%230db7ed.svg?style=for-the-badge&logo=docker&logoColor=white)
-![Kubernetes](https://img.shields.io/badge/kubernetes-%23326ce5.svg?style=for-the-badge&logo=kubernetes&logoColor=white)
+[![eGovFrame](https://img.shields.io/badge/eGovFrame-5.1.0-134F8C?labelColor=white&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNzMuMjgyIDE3My4yODIiPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0xNzMuMjgyIDg2LjY1YzAgNDcuODQ0LTM4Ljc5NCA4Ni42MzItODYuNjQ2IDg2LjYzMkMzOC43OTkgMTczLjI4MiAwIDEzNC40OTQgMCA4Ni42NSAwIDM4Ljc4OCAzOC43OTkgMCA4Ni42MzYgMGM0Ny44NTIgMCA4Ni42NDYgMzguNzg4IDg2LjY0NiA4Ni42NSIvPjxwYXRoIGZpbGw9IiMwMDM3NjQiIGQ9Ik0xMjcuMzg5IDgwLjU5OGMtMTMuNzkxLTkuMzY1LTMxLjQzOS01LjU0Mi00MC43MTcgOC41MzMtNy43MiAxMS43NjctMTkuNDA1IDEzLjIzNS0yMy45MDYgMTMuMjM1LTE0Ljc1MSAwLTI0LjgyNC0xMC4zNjctMjcuODE4LTIxLjA5NWgtLjAxYy0uMDM5LS4xMDgtLjA1OS0uMi0uMDktLjMwNy0uMDI1LS4xMi0uMDU2LS4yMzMtLjA4OS0uMzY2LTEuMTc3LTQuNDY3LTEuNDY3LTYuNjA5LTEuNDY3LTExLjM2OCAwLTI1LjY1IDI2LjMyMS01NC4yMTMgNjQuMjE1LTU0LjIxMyAzOC44MjkgMCA2MS4wNSAyOS41NDUgNjYuNzggNDUuOTc5LS4xMDctLjI5NS0uMjA5LS41ODEtLjI5MS0uODc3LTExLjAxNS0zMi4xMjUtNDEuNDc0LTU1LjIxNi03Ny4zNTctNTUuMjE2LTQ1LjEzIDAtODEuNzI5IDM2LjU5LTgxLjcyOSA4MS43MzkgMCA0MC4zNTEgMjkuMTA4IDc0Ljg5MSA2OS40NzkgNzQuODkxIDMyLjE5NyAwIDUzLjg0Mi0xOC4wNTIgNjMuNzU3LTQyLjkzIDUuNDUtMTMuNjE0IDEuNTk1LTI5LjYwNS0xMC43NTctMzguMDA1Ii8%2BPHBhdGggZmlsbD0iI2U0MDMyZSIgZD0iTTE2NC43ODggNjIuNTg5Yy00Ljc3Ny0xNi4wMjYtMjcuMTUzLTQ3LjU3MS02Ny4yODItNDcuNTcxLTM3Ljg5NCAwLTY0LjIxNCAyOC41NjMtNjQuMjE0IDU0LjIxMiAwIDQuNzU5LjI5IDYuOTAxIDEuNDY2IDExLjM2OC0uNDg5LTEuOTUxLS43NC0zLjkwOC0uNzQtNS44MjMgMC0yNi43MjEgMjYuNzQxLTQ1LjIyNyA1NC4yNDgtNDUuMjI3IDM3LjIxOCAwIDY3LjM4OCAzMC4xNzQgNjcuMzg4IDY3LjM5IDAgMjkuMTczLTE2Ljc4NSA1NC40MzctNDEuMTc5IDY2LjU2NXYuMDIzYzMxLjQ1NS0xMS4zOTEgNTMuOTA4LTQxLjUxMiA1My45MDgtNzYuODg0IDAtOC4zNzgtMS4xMjctMTUuNzU5LTMuNTk1LTI0LjA1MyIvPjwvc3ZnPg%3D%3D)](https://www.egovframe.go.kr)
+[![Spring](https://img.shields.io/badge/Spring_Boot-3.5.16-F2F4F9?logo=spring-boot)](https://spring.io/projects/spring-boot)
+[![Gradle](https://img.shields.io/badge/Gradle-8.14-02303A.svg?logo=Gradle&logoColor=white)](https://gradle.org/)
+[![React](https://img.shields.io/badge/react-19.3.0-%2320232a.svg?logo=react&logoColor=%2361DAFB)](https://react.dev/)
+[![NextJS](https://img.shields.io/badge/Next-16.4.3-black?logo=next.js&logoColor=white)](https://nextjs.org/)
+[![NodeJS](https://img.shields.io/badge/node.js-24.22+-6DA55F?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Docker](https://img.shields.io/badge/docker-%230db7ed.svg?logo=docker&logoColor=white)](https://www.docker.com/)
+[![Kubernetes](https://img.shields.io/badge/kubernetes-%23326ce5.svg?logo=kubernetes&logoColor=white)](https://kubernetes.io/)
+[![Java](https://img.shields.io/badge/Java-17-007396?logo=openjdk&logoColor=white)](https://openjdk.org/)
+[![Spring Cloud](https://img.shields.io/badge/Spring%20Cloud-2025.0.3-6DB33F?logo=spring&logoColor=white)](https://spring.io/projects/spring-cloud)
 
 This is the training source code for the Microservices Architecture (MSA) template created as part of the "Supporting the Spread of Cloud-Native Administrative and Public Services (2021)" project.
 
@@ -18,7 +21,6 @@ This is the training source code for the Microservices Architecture (MSA) templa
 │  ├─board-service
 │  ├─config
 │  ├─discovery
-│  ├─module-common
 │  ├─portal-service
 │  ├─reserve-check-service
 │  ├─reserve-item-service
@@ -37,10 +39,12 @@ This is the training source code for the Microservices Architecture (MSA) templa
 │  │      └─pipeline
 │  ├─mysql
 │  │  └─init
-│  └─opensearch
-│      └─logstash
-│          ├─config
-│          └─pipeline
+│  ├─opensearch
+│  │  └─logstash
+│  │      ├─config
+│  │      └─pipeline
+│  ├─rabbitmq
+│  └─zipkin
 ├─frontend
 │  ├─admin
 │  │  ├─public
@@ -102,6 +106,7 @@ This is the training source code for the Microservices Architecture (MSA) templa
     │  │  └─mysql
     │  │      └─init
     │  ├─jenkins
+    │  │  └─ingress
     │  ├─logging
     │  │  └─elk
     │  │      ├─elasticsearch
@@ -115,6 +120,8 @@ This is the training source code for the Microservices Architecture (MSA) templa
     │  └─zipkin
     │      └─ingress
     └─storage
+        ├─nfs
+        └─openstack
 ```
 
 ### Contents
@@ -142,18 +149,20 @@ This is the training source code for the Microservices Architecture (MSA) templa
 - `/k8s/environments/logging`: ELK-specific objects for Centralized Logging
 - `/k8s/environments/nfs`: NFS Node Volumes Configuration
 - `/k8s/environments/rabbitmq`: Message Broker-related objects
-- `/k8s/environments/storage`: PersistentVolumeClaim objects
+- `/k8s/storage`: PersistentVolumeClaim objects for the application storage (NFS or Openstack Cinder; includes `k8s/environments` as a base)
 - `/k8s/environments/vagrant`: Vagrant-specific definitions that make it easy to configure the creation of a virtualized software development environment
 - `/k8s/environments/zipkin`: Zipkin-specific definitions for distributed transaction tracing
 
 ## How to run backend
 
-- Run the Eclipse IDE in your development environment.
-- From the Eclipse IDE menu, click File>Import....
-- In the Import window that opens, select Gradle>Existing Gradle Project
-- Click Next when the Import Gradle Project window opens.
-- Select ${home}/workspace.edu/egovframe-msa-edu/backend/config from the project root directory and click the Finish button.
-- Repeat the above to import the following projects (1-6 for small, 1-9 for large).
+The backend is built with **Gradle**. Every service imports
+`org.egovframe.boot:egovframe-boot-starter-parent:5.1.0` (Spring Boot 3.5.16, Spring Cloud 2025.0.3, eGovFrame runtime 5.1.0) as a BOM for dependency management.
+The shared library (egovframe-cloud-module-common) has been removed; the classes each service needs are now part of the service template. (Details: [msaedu-5.1.0.md](msaedu-5.1.0.md), Korean)
+
+- JDK 17+ is required. Use the Gradle Wrapper (`gradlew`, Gradle 8.14.3) in the backend directory or in each service.
+- Command line build: `cd backend && ./gradlew clean build` (skip tests: `-x test`, single service: `./gradlew :user-service:bootJar` or `cd backend/user-service && ./gradlew clean bootJar`)
+- Build output is created at `build/libs/<service-name>.jar` of each service.
+- In Eclipse, click File>Import..., select Gradle>Existing Gradle Project, choose `${home}/workspace.edu/egovframe-msa-edu/backend` as Root Directory and import the projects you need (small: 1-6, large: 1-9).
 
 1. config
 2. discovery
@@ -165,25 +174,24 @@ This is the training source code for the Microservices Architecture (MSA) templa
 8. reserve-item-service
 9. reserve-request-service
 
-- After importing all the projects and checking the Project Explorer, the board-service, portal-service, and user-service projects show errors. You need to add the classes that are generated by querydsl to the build path.
-- Click Window>Show View>Other, select Gradle>Gradle Tasks in the opened window, and click the Open button to open the Gradle Tasks tab.
-- Click the View Menu button in the top right corner of Gradle Tasks and check Show All Tasks.
-- In Gradle Tasks, double-click portal-service>other>compileQuerydsl or right-click and click Run Gradle Tasks to start the build.
-- In the Project Explorer, select board-service, portal-service, user-service, and press F5 or right-click and click Refresh to refresh the project.
-- In Project Explorer, right-click the board-service, portal-service, or user-service, and then click Properties.
-- In the Properties window that opens, select Java Build Path from the left menu and click the Add Folder... button on the right Source tab.
-- In the Source Folder Selection window that opens, check build>generated>querydsl and click the OK button.
-- When you click the Apply and Close button in the Properties window, the window closes and the project rebuilds and the error message disappears.
+- QueryDSL Q-classes of board-service, portal-service and user-service are generated by the annotation processor into `build/generated/sources/annotationProcessor/java/main` during `compileJava` (run Gradle > Refresh Gradle Project in Eclipse if needed).
 
 (For more information about ELK configuration, Config, OAuth 2.0 setup, API call and JUnit Test, please refer to [02.MSA template backend configuration and practice(KOR).pdf](https://github.com/eGovFramework/egovframe-msa-edu/files/11084631/02.MSA._.pdf).)
+
+- Start order: config (8888) → discovery (8761) → apigateway (8000) → business services. Business services start with `server.port: 0` (random port), register with Eureka and are called through the API Gateway.
+- The services need MySQL, RabbitMQ and Zipkin. Run `docker compose up -d` in `docker-compose/mysql`, `docker-compose/rabbitmq` and `docker-compose/zipkin`.
+  (The root `docker-compose-up.bat`/`-start.bat`/`-stop.bat`/`-down.bat` handle every setup under `docker-compose` (app, elk, mysql, opensearch, rabbitmq, zipkin). Note that elk and opensearch use the same ports (9200, 5001, 5601) and conflict when started together, so it is recommended to start only one of them individually.)
+- Windows batch build files: `backend-clean-build.bat`, `backend-clean-build-x-test.bat`, `backend-clean-bootJar.bat` (adjust the `JAVA_HOME` path in each file).
 
 ## How to run frontend
 
 ```
-node : 14.8.0
-npm : 6.14.7
+node : 24.22 or later (LTS, `.nvmrc`: 24.22.2)
+npm : 11 or later
 Visual Studio Code : latest
 ```
+
+(5.1.0 frontend stack: Node.js 24, Next.js 16.4, React 19.3, MUI 9.5, MUI X 9.15, TypeScript 6.0, Jotai 3, SWR 2, CKEditor 5 v49)
 
 - Download and install from https://nodejs.org/en/download and check the version.
 
@@ -200,6 +208,8 @@ npm install
 npm run dev
 ```
 
+- admin runs on http://localhost:3000 by default (change it with the `PORT` environment variable, see `.env.local.sample`). portal runs on http://localhost:3001 according to `frontend/portal/.env.local`.
+- The frontend calls the API Gateway (`SERVER_API_URL`, default http://localhost:8000), so the backend services must be running first.
 - On the login screen, enter '1@gmail.com' in the email field and 'test1234!' in the password field to log in.
 
 (For more information, please refer to [03.MSA template frontend configuration and practice(KOR).pdf](https://github.com/eGovFramework/egovframe-msa-edu/files/11084632/03.MSA._.pdf).)

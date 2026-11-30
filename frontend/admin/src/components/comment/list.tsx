@@ -1,25 +1,20 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { AxiosError } from 'axios'
-import { useSetRecoilState } from 'recoil'
-import { useTranslation } from 'next-i18next'
-import classNames from 'classnames'
+import { useSetAtom } from 'jotai'
+import { useTranslation } from 'react-i18next'
 
-import {
-  createStyles,
-  makeStyles,
-  Theme,
-  useTheme,
-} from '@material-ui/core/styles'
-import Box from '@material-ui/core/Box'
-import Card from '@material-ui/core/Card'
-import CardActions from '@material-ui/core/CardActions'
-import CardContent from '@material-ui/core/CardContent'
-import Typography from '@material-ui/core/Typography'
-import ErrorOutlineIcon from '@material-ui/icons/ErrorOutline'
-import RefreshIcon from '@material-ui/icons/Refresh'
-import Link from '@material-ui/core/Link'
-import ExpandMoreIcon from '@material-ui/icons/ExpandMore'
-import Button from '@material-ui/core/Button'
+import { Theme, useTheme } from '@mui/material/styles'
+import { makeStyles } from 'tss-react/mui'
+import Box from '@mui/material/Box'
+import Card from '@mui/material/Card'
+import CardActions from '@mui/material/CardActions'
+import CardContent from '@mui/material/CardContent'
+import Typography from '@mui/material/Typography'
+import ErrorOutlineIcon from '@mui/icons-material/ErrorOutlined'
+import RefreshIcon from '@mui/icons-material/Refresh'
+import Link from '@mui/material/Link'
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
+import Button from '@mui/material/Button'
 
 import { detailButtonsSnackAtom, errorStateSelector } from '@stores'
 import useUser from '@hooks/useUser'
@@ -29,61 +24,58 @@ import { ConfirmDialog, ConfirmDialogProps } from '@components/Confirm'
 import { CustomButtons } from '@components/Buttons'
 import { CommentForm } from './form'
 
-const useStyles = makeStyles((theme: Theme) =>
-  createStyles({
-    commentRoot: {
-      marginTop: theme.spacing(1),
-      padding: theme.spacing(0, 2, 1, 2),
-    },
-    commentBox: {
-      padding: theme.spacing(2, 2, 1, 2),
-    },
-    commentTitle: {
-      display: 'flex',
-      padding: theme.spacing(2, 1),
-    },
-    commentView: {
-      padding: theme.spacing(0),
-    },
-    commentIcon: {
-      marginRight: theme.spacing(0.5),
-      verticalAlign: 'middle',
-    },
-    commentContent: {
-      whiteSpace: 'pre-wrap',
-    },
-    commentDate: {
-      marginRight: theme.spacing(3),
-      padding: theme.spacing(1, 0),
-    },
-    moreBox: {
-      textAlign: 'center',
-      marginTop: theme.spacing(2),
-    },
-    black: {
-      color: 'black',
-    },
-    ml1: {
-      marginLeft: theme.spacing(1),
-    },
-    pd1: {
-      padding: theme.spacing(1),
-    },
-    pdtb1: {
-      padding: theme.spacing(1, 0),
-    },
-    cancel: {
-      textDecoration: 'line-through',
-    },
-  }),
-)
+const useStyles = makeStyles()((theme: Theme) => ({
+  commentRoot: {
+    marginTop: theme.spacing(1),
+    padding: theme.spacing(0, 2, 1, 2),
+  },
+  commentBox: {
+    padding: theme.spacing(2, 2, 1, 2),
+  },
+  commentTitle: {
+    display: 'flex',
+    padding: theme.spacing(2, 1),
+  },
+  commentView: {
+    padding: theme.spacing(0),
+  },
+  commentIcon: {
+    marginRight: theme.spacing(0.5),
+    verticalAlign: 'middle',
+  },
+  commentContent: {
+    whiteSpace: 'pre-wrap',
+  },
+  commentDate: {
+    marginRight: theme.spacing(3),
+    padding: theme.spacing(1, 0),
+  },
+  moreBox: {
+    textAlign: 'center',
+    marginTop: theme.spacing(2),
+  },
+  black: {
+    color: 'black',
+  },
+  ml1: {
+    marginLeft: theme.spacing(1),
+  },
+  pd1: {
+    padding: theme.spacing(1),
+  },
+  pdtb1: {
+    padding: theme.spacing(1, 0),
+  },
+  cancel: {
+    textDecoration: 'line-through',
+  },
+}))
 
 interface ICommentProps {
   boardNo: number
   postsNo: number
   commentUseAt: boolean
   deleteAt: number
-  // eslint-disable-next-line @typescript-eslint/ban-types
   refreshCommentCount: (count) => void
 }
 
@@ -99,7 +91,7 @@ const Comment: React.FC<ICommentProps> = ({
   deleteAt,
   refreshCommentCount,
 }: ICommentProps) => {
-  const classes = useStyles()
+  const { classes, cx } = useStyles()
   const { user } = useUser()
   const { t } = useTranslation()
   const theme = useTheme()
@@ -110,10 +102,10 @@ const Comment: React.FC<ICommentProps> = ({
   const [totalPages, setTotalPages] = useState<number>(0)
 
   // 버튼 component 상태 전이
-  const setSuccessSnackBar = useSetRecoilState(detailButtonsSnackAtom)
+  const setSuccessSnackBar = useSetAtom(detailButtonsSnackAtom)
 
   // 상태관리 hook
-  const setErrorState = useSetRecoilState(errorStateSelector)
+  const setErrorState = useSetAtom(errorStateSelector)
 
   const [openConfirm, setOpenConfirm] = useState<boolean>(false)
   const [confirm, setConfirm] = useState<ConfirmDialogProps>({
@@ -126,7 +118,7 @@ const Comment: React.FC<ICommentProps> = ({
     },
   })
 
-  // const [comments, setComments] = useRecoilState(commentState)
+  // const [comments, setComments] = useAtom(commentState)
   const [comments, setComments] = useState<any[]>([])
 
   // 댓글 데이터 복사본 리턴
@@ -324,14 +316,19 @@ const Comment: React.FC<ICommentProps> = ({
   }
 
   return (
-    <Box boxShadow={1} className={classes.commentRoot}>
+    <Box
+      className={classes.commentRoot}
+      sx={{
+        boxShadow: 1,
+      }}
+    >
       <Box className={classes.commentTitle}>
         <Typography variant="h4" component="h3" className={classes.pdtb1}>
           {t('comment')}
         </Typography>
         <Link
           href="#"
-          className={classNames({
+          className={cx({
             [classes.black]: true,
             [classes.ml1]: true,
             [classes.pdtb1]: true,
@@ -380,13 +377,11 @@ const Comment: React.FC<ICommentProps> = ({
             return (
               <Card
                 key={`comment${comment.commentNo}`}
-                className={classNames({
+                className={cx({
                   [classes.commentBox]: true,
                 })}
                 style={{
-                  paddingLeft: `${
-                    theme.spacing(2) + comment.depthSeq * theme.spacing(4)
-                  }px`,
+                  paddingLeft: theme.spacing(2 + comment.depthSeq * 4),
                 }}
               >
                 <CardContent className={classes.commentView}>
@@ -405,7 +400,7 @@ const Comment: React.FC<ICommentProps> = ({
                   )}
                   <Typography variant="body2" color="textPrimary" component="p">
                     <Box
-                      className={classNames({
+                      className={cx({
                         [classes.commentContent]: true,
                         [classes.cancel]: comment.deleteAt !== 0,
                       })}
@@ -440,8 +435,10 @@ const Comment: React.FC<ICommentProps> = ({
           return (
             <Box
               key={`comment${comment.commentNo}`}
-              boxShadow={1}
               className={classes.pd1}
+              sx={{
+                boxShadow: 1,
+              }}
             >
               <CommentForm
                 boardNo={boardNo}

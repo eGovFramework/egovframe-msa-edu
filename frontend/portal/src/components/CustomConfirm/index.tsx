@@ -1,33 +1,32 @@
 import React, { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import { createStyles, makeStyles, Theme } from '@material-ui/core/styles'
-import Button, { ButtonProps } from '@material-ui/core/Button'
-import Dialog, { DialogProps } from '@material-ui/core/Dialog'
-import DialogActions from '@material-ui/core/DialogActions'
-import DialogContent from '@material-ui/core/DialogContent'
-import DialogContentText from '@material-ui/core/DialogContentText'
-import DialogTitle from '@material-ui/core/DialogTitle'
-import { Color } from '@material-ui/lab/Alert'
-import InfoOutlinedIcon from '@material-ui/icons/InfoOutlined'
-import ErrorOutlineOutlinedIcon from '@material-ui/icons/ErrorOutlineOutlined'
-import ReportProblemOutlinedIcon from '@material-ui/icons/ReportProblemOutlined'
-import CheckCircleOutlineOutlinedIcon from '@material-ui/icons/CheckCircleOutlineOutlined'
-import { Typography } from '@material-ui/core'
+import { Theme } from '@mui/material/styles'
+import { makeStyles } from 'tss-react/mui'
+import Button, { ButtonProps } from '@mui/material/Button'
+import Dialog, { DialogProps } from '@mui/material/Dialog'
+import DialogActions from '@mui/material/DialogActions'
+import DialogContent from '@mui/material/DialogContent'
+import DialogContentText from '@mui/material/DialogContentText'
+import DialogTitle from '@mui/material/DialogTitle'
+import { AlertColor } from '@mui/material/Alert'
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'
+import ErrorOutlineOutlinedIcon from '@mui/icons-material/ErrorOutlineOutlined'
+import ReportProblemOutlinedIcon from '@mui/icons-material/ReportProblemOutlined'
+import CheckCircleOutlineOutlinedIcon from '@mui/icons-material/CheckCircleOutlineOutlined'
+import { Typography } from '@mui/material'
 
-const useStyles = makeStyles((theme: Theme) =>
-  createStyles({
-    icon: {
-      position: 'relative',
-      top: '0.11em',
-      width: theme.typography.h5.fontSize,
-      height: theme.typography.h5.fontSize,
-    },
-  }),
-)
+const useStyles = makeStyles()((theme: Theme) => ({
+  icon: {
+    position: 'relative',
+    top: '0.11em',
+    width: theme.typography.h5.fontSize,
+    height: theme.typography.h5.fontSize,
+  },
+}))
 
 export interface CustomConfirmPrpps extends DialogProps {
   title?: string
-  severity?: Color
+  severity?: AlertColor
   contentText?: string | string[]
   handleConfirm: () => void
   handleCancel: () => void
@@ -48,7 +47,7 @@ const CustomConfirm = (props: CustomConfirmPrpps) => {
     ...rest
   } = props
 
-  const classes = useStyles()
+  const { classes } = useStyles()
 
   const { t } = useTranslation()
 
@@ -71,7 +70,7 @@ const CustomConfirm = (props: CustomConfirmPrpps) => {
       aria-describedby="alert-dialog-description"
       {...rest}
     >
-      <DialogTitle id="alert-dialog-title" disableTypography>
+      <DialogTitle id="alert-dialog-title">
         <Typography variant="h5">
           {icon()} {title || t('common.noti')}
         </Typography>

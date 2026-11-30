@@ -1,64 +1,84 @@
 plugins {
-    id 'org.springframework.boot' version '3.5.6'
-    id 'org.sonarqube' version '3.5.0.2730'
-    id 'io.spring.dependency-management' version '1.1.0'
     id 'java'
+    id 'org.springframework.boot' version '3.5.16'
+    id 'io.spring.dependency-management' version '1.1.7'
 }
 
 group = 'org.egovframe.cloud'
-version = '5.0.0'
-sourceCompatibility = '17'
-targetCompatibility = '17'
+version = '5.1.0'
+description = 'Spring Cloud Gateway (WebFlux)'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
 
 repositories {
     mavenCentral()
-    maven { url "https://maven.egovframe.go.kr/maven/" } // egovframe maven 원격 저장소
+    maven {
+        url = 'https://maven.egovframe.go.kr/maven/' // egovframe maven 원격 저장소
+        mavenContent { releasesOnly() }
+    }
 }
 
 ext {
-    set('egovframeBootParentVersion', '5.0.0')
-    set('springCloudVersion', '2025.0.0')
+    set('egovframeBootParentVersion', '5.1.0')
+    set('jjwtVersion', '0.13.0')
+    set('logstashLogbackEncoderVersion', '8.1')
+    set('springdocVersion', '2.9.1')
+}
+
+dependencyManagement {
+    imports {
+        // eGovFramework Boot Parent 설정 (Spring Boot 3.5.16 · Spring Cloud 2025.0.3 · 실행환경 5.1.0)
+        mavenBom("org.egovframe.boot:egovframe-boot-starter-parent:${egovframeBootParentVersion}") {
+            // parent 가 httpclient5 를 5.6.1 로 올렸으나 httpcore5 는 Spring Boot 관리 버전(5.3.x)으로 남아 Eureka client 레지스트리 조회 시
+            // NoClassDefFoundError(org.apache.hc.core5.io.IOFunction)가 발생하므로 httpclient5 5.6.x 가 요구하는 5.4.x 로 맞춘다.
+            bomProperty 'httpcore5.version', '5.4.4'
+        }
+    }
 }
 
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
     implementation 'org.springframework.boot:spring-boot-starter-security'
     implementation 'org.springframework.boot:spring-boot-starter-webflux'
-    implementation 'org.springframework.cloud:spring-cloud-starter-gateway'
+    // Spring Cloud Gateway 2025.0 : spring-cloud-starter-gateway → spring-cloud-starter-gateway-server-webflux 로 이름 변경
+    implementation 'org.springframework.cloud:spring-cloud-starter-gateway-server-webflux'
     implementation 'org.springframework.cloud:spring-cloud-starter-netflix-eureka-client'
     implementation 'org.springframework.cloud:spring-cloud-starter-config'    // config
     implementation 'org.springframework.cloud:spring-cloud-starter-bootstrap' // config
     implementation 'org.springframework.cloud:spring-cloud-starter-bus-amqp'  // bus
-    implementation 'net.logstash.logback:logstash-logback-encoder:8.0'        // logstash logback
-    implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
-    implementation 'io.jsonwebtoken:jjwt-impl:0.12.6'
-    implementation 'io.jsonwebtoken:jjwt-jackson:0.12.6'
-    implementation 'jakarta.xml.bind:jakarta.xml.bind-api:4.0.0'
-    runtimeOnly 'javax.xml.bind:jaxb-api:2.3.1'
-    runtimeOnly 'org.glassfish.jaxb:jaxb-runtime:2.3.6'
+    implementation "net.logstash.logback:logstash-logback-encoder:${logstashLogbackEncoderVersion}" // logstash logback
 
-    // openapi docs
-    implementation 'org.springdoc:springdoc-openapi-starter-webflux-ui:2.8.13'
+    // JWT
+    implementation "io.jsonwebtoken:jjwt-api:${jjwtVersion}"
+    runtimeOnly "io.jsonwebtoken:jjwt-impl:${jjwtVersion}"
+    runtimeOnly "io.jsonwebtoken:jjwt-jackson:${jjwtVersion}"
 
+    // OpenAPI
+    implementation "org.springdoc:springdoc-openapi-starter-webflux-ui:${springdocVersion}"
+
+    // lombok
     compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'
+    testCompileOnly 'org.projectlombok:lombok'
+    testAnnotationProcessor 'org.projectlombok:lombok'
+
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'io.projectreactor:reactor-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
-dependencyManagement {
-    imports {
-        mavenBom "org.egovframe.boot:egovframe-boot-starter-parent:${egovframeBootParentVersion}" // egovframe Boot Parent 설정
-        mavenBom "org.springframework.cloud:spring-cloud-dependencies:${springCloudVersion}"
-    }
+// Maven finalName 과 동일하게 build/libs/apigateway.jar 하나만 생성한다.
+bootJar {
+    archiveFileName = "${project.name}.jar"
 }
 
-test {
+jar {
+    enabled = false
+}
+
+tasks.named('test') {
     useJUnitPlatform()
-}
-
-// Spring Cache의 SpEL 표현식에서 파라미터 이름을 사용하기 위해 필요
-tasks.withType(JavaCompile) {
-    options.compilerArgs.add('-parameters')
 }

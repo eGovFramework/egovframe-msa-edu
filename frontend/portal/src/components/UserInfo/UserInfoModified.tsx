@@ -7,7 +7,7 @@ import { EMAIL_PATTERN, format, isValidEmail } from '@utils'
 import React, { useMemo } from 'react'
 import { Controller, UseFormGetValues, UseFormSetFocus } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { useRecoilValue, useSetRecoilState } from 'recoil'
+import { useAtomValue, useSetAtom } from 'jotai'
 import { IUserForm, UserInfoProps } from '.'
 
 interface UserInfoModifiedPrpps extends UserInfoProps {
@@ -30,9 +30,9 @@ const UserInfoModified = (props: UserInfoModifiedPrpps) => {
   } = props
   const { t } = useTranslation()
 
-  const user = useRecoilValue(userAtom)
+  const user = useAtomValue(userAtom)
 
-  const setErrorState = useSetRecoilState(errorStateSelector)
+  const setErrorState = useSetAtom(errorStateSelector)
 
   // 이메일 중복확인
   const handleCheckEmail = async () => {

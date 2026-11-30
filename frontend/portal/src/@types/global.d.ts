@@ -1,11 +1,9 @@
 interface Window {
   __localeId__: string
 }
-namespace NodeJS {
-  interface Global {
-    __localeId__: string
-  }
-}
+// 서버(Node) 측 전역 locale (globalThis.__localeId__)
+// eslint-disable-next-line no-var
+declare var __localeId__: string
 
 declare module '*.png' {
   const resource: string

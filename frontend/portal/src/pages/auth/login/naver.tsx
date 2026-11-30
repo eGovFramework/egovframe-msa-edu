@@ -14,7 +14,11 @@ const LoginNaver = () => {
 
   return <></> */
 
-  return <div style={{ display: 'none' }}><NaverLoginButton handleClick={() => {}} /></div>
+  return (
+    <div style={{ display: 'none' }}>
+      <NaverLoginButton handleClick={() => {}} />
+    </div>
+  )
 }
 
 export default LoginNaver

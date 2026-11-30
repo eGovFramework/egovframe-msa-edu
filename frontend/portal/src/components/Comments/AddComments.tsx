@@ -1,7 +1,7 @@
 import React, { createRef, useState } from 'react'
 
 import { useTranslation } from 'react-i18next'
-import { useRecoilValue } from 'recoil'
+import { useAtomValue } from 'jotai'
 import { userAtom } from '@stores'
 import { CommentSavePayload } from '@service'
 import { EditComments, EditCommentsType } from './EditComments'
@@ -15,7 +15,7 @@ const AddComments = (props: WriteByButtonProps) => {
   const { handleRegist, parentComment } = props
   const { t } = useTranslation()
 
-  const user = useRecoilValue(userAtom)
+  const user = useAtomValue(userAtom)
 
   const commentsRef = createRef<EditCommentsType>()
   const [editState, setEditState] = useState<boolean>(false)

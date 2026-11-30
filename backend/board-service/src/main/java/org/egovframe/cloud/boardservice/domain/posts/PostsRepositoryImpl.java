@@ -337,7 +337,7 @@ public class PostsRepositoryImpl implements PostsRepositoryCustom {
 
             updateCount += jpaQueryFactory.update(QPosts.posts)
                     .set(QPosts.posts.deleteAt, deleteAt)
-                    .set(QPosts.posts.lastModifiedBy, userId)
+                    .set(QPosts.posts.modifiedBy, userId)
                     .set(QPosts.posts.modifiedDate, LocalDateTime.now())
                     .where(QPosts.posts.postsId.boardNo.eq(boardNo)
                             .and(QPosts.posts.postsId.postsNo.in(postsNoList)))

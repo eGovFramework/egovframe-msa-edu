@@ -2,7 +2,7 @@ import { currentMenuStateAtom, flatMenusSelect, ISideMenu } from '@stores'
 import { translateToLang } from '@utils'
 import React, { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useRecoilValue } from 'recoil'
+import { useAtomValue } from 'jotai'
 
 interface IBreadcrumb {
   id: ValueType
@@ -10,8 +10,8 @@ interface IBreadcrumb {
 }
 
 const Breadcrumb = () => {
-  const currentMenu = useRecoilValue(currentMenuStateAtom)
-  const flatMenus = useRecoilValue(flatMenusSelect)
+  const currentMenu = useAtomValue(currentMenuStateAtom)
+  const flatMenus = useAtomValue(flatMenusSelect)
 
   const { t, i18n } = useTranslation()
 

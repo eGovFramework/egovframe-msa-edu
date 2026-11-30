@@ -1,0 +1,20 @@
+1795399828193|0|statement|connection 123|url jdbc:h2:mem:testdb|     alter table comment         drop         foreign key FK3sv41rtg7i6je9xvyog9xo9dp|     alter table comment         drop         foreign key FK3sv41rtg7i6je9xvyog9xo9dp
+1795399828194|0|statement|connection 123|url jdbc:h2:mem:testdb|     alter table comment         drop         foreign key FKjcsurpgbnfkrur901t5jdulir|     alter table comment         drop         foreign key FKjcsurpgbnfkrur901t5jdulir
+1795399828195|0|statement|connection 123|url jdbc:h2:mem:testdb|     alter table posts         drop         foreign key FKecadu0m9x5kcvgt7xemjbbs8j|     alter table posts         drop         foreign key FKecadu0m9x5kcvgt7xemjbbs8j
+1795399828196|0|statement|connection 123|url jdbc:h2:mem:testdb|     alter table posts         drop         foreign key FKbkrsv0rvx0pab4vkrrbx6cygo|     alter table posts         drop         foreign key FKbkrsv0rvx0pab4vkrrbx6cygo
+1795399828197|0|statement|connection 123|url jdbc:h2:mem:testdb|     drop table if exists board|     drop table if exists board
+1795399828197|0|statement|connection 123|url jdbc:h2:mem:testdb|     drop table if exists code|     drop table if exists code
+1795399828197|0|statement|connection 123|url jdbc:h2:mem:testdb|     drop table if exists comment|     drop table if exists comment
+1795399828197|0|statement|connection 123|url jdbc:h2:mem:testdb|     drop table if exists posts|     drop table if exists posts
+1795399828198|0|statement|connection 123|url jdbc:h2:mem:testdb|     drop table if exists posts_read|     drop table if exists posts_read
+1795399828198|0|statement|connection 123|url jdbc:h2:mem:testdb|     drop table if exists user|     drop table if exists user
+1795399828216|0|statement|connection 124|url jdbc:h2:mem:testdb|     alter table comment         drop         foreign key FK3sv41rtg7i6je9xvyog9xo9dp|     alter table comment         drop         foreign key FK3sv41rtg7i6je9xvyog9xo9dp
+1795399828217|0|statement|connection 124|url jdbc:h2:mem:testdb|     alter table comment         drop         foreign key FKjcsurpgbnfkrur901t5jdulir|     alter table comment         drop         foreign key FKjcsurpgbnfkrur901t5jdulir
+1795399828218|0|statement|connection 124|url jdbc:h2:mem:testdb|     alter table posts         drop         foreign key FKecadu0m9x5kcvgt7xemjbbs8j|     alter table posts         drop         foreign key FKecadu0m9x5kcvgt7xemjbbs8j
+1795399828219|0|statement|connection 124|url jdbc:h2:mem:testdb|     alter table posts         drop         foreign key FKbkrsv0rvx0pab4vkrrbx6cygo|     alter table posts         drop         foreign key FKbkrsv0rvx0pab4vkrrbx6cygo
+1795399828220|0|statement|connection 124|url jdbc:h2:mem:testdb|     drop table if exists board|     drop table if exists board
+1795399828220|0|statement|connection 124|url jdbc:h2:mem:testdb|     drop table if exists code|     drop table if exists code
+1795399828220|0|statement|connection 124|url jdbc:h2:mem:testdb|     drop table if exists comment|     drop table if exists comment
+1795399828221|0|statement|connection 124|url jdbc:h2:mem:testdb|     drop table if exists posts|     drop table if exists posts
+1795399828221|0|statement|connection 124|url jdbc:h2:mem:testdb|     drop table if exists posts_read|     drop table if exists posts_read
+1795399828221|0|statement|connection 124|url jdbc:h2:mem:testdb|     drop table if exists user|     drop table if exists user

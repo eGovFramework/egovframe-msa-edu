@@ -21,7 +21,14 @@ describe('EMAIL_PATTERN', () => {
   })
 
   describe('비정상 이메일은 거부한다', () => {
-    const invalidEmails = ['', 'user', 'user@', 'user@example', '@example.com', 'a@b.c']
+    const invalidEmails = [
+      '',
+      'user',
+      'user@',
+      'user@example',
+      '@example.com',
+      'a@b.c',
+    ]
 
     invalidEmails.forEach(email => {
       it(`${email || '(빈 문자열)'}`, () => {

@@ -1,4 +1,5 @@
-import { atom } from 'recoil'
+import { atom } from 'jotai'
+import { primitiveAtom } from './utils'
 
 export interface IUser {
   email: string
@@ -12,7 +13,4 @@ export interface IUser {
   verification?: any
 }
 
-export const userAtom = atom<IUser>({
-  key: 'userAtom',
-  default: null,
-})
+export const userAtom = primitiveAtom<IUser>(null)
