@@ -36,9 +36,14 @@ jobs:
           - reserve-request-service
           - user-service
         # 테스트가 통과하는 모듈만 테스트를 포함해 빌드한다.
+        # (reserve-request-service 는 contextLoads·ReserveApiControllerTest 가 아직 실패하여 제외)
         include:
           - { service: config, gradle: build }
           - { service: discovery, gradle: build }
+          - { service: board-service, gradle: build }
+          - { service: portal-service, gradle: build }
+          - { service: reserve-check-service, gradle: build }
+          - { service: reserve-item-service, gradle: build }
 
     steps:
       - uses: actions/checkout@v7
