@@ -4,9 +4,17 @@ on:
   push:
     branches:
       - main
+      - "5.1.x"
+    paths:
+      - 'backend/**'
+      - '.github/workflows/build-backend.yml'
   pull_request:
     branches:
       - main
+      - "5.1.x"
+    paths:
+      - 'backend/**'
+      - '.github/workflows/build-backend.yml'
 
 permissions:
   contents: read
@@ -22,23 +30,26 @@ jobs:
           - board-service
           - config
           - discovery
-          - egovframe-cloud-module-common
           - portal-service
           - reserve-check-service
           - reserve-item-service
           - reserve-request-service
           - user-service
         # 테스트가 통과하는 모듈만 테스트를 포함해 빌드한다.
+        # (reserve-request-service 는 contextLoads·ReserveApiControllerTest 가 아직 실패하여 제외)
         include:
           - { service: config, gradle: build }
           - { service: discovery, gradle: build }
-          - { service: egovframe-cloud-module-common, gradle: build }
+          - { service: board-service, gradle: build }
+          - { service: portal-service, gradle: build }
+          - { service: reserve-check-service, gradle: build }
+          - { service: reserve-item-service, gradle: build }
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           java-version: '17'
           distribution: 'temurin'
