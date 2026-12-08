@@ -1,5 +1,17 @@
 version: 2
+
+# Dependabot 은 기본 브랜치(main)에 있는 이 파일만 읽는다.
+# 유지보수 브랜치(5.1.x)는 같은 설정에 target-branch 를 붙여 한 번 더 둔다.
+#
+# Gradle·Docker 는 큰 버전 업(semver-major)을 받지 않는다.
+# eGovFrame 5.1 기준선(Spring Boot 3.5 · Gradle 8 · JDK 17)을 벗어나기 때문이다.
+#   예) Spring Boot 3 → 4, Gradle Wrapper 8 → 9, eclipse-temurin 17 → 2x
+# GitHub Actions 는 메이저 태그(@v4)로만 고정하므로 큰 버전 업도 받는다.
+# (메이저를 무시하면 Actions 업데이트가 하나도 오지 않는다)
+
 updates:
+  # ===== main =====
+
   # Gradle backend modules
   - package-ecosystem: "gradle"
     directories:
@@ -7,7 +19,6 @@ updates:
       - "/backend/board-service"
       - "/backend/config"
       - "/backend/discovery"
-      - "/backend/egovframe-cloud-module-common"
       - "/backend/portal-service"
       - "/backend/reserve-check-service"
       - "/backend/reserve-item-service"
@@ -19,6 +30,9 @@ updates:
       time: "09:00"
       timezone: "Asia/Seoul"
     open-pull-requests-limit: 10
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     labels:
       - "dependencies"
     commit-message:
@@ -57,6 +71,82 @@ updates:
       time: "09:00"
       timezone: "Asia/Seoul"
     open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    labels:
+      - "docker"
+    commit-message:
+      prefix: "docker"
+      include: "scope"
+
+  # ===== 5.1.x =====
+
+  # Gradle backend modules
+  - package-ecosystem: "gradle"
+    target-branch: "5.1.x"
+    directories:
+      - "/backend/apigateway"
+      - "/backend/board-service"
+      - "/backend/config"
+      - "/backend/discovery"
+      - "/backend/portal-service"
+      - "/backend/reserve-check-service"
+      - "/backend/reserve-item-service"
+      - "/backend/reserve-request-service"
+      - "/backend/user-service"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Asia/Seoul"
+    open-pull-requests-limit: 10
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "deps"
+      include: "scope"
+
+  - package-ecosystem: "github-actions"
+    target-branch: "5.1.x"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Asia/Seoul"
+    open-pull-requests-limit: 3
+    labels:
+      - "ci"
+    commit-message:
+      prefix: "ci"
+      include: "scope"
+
+  # Docker images (Dockerfile, DockerfileK8s under each backend service)
+  - package-ecosystem: "docker"
+    target-branch: "5.1.x"
+    directories:
+      - "/backend/apigateway"
+      - "/backend/board-service"
+      - "/backend/config"
+      - "/backend/discovery"
+      - "/backend/portal-service"
+      - "/backend/reserve-check-service"
+      - "/backend/reserve-item-service"
+      - "/backend/reserve-request-service"
+      - "/backend/user-service"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Asia/Seoul"
+    open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     labels:
       - "docker"
     commit-message:
