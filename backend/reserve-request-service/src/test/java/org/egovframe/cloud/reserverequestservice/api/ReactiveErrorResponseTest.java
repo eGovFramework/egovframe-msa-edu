@@ -1,6 +1,8 @@
 package org.egovframe.cloud.reserverequestservice.api;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.nio.charset.StandardCharsets;
@@ -81,6 +83,21 @@ class ReactiveErrorResponseTest {
                 .expectStatus().is5xxServerError().expectHeader().contentTypeCompatibleWith(MediaType.APPLICATION_JSON)
                 .expectBody().jsonPath("$.status").isEqualTo(500).jsonPath("$.code").isEqualTo("E999")
                 .jsonPath("$.errors").isEmpty();
+    }
+
+    @Test
+    void forgedTokenIsRejectedWithoutCallingService() throws Exception {
+        byte[] otherKey = MessageDigest.getInstance("SHA-256")
+                .digest("another-secret".getBytes(StandardCharsets.UTF_8));
+        String forged = Jwts.builder().subject("advice-test-user").claim("authorities", "ROLE_ADMIN")
+                .signWith(Keys.hmacShaKeyFor(otherKey)).compact();
+
+        // 기본 헤더의 유효 토큰을 지우고 위조 토큰만 보낸다.
+        WebTestClient forgedClient = client.mutate().defaultHeaders(h -> h.remove("Authorization")).build();
+        forgedClient.post().uri("/api/v1/requests/evaluates").header("Authorization", "Bearer " + forged)
+                .contentType(MediaType.APPLICATION_JSON).bodyValue(VALID_CLIENT_INPUT).exchange()
+                .expectStatus().isUnauthorized();
+        verify(reserveService, never()).create(any());
     }
 
     @Test
