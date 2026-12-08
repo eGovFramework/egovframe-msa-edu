@@ -2,12 +2,7 @@ version: 2
 
 # Dependabot 은 기본 브랜치(main)에 있는 이 파일만 읽는다.
 # 유지보수 브랜치(5.1.x)는 같은 설정에 target-branch 를 붙여 한 번 더 둔다.
-#
-# Gradle·Docker 는 큰 버전 업(semver-major)을 받지 않는다.
-# eGovFrame 5.1 기준선(Spring Boot 3.5 · Gradle 8 · JDK 17)을 벗어나기 때문이다.
-#   예) Spring Boot 3 → 4, Gradle Wrapper 8 → 9, eclipse-temurin 17 → 2x
-# GitHub Actions 는 메이저 태그(@v4)로만 고정하므로 큰 버전 업도 받는다.
-# (메이저를 무시하면 Actions 업데이트가 하나도 오지 않는다)
+# (그룹 이름도 브랜치별로 달리 두어 PR 제목에서 구분한다)
 
 updates:
   # ===== main =====
@@ -29,12 +24,22 @@ updates:
       day: "monday"
       time: "09:00"
       timezone: "Asia/Seoul"
-    open-pull-requests-limit: 10
-    ignore:
-      - dependency-name: "*"
-        update-types: ["version-update:semver-major"]
-    labels:
-      - "dependencies"
+    # Routine major upgrades are reviewed as explicit migrations. This only
+    # limits version updates; Dependabot security updates remain enabled.
+    allow:
+      - dependency-type: "all"
+        update-types:
+          - "version-update:semver-minor"
+          - "version-update:semver-patch"
+    groups:
+      gradle-dependencies:
+        group-by: "dependency-name"
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+    open-pull-requests-limit: 5
     commit-message:
       prefix: "deps"
       include: "scope"
@@ -46,9 +51,11 @@ updates:
       day: "monday"
       time: "09:00"
       timezone: "Asia/Seoul"
-    open-pull-requests-limit: 3
-    labels:
-      - "ci"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+    open-pull-requests-limit: 1
     commit-message:
       prefix: "ci"
       include: "scope"
@@ -70,12 +77,21 @@ updates:
       day: "monday"
       time: "09:00"
       timezone: "Asia/Seoul"
-    open-pull-requests-limit: 5
-    ignore:
-      - dependency-name: "*"
-        update-types: ["version-update:semver-major"]
-    labels:
-      - "docker"
+    # Keep the declared runtime line stable; major image changes are manual.
+    allow:
+      - dependency-type: "all"
+        update-types:
+          - "version-update:semver-minor"
+          - "version-update:semver-patch"
+    groups:
+      docker-images:
+        group-by: "dependency-name"
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+    open-pull-requests-limit: 3
     commit-message:
       prefix: "docker"
       include: "scope"
@@ -100,12 +116,22 @@ updates:
       day: "monday"
       time: "09:00"
       timezone: "Asia/Seoul"
-    open-pull-requests-limit: 10
-    ignore:
-      - dependency-name: "*"
-        update-types: ["version-update:semver-major"]
-    labels:
-      - "dependencies"
+    # Routine major upgrades are reviewed as explicit migrations. This only
+    # limits version updates; Dependabot security updates remain enabled.
+    allow:
+      - dependency-type: "all"
+        update-types:
+          - "version-update:semver-minor"
+          - "version-update:semver-patch"
+    groups:
+      gradle-dependencies-5.1.x:
+        group-by: "dependency-name"
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+    open-pull-requests-limit: 5
     commit-message:
       prefix: "deps"
       include: "scope"
@@ -118,9 +144,11 @@ updates:
       day: "monday"
       time: "09:00"
       timezone: "Asia/Seoul"
-    open-pull-requests-limit: 3
-    labels:
-      - "ci"
+    groups:
+      github-actions-5.1.x:
+        patterns:
+          - "*"
+    open-pull-requests-limit: 1
     commit-message:
       prefix: "ci"
       include: "scope"
@@ -143,12 +171,21 @@ updates:
       day: "monday"
       time: "09:00"
       timezone: "Asia/Seoul"
-    open-pull-requests-limit: 5
-    ignore:
-      - dependency-name: "*"
-        update-types: ["version-update:semver-major"]
-    labels:
-      - "docker"
+    # Keep the declared runtime line stable; major image changes are manual.
+    allow:
+      - dependency-type: "all"
+        update-types:
+          - "version-update:semver-minor"
+          - "version-update:semver-patch"
+    groups:
+      docker-images-5.1.x:
+        group-by: "dependency-name"
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+    open-pull-requests-limit: 3
     commit-message:
       prefix: "docker"
       include: "scope"

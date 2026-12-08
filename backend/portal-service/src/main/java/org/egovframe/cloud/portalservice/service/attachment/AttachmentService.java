@@ -141,7 +141,7 @@ public class AttachmentService extends AbstractService {
 
         return AttachmentEditorResponseDto.builder()
                 .uploaded(1)
-                .url(EDITOR_PATH.replaceAll(FILE_SEPARATOR, EDITOR_FILE_SEPARATOR) + EDITOR_FILE_SEPARATOR + storeFile)
+                .url(EDITOR_PATH.replace("/", EDITOR_FILE_SEPARATOR) + EDITOR_FILE_SEPARATOR + storeFile)
                 .originalFileName(editorRequestDto.getOriginalName())
                 .size(editorRequestDto.getSize())
                 .fileType(editorRequestDto.getFileType())
@@ -157,7 +157,7 @@ public class AttachmentService extends AbstractService {
      */
     @Transactional(readOnly = true)
     public AttachmentImageResponseDto loadImage(String imagename) {
-        return storageUtils.loadImage(imagename.replaceAll(EDITOR_FILE_SEPARATOR, FILE_SEPARATOR));
+        return storageUtils.loadImage(imagename.replace(EDITOR_FILE_SEPARATOR, FILE_SEPARATOR));
     }
 
     /**
