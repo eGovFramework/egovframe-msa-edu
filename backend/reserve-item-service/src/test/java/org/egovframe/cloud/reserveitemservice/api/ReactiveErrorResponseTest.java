@@ -29,7 +29,7 @@ import reactor.core.publisher.Mono;
         "spring.cloud.stream.function.autodetect=false", "spring.cloud.function.definition=",
         "spring.rabbitmq.listener.simple.auto-startup=false",
         "spring.r2dbc.url=r2dbc:h2:mem:///adviceitem;DB_CLOSE_DELAY=-1",
-        "messages.directory=classpath:/messages", "token.secret=synthetic-advice-test-only",
+        "messages.directory=build/messages", "token.secret=synthetic-advice-test-only",
         "management.tracing.enabled=false", "spring.sql.init.mode=never"
 })
 class ReactiveErrorResponseTest {

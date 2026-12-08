@@ -24,7 +24,6 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.amqp.core.AmqpAdmin;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.autoconfigure.jackson.JacksonAutoConfiguration;
 import org.springframework.boot.autoconfigure.validation.ValidationAutoConfiguration;
@@ -35,6 +34,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.cloud.stream.function.StreamBridge;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.support.StaticMessageSource;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -132,10 +132,12 @@ class ReserveRequestValidationHttpTest {
         return body;
     }
 
-    @SpringBootConfiguration
+    // @SpringBootConfiguration 이면 같은 패키지에서 classes 를 지정하지 않은 다른 @SpringBootTest 가
+    // 실제 애플리케이션 대신 이 최소 구성을 찾아 쓰게 된다. 그래서 일반 @Configuration 으로 둔다.
+    @Configuration(proxyBeanMethods = false)
     @ImportAutoConfiguration({ReactiveWebServerFactoryAutoConfiguration.class,
         WebFluxAutoConfiguration.class, HttpHandlerAutoConfiguration.class, JacksonAutoConfiguration.class, ValidationAutoConfiguration.class})
-    // Direct advice import compensates for unmerged prerequisite PR #316; discovery is tested there.
+    // 최소 테스트 애플리케이션이라 advice 를 직접 import 한다. 서비스의 advice 스캔 등록은 ReactiveErrorResponseTest 가 검증한다.
     @Import({ReserveApiController.class, ReserveService.class, ExceptionHandlerAdvice.class})
     static class HttpApplication {
         @Bean LeaveaTrace leaveaTrace() {
