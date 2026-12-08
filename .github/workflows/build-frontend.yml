@@ -4,12 +4,14 @@ on:
   push:
     branches:
       - main
+      - "5.1.x"
     paths:
       - 'frontend/**'
       - '.github/workflows/build-frontend.yml'
   pull_request:
     branches:
       - main
+      - "5.1.x"
     paths:
       - 'frontend/**'
       - '.github/workflows/build-frontend.yml'

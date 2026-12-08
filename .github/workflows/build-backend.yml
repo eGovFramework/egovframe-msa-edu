@@ -4,12 +4,14 @@ on:
   push:
     branches:
       - main
+      - "5.1.x"
     paths:
       - 'backend/**'
       - '.github/workflows/build-backend.yml'
   pull_request:
     branches:
       - main
+      - "5.1.x"
     paths:
       - 'backend/**'
       - '.github/workflows/build-backend.yml'
@@ -28,7 +30,6 @@ jobs:
           - board-service
           - config
           - discovery
-          - egovframe-cloud-module-common
           - portal-service
           - reserve-check-service
           - reserve-item-service
@@ -38,7 +39,6 @@ jobs:
         include:
           - { service: config, gradle: build }
           - { service: discovery, gradle: build }
-          - { service: egovframe-cloud-module-common, gradle: build }
 
     steps:
       - uses: actions/checkout@v7
