@@ -236,3 +236,59 @@ npm run dev
 - [02.MSA템플릿 백엔드구성 및 실습.pdf](https://github.com/eGovFramework/egovframe-msa-edu/files/11084631/02.MSA._.pdf)
 - [03.MSA템플릿 프론트엔드구성 및 실습.pdf](https://github.com/eGovFramework/egovframe-msa-edu/files/11084632/03.MSA._.pdf)
 - [04.MSA템플릿 이벤트스트림구성 및 실습.pdf](https://github.com/eGovFramework/egovframe-msa-edu/files/11084633/04.MSA._.pdf)
+
+## 보안 주의사항
+
+> [!WARNING]
+> 이 저장소는 MSA 를 배우기 위한 **교육용 소스코드**이므로 **운영 서비스의 샘플이나 템플릿으로 사용하지 않는다.**
+>
+> 실습하기 쉽도록 Actuator 와 API 문서(Swagger)를 인증 없이 열어 두었고, 계정, 비밀번호, JWT 서명키도 저장소에 그대로 공개되어 있다. 이 소스코드를 참고하여 운영 서버에 배포한다면 공개된 비밀값을 모두 바꾸고, 아래 두 가지를 반드시 적용한다.
+
+### 1. Actuator 끄기
+
+Actuator 는 서버의 상태, 설정값, 메모리 내용 등을 보여 주는 Spring Boot 의 관리 기능이다. 외부에서 접근할 수 있으면 비밀번호와 키가 유출되거나 서버 설정이 바뀔 수 있다.
+
+아래 프로젝트의 `src/main/resources/application.yml` 에 있는 `management` 설정을 다음과 같이 바꾸어, 헬스체크에 쓰는 `health` 만 남기고 모두 끈다. discovery 는 따로 설정하지 않아도 `health` 만 공개한다.
+
+- `backend/apigateway`, `backend/config`
+- `backend/user-service` 등 이름이 `-service` 로 끝나는 6개 프로젝트
+
+```yaml
+management:
+  endpoints:
+    access:
+      default: read-only   # 설정을 바꾸는 기능은 막는다
+    jmx:
+      exposure:
+        exclude: "*"       # JMX 로도 공개하지 않는다
+    web:
+      exposure:
+        include: health    # health 만 공개한다 (기존: health, info)
+  endpoint:
+    health:
+      show-details: never  # 상태(UP, DOWN)만 보여 준다
+```
+
+- `include` 에 `"*"`(전체)를 넣거나 `env`, `heapdump` 등을 추가하지 않는다. `heapdump` 는 서버 메모리를 통째로 내려받게 하므로 그 안의 비밀번호와 키가 함께 유출된다.
+- `health` 는 Docker Compose 와 Kubernetes 의 헬스체크가 사용하므로 끄지 않는다.
+- 적용 후 외부에서 `https://<API Gateway 주소>/actuator/info` 와 `https://<API Gateway 주소>/user-service/actuator/info` 에 접속했을 때 내용 대신 오류(`404`, `401`, `403` 등)가 나오면 정상이다.
+
+### 2. Swagger(API 문서) 끄기
+
+Swagger 는 모든 API 의 주소와 호출 방법을 보여 주는 문서 화면이다. 운영 서버에서 열려 있으면 공격할 API 목록을 공격자에게 알려 주는 것과 같다.
+
+아래 파일의 `springdoc` 설정에서 `enabled` 를 모두 `false` 로 바꾼다.
+
+- API Gateway: `backend/apigateway/src/main/resources/application.yml`
+- `-service` 로 끝나는 6개 서비스: Config 서버가 읽는 `config/` 폴더의 `user-service.yml` 등 6개 파일 (`backend/config/config/` 에도 같은 파일이 있으므로 함께 바꾼다)
+
+```yaml
+springdoc:
+  api-docs:
+    enabled: false   # API 문서(/v3/api-docs)를 끈다
+  swagger-ui:
+    enabled: false   # Swagger 화면(/swagger-ui.html)을 끈다
+```
+
+- Swagger 가 필요하면 운영 서버가 아닌 개발 서버에서만 켠다.
+- 적용 후 외부에서 `https://<API Gateway 주소>/swagger-ui.html` 과 `https://<API Gateway 주소>/user-service/v3/api-docs` 에 접속했을 때 오류가 나오면 정상이다.
