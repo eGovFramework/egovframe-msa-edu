@@ -2,14 +2,12 @@ package org.egovframe.cloud.apigateway.config;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.support.ReloadableResourceBundleMessageSource;
-import org.springframework.util.StringUtils;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -37,24 +35,14 @@ import lombok.extern.slf4j.Slf4j;
 @Configuration
 public class MessageSourceConfig {
 
-    @Value("${messages.directory}")
-    private String messagesDirectory;
-
-    @Value("${spring.profiles.active:default}")
-    private String profile;
-
     @Bean
-    MessageSource messageSource() {
+    MessageSource messageSource(@Value("${messages.directory}") String messagesDirectory,
+                                @Value("${spring.profiles.active:default}") String profile) {
         ReloadableResourceBundleMessageSource messageSource = new ReloadableResourceBundleMessageSource();
-        final String MESSAGES = "/messages";
-        if ("default".equals(profile)) {
-            Path fileStorageLocation = Paths.get(messagesDirectory).toAbsolutePath().normalize();
-            String dbMessages = StringUtils.cleanPath("file://" + fileStorageLocation + MESSAGES);
-            log.info("DB MessageSource location = {}", dbMessages);
-            messageSource.setBasenames(dbMessages);
-        } else {
-            messageSource.setBasenames(messagesDirectory + MESSAGES);
-        }
+        String basename = "default".equals(profile)
+                ? Path.of(messagesDirectory, "messages").toAbsolutePath().normalize().toUri().toString()
+                : messagesDirectory + "/messages";
+        messageSource.setBasename(basename);
         messageSource.getBasenameSet().forEach(s -> log.info("messageSource getBasenameSet={}", s));
 
         messageSource.setCacheSeconds(60); // 메시지 파일 변경 감지 간격

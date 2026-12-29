@@ -23,8 +23,6 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import reactor.core.publisher.Mono;
 
-// 같은 패키지의 ReserveRequestValidationHttpTest.HttpApplication(@SpringBootConfiguration)이 아니라
-// 실제 서비스 애플리케이션(보안·advice 스캔 포함)을 띄우도록 명시한다.
 @SpringBootTest(classes = ReserveRequestServiceApplication.class,
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
         "spring.main.web-application-type=reactive",

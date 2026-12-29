@@ -1,6 +1,8 @@
 package org.egovframe.cloud.userservice.api.user;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.egovframe.cloud.userservice.support.TestTokens;
 import org.egovframe.cloud.common.domain.Role;
 import org.egovframe.cloud.userservice.api.user.dto.UserResponseDto;
 import org.egovframe.cloud.userservice.api.user.dto.UserSaveRequestDto;
@@ -8,6 +10,7 @@ import org.egovframe.cloud.userservice.api.user.dto.UserUpdateRequestDto;
 import org.egovframe.cloud.userservice.domain.user.User;
 import org.egovframe.cloud.userservice.domain.user.UserRepository;
 import org.egovframe.cloud.userservice.domain.user.UserStateCode;
+import org.egovframe.cloud.userservice.domain.user.UserFindPasswordRepository;
 import org.egovframe.cloud.userservice.service.user.UserService;
 import org.json.JSONObject;
 import org.junit.jupiter.api.*;
@@ -15,6 +18,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -30,15 +36,24 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
-import org.springframework.web.client.RestClientException;
 import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.filter.CharacterEncodingFilter;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.mail.MailSendException;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.JavaMailSenderImpl;
+import jakarta.mail.Message;
+import jakarta.mail.internet.MimeMessage;
+import org.mockito.ArgumentCaptor;
 
 import java.util.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
-@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @EnableConfigurationProperties
 @ActiveProfiles(profiles = "test")
@@ -53,9 +68,15 @@ class UserApiControllerTest {
     @Autowired
     private TestRestTemplate restTemplate;
 
-    //    private static final String USER_SERVICE_URL = "http://localhost:8000/user-service";
+    // SMTP is the sole replacement: controller, service, token persistence and authorization remain real.
+    @MockitoBean
+    private JavaMailSender javaMailSender;
+
+    @Autowired
+    private UserFindPasswordRepository userFindPasswordRepository;
+
     private static final String TEST_COM = "@test.com";
-    private static final String TEST_EMAIL = System.currentTimeMillis() + TEST_COM;
+    private static final String TEST_EMAIL = "account@example.test";
     private static final String TEST_PASSWORD = "test1234!";
 
     /**
@@ -83,7 +104,7 @@ class UserApiControllerTest {
     /**
      * 테스트 데이터
      */
-    private List<User> datas = new ArrayList<>();
+    private final List<Long> createdUserIds = new ArrayList<>();
     private final Integer GIVEN_DATA_COUNT = 10;
     private final String USER_NAME_PREFIX = "USER";
     private final String TOKEN = "1234567890";
@@ -101,18 +122,21 @@ class UserApiControllerTest {
                 .build();
     }
 
-    @Test
-    @Order(Integer.MAX_VALUE)
-    public void cleanup() {
-        // 테스트 후 데이터 삭제
-        List<User> users = userRepository.findByEmailContains("test.com");
-        users.forEach(user -> userRepository.deleteById(user.getId()));
+    @AfterEach
+    void cleanup() {
+        userRepository.deleteAllByIdInBatch(createdUserIds);
     }
 
     @Test
-    @Order(Integer.MIN_VALUE)
-    public void 사용자_등록된다() {
-        // given
+    void 이메일_부분검색은_밑줄을_와일드카드로_해석하지_않는다() {
+        User expected = insertUser("test_user@example.test");
+        insertUser("testXuser@example.test");
+
+        assertThat(userRepository.findByEmailContains("test_user"))
+                .extracting(User::getId).containsExactly(expected.getId());
+    }
+
+    private void registerUser() {
         UserSaveRequestDto userSaveRequestDto = UserSaveRequestDto.builder()
                 .userName("사용자")
                 .email(TEST_EMAIL)
@@ -120,7 +144,12 @@ class UserApiControllerTest {
                 .roleId(Role.USER.getKey())
                 .userStateCode("01")
                 .build();
-        userService.save(userSaveRequestDto);
+        createdUserIds.add(userService.save(userSaveRequestDto));
+    }
+
+    @Test
+    public void 사용자_등록된다() {
+        registerUser();
 
         // when
         UserResponseDto findUser = userService.findByEmail(TEST_EMAIL);
@@ -130,9 +159,9 @@ class UserApiControllerTest {
     }
 
     @Test
-    @Order(2)
     public void 사용자_수정된다() {
         // given
+        registerUser();
         UserResponseDto findUser = userService.findByEmail(TEST_EMAIL);
         UserUpdateRequestDto userUpdateRequestDto = UserUpdateRequestDto.builder()
                 .userName("사용자수정")
@@ -150,25 +179,32 @@ class UserApiControllerTest {
     }
 
     @Test
-    public void 사용자_등록오류() {
-        // given
+    public void 사용자_등록오류() throws Exception {
+        // given: 검증을 통과하지 못하는 요청 본문 (이메일 형식, 비밀번호 규칙, 필수값 누락)
         UserSaveRequestDto userSaveRequestDto = UserSaveRequestDto.builder()
                 .userName("사용자")
                 .email("email")
                 .password("test")
                 .build();
 
-        String url = "/api/v1/users";
+        HttpHeaders headers = new HttpHeaders();
+        headers.set(HttpHeaders.AUTHORIZATION, TestTokens.bearer("admin-1", TestTokens.ADMIN));
 
-        RestClientException restClientException = Assertions.assertThrows(RestClientException.class, () -> {
-            restTemplate.postForEntity(url, userSaveRequestDto, Long.class);
-        });
-        System.out.println("restClientException.getMessage() = " + restClientException.getMessage());
+        // when
+        ResponseEntity<String> response = restTemplate.exchange("/api/v1/users", HttpMethod.POST,
+                new HttpEntity<>(userSaveRequestDto, headers), String.class);
+
+        // then: ExceptionHandlerAdvice 의 검증 오류 응답
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        JsonNode body = objectMapper.readTree(response.getBody());
+        assertThat(body.get("status").asInt()).isEqualTo(400);
+        assertThat(body.get("errors").isEmpty()).isFalse();
     }
 
     @Test
     public void 사용자_로그인된다() throws Exception {
         // given
+        registerUser();
         JSONObject loginJson = new JSONObject();
         loginJson.put("email", TEST_EMAIL);
         loginJson.put("password", TEST_PASSWORD);
@@ -176,13 +212,14 @@ class UserApiControllerTest {
         String url = "/login";
 
         ResponseEntity<String> responseEntity = restTemplate.postForEntity(url, loginJson.toString(), String.class);
-        responseEntity.getHeaders().entrySet().forEach(System.out::println);
-        assertThat(responseEntity.getHeaders().containsKey("access-token")).isTrue();
+        assertThat(responseEntity.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(responseEntity.getHeaders().getFirst("access-token")).isNotBlank();
     }
 
     @Test
     public void 사용자_로그인_오류발생한다() throws Exception {
         // given
+        registerUser();
         JSONObject loginJson = new JSONObject();
         loginJson.put("email", TEST_EMAIL);
         loginJson.put("password", "test");
@@ -190,8 +227,12 @@ class UserApiControllerTest {
         String url = "/login";
 
         ResponseEntity<String> responseEntity = restTemplate.postForEntity(url, loginJson.toString(), String.class);
-        System.out.println("responseEntity = " + responseEntity);
-        assertThat(responseEntity.getHeaders().containsKey("access-token")).isFalse();
+        // 필터의 401은 /error 디스패치에서 익명 접근이 거부되면 403으로 전달된다.
+        assertThat(responseEntity.getStatusCode()).isIn(HttpStatus.UNAUTHORIZED, HttpStatus.FORBIDDEN);
+        assertThat(responseEntity.getHeaders()).doesNotContainKeys("access-token", "refresh-token");
+        User user = userRepository.findByEmail(TEST_EMAIL).orElseThrow();
+        assertThat(user.getLoginFailCount()).isEqualTo(1);
+        assertThat(user.getRefreshToken()).isNull();
     }
 
     /**
@@ -219,8 +260,6 @@ class UserApiControllerTest {
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.numberOfElements").value(GIVEN_DATA_COUNT))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.content[0].userName").value(USER_NAME_PREFIX + "1"));
-
-        deleteUsers();
     }
 
     /**
@@ -230,7 +269,7 @@ class UserApiControllerTest {
     @WithMockUser(roles = "ADMIN")
     void 사용자_상세_조회() throws Exception {
         // given
-        User entity = insertUser();
+        User entity = insertUser("1" + TEST_COM);
 
         final String userId = entity.getUserId();
 
@@ -247,8 +286,6 @@ class UserApiControllerTest {
                 .andExpect(MockMvcResultMatchers.jsonPath("$.email").value(entity.getEmail()))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.roleId").value(entity.getRole().getKey()))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.userStateCode").value(entity.getUserStateCode()));
-
-        deleteUser(entity.getId());
     }
 
     /**
@@ -280,10 +317,10 @@ class UserApiControllerTest {
     @Test
     void 이메일_중복_확인_테스트() throws Exception {
         // given
-        User entity = insertUser();
+        User entity = insertUser("1" + TEST_COM);
 
         Map<String, Object> params = new HashMap<>();
-        params.put("email", "1" + TEST_COM);
+        params.put("email", entity.getEmail());
 
         // when
         ResultActions resultActions = mvc.perform(MockMvcRequestBuilders.post(URL + "/exists")
@@ -296,8 +333,6 @@ class UserApiControllerTest {
                 .andDo(MockMvcResultHandlers.print())
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.content().string("true"));
-
-        deleteUser(entity.getId());
     }
 
     /**
@@ -320,18 +355,16 @@ class UserApiControllerTest {
                 .content(objectMapper.writeValueAsString(params)));
 
         // then
+        Optional<User> joined = userRepository.findByEmail(email);
+        joined.ifPresent(user -> createdUserIds.add(user.getId()));
         resultActions
                 .andDo(MockMvcResultHandlers.print())
                 .andExpect(MockMvcResultMatchers.status().isCreated())
                 .andExpect(MockMvcResultMatchers.content().string("true"));
 
-//        userRepository.findByEmail("test_join" + TEST_COM).ifPresent(u -> deleteUser(u.getId()));
-
-        User user = userRepository.findByEmail(email).orElseThrow(() -> new UsernameNotFoundException(String.format("[%s]사용자가 없습니다.", email)));
+        User user = joined.orElseThrow();
         assertThat(user.getUserName()).isEqualTo(USER_NAME_PREFIX + "1");
         assertThat(user.getEmail()).isEqualTo(email);
-
-        deleteUser(user.getId());
     }
 
     /**
@@ -340,10 +373,9 @@ class UserApiControllerTest {
     @Test
     void 사용자_비밀번호_찾기_테스트() throws Exception {
         // given
-        Map<String, Object> userData = new HashMap<>();
-        userData.put("email", "give928@gmail.com");
-
-        User user = insertUser(userData);
+        User user = insertUser("password-failure@example.test");
+        when(javaMailSender.createMimeMessage()).thenAnswer(invocation -> new JavaMailSenderImpl().createMimeMessage());
+        doThrow(new MailSendException("Test SMTP delivery failure")).when(javaMailSender).send(any(MimeMessage.class));
 
         Map<String, Object> params = new HashMap<>();
         params.put("userName", user.getUserName());
@@ -360,9 +392,46 @@ class UserApiControllerTest {
         // then
         resultActions
                 .andDo(MockMvcResultHandlers.print())
-                .andExpect(MockMvcResultMatchers.status().isBadRequest()); // 계정 설정 안되어 있으므로 연결하지 못함.
+                .andExpect(MockMvcResultMatchers.status().isBadRequest()); // SMTP boundary reports a deterministic delivery failure.
+        verify(javaMailSender).send(any(MimeMessage.class));
+        assertThat(userFindPasswordRepository.findNextRequestNo(user.getEmail())).isEqualTo(1);
+    }
 
-        deleteUser(user.getId());
+    @Test
+    void 사용자_비밀번호_찾기는_메일_내용과_DB_토큰을_생성한다() throws Exception {
+        User user = insertUser("password-success@example.test");
+        when(javaMailSender.createMimeMessage()).thenAnswer(invocation -> new JavaMailSenderImpl().createMimeMessage());
+
+        Map<String, Object> params = new HashMap<>();
+        params.put("userName", user.getUserName());
+        params.put("emailAddr", user.getEmail());
+        params.put("mainUrl", "http://localhost:4000");
+        params.put("changePasswordUrl", "http://localhost:4000/user/password/change");
+
+        mvc.perform(MockMvcRequestBuilders.post(URL + "/password/find")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(params)))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.content().string("true"));
+
+        ArgumentCaptor<MimeMessage> sent = ArgumentCaptor.forClass(MimeMessage.class);
+        verify(javaMailSender).send(sent.capture());
+        MimeMessage message = sent.getValue();
+        assertThat(message.getRecipients(Message.RecipientType.TO)[0].toString()).isEqualTo(user.getEmail());
+        String html = (String) message.getContent();
+        java.util.regex.Matcher token = java.util.regex.Pattern.compile("\\?token=([a-f0-9]{32})").matcher(html);
+        assertThat(token.find()).as("Password-reset mail contains a generated token URL").isTrue();
+        String tokenValue = token.group(1);
+        var persisted = userFindPasswordRepository.findByTokenValue(tokenValue).orElseThrow();
+        try {
+            assertThat(persisted.getUserFindPasswordId().getEmailAddr()).isEqualTo(user.getEmail());
+            assertThat(html).contains(user.getUserName(), "http://localhost:4000/user/password/change?token=" + tokenValue);
+            mvc.perform(MockMvcRequestBuilders.get(URL + "/password/valid/" + tokenValue))
+                    .andExpect(MockMvcResultMatchers.status().isOk())
+                    .andExpect(MockMvcResultMatchers.content().string("true"));
+        } finally {
+            userFindPasswordRepository.delete(persisted);
+        }
     }
 
     /**
@@ -416,10 +485,7 @@ class UserApiControllerTest {
         // given
         final String userId = "test-user";
 
-        Map<String, Object> userData = new HashMap<>();
-        userData.put("userId", userId);
-
-        User entity = insertUser(userData);
+        User entity = insertUser(userId, "1" + TEST_COM);
 
         final Long userNo = entity.getId();
 
@@ -442,8 +508,6 @@ class UserApiControllerTest {
 
         User user = selectUser(userNo).orElseThrow(() -> new UsernameNotFoundException(String.format("[%d]사용자가 없습니다.", userNo)));
         assertThat(user.getEncryptedPassword()).isNotEqualTo(entity.getEncryptedPassword());
-
-        deleteUser(entity.getId());
     }
 
     /**
@@ -455,10 +519,7 @@ class UserApiControllerTest {
         // given
         final String userId = "test-user";
 
-        Map<String, Object> userData = new HashMap<>();
-        userData.put("userId", userId);
-
-        User entity = insertUser(userData);
+        insertUser(userId, "1" + TEST_COM);
 
         Map<String, Object> params = new HashMap<>();
         params.put("password", DECRYPTED_PASSWORD);
@@ -474,8 +535,6 @@ class UserApiControllerTest {
                 .andDo(MockMvcResultHandlers.print())
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.content().string("true"));
-
-        deleteUser(entity.getId());
     }
 
     /**
@@ -487,10 +546,7 @@ class UserApiControllerTest {
         // given
         final String userId = "test-user";
 
-        Map<String, Object> userData = new HashMap<>();
-        userData.put("userId", userId);
-
-        User entity = insertUser(userData);
+        User entity = insertUser(userId, "1" + TEST_COM);
 
         final Long userNo = entity.getId();
         final String userName = "TEST-USER";
@@ -517,8 +573,6 @@ class UserApiControllerTest {
         User user = selectUser(userNo).orElseThrow(() -> new UsernameNotFoundException(String.format("[%d]사용자가 없습니다.", userNo)));
         assertThat(user.getUserName()).isEqualTo(userName);
         assertThat(user.getEmail()).isEqualTo(email);
-
-        deleteUser(entity.getId());
     }
 
     /**
@@ -530,10 +584,7 @@ class UserApiControllerTest {
         // given
         final String userId = "test-user";
 
-        Map<String, Object> userData = new HashMap<>();
-        userData.put("userId", userId);
-
-        User entity = insertUser(userData);
+        User entity = insertUser(userId, "1" + TEST_COM);
 
         final Long userNo = entity.getId();
 
@@ -555,8 +606,6 @@ class UserApiControllerTest {
 
         User user = selectUser(userNo).orElseThrow(() -> new UsernameNotFoundException(String.format("[%d]사용자가 없습니다.", userNo)));
         assertThat(user.getUserStateCode()).isEqualTo(UserStateCode.LEAVE.getKey());
-
-        deleteUser(entity.getId());
     }
 
     /**
@@ -568,10 +617,7 @@ class UserApiControllerTest {
         // given
         final String userId = "test-user";
 
-        Map<String, Object> userData = new HashMap<>();
-        userData.put("userId", userId);
-
-        User entity = insertUser(userData);
+        User entity = insertUser(userId, "1" + TEST_COM);
 
         final Long userNo = entity.getId();
 
@@ -588,8 +634,6 @@ class UserApiControllerTest {
 
         User user = selectUser(userNo).orElseThrow(() -> new UsernameNotFoundException(String.format("[%d]사용자가 없습니다.", userNo)));
         assertThat(user.getUserStateCode()).isEqualTo(UserStateCode.DELETE.getKey());
-
-        deleteUser(entity.getId());
     }
 
     /**
@@ -597,55 +641,32 @@ class UserApiControllerTest {
      */
     private void insertUsers() {
         for (int i = 1; i <= GIVEN_DATA_COUNT; i++) {
-            datas.add(userRepository.save(User.builder()
+            createdUserIds.add(userRepository.save(User.builder()
                     .userId(UUID.randomUUID().toString())
                     .encryptedPassword(ENCRYPTED_PASSWORD)
                     .userName(USER_NAME_PREFIX + i)
                     .email(i + TEST_COM)
                     .role(Role.USER)
                     .userStateCode(UserStateCode.NORMAL.getKey())
-                    .build()));
+                    .build()).getId());
         }
     }
 
-    /**
-     * 테스트 데이터 삭제
-     */
-    private void deleteUsers() {
-        if (datas != null) {
-            if (!datas.isEmpty()) userRepository.deleteAll(datas);
-
-            datas.clear();
-        }
+    private User insertUser(String email) {
+        return insertUser(UUID.randomUUID().toString(), email);
     }
 
-    /**
-     * 테스트 데이터 단건 등록
-     *
-     * @return User 사용자 엔티티
-     */
-    private User insertUser() {
-        Map<String, Object> userData = new HashMap<>();
-        userData.put("email", "1" + TEST_COM);
-
-        return insertUser(userData);
-    }
-    private User insertUser(Map<String, Object> userData) {
-        return userRepository.save(User.builder()
-                .userId(userData.get("userId") != null ? (String) userData.get("userId") : UUID.randomUUID().toString())
+    private User insertUser(String userId, String email) {
+        User user = userRepository.save(User.builder()
+                .userId(userId)
                 .encryptedPassword(ENCRYPTED_PASSWORD)
                 .userName(USER_NAME_PREFIX + "1")
-                .email(userData.get("email") != null ? (String) userData.get("email") : "1" + TEST_COM)
+                .email(email)
                 .role(Role.USER)
                 .userStateCode(UserStateCode.NORMAL.getKey())
                 .build());
-    }
-
-    /**
-     * 테스트 데이터 단건 삭제
-     */
-    private void deleteUser(Long userNo) {
-        userRepository.deleteById(userNo);
+        createdUserIds.add(user.getId());
+        return user;
     }
 
     /**
