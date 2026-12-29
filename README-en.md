@@ -159,8 +159,8 @@ The backend is built with **Gradle**. Every service imports
 `org.egovframe.boot:egovframe-boot-starter-parent:5.1.0` (Spring Boot 3.5.16, Spring Cloud 2025.0.3, eGovFrame runtime 5.1.0) as a BOM for dependency management.
 The shared library (egovframe-cloud-module-common) has been removed; the classes each service needs are now part of the service template. (Details: [msaedu-5.1.0.md](msaedu-5.1.0.md), Korean)
 
-- JDK 17+ is required. Use the Gradle Wrapper (`gradlew`, Gradle 8.14.3) in the backend directory or in each service.
-- Command line build: `cd backend && ./gradlew clean build` (skip tests: `-x test`, single service: `./gradlew :user-service:bootJar` or `cd backend/user-service && ./gradlew clean bootJar`)
+- JDK 17+ is required. Use the Gradle Wrapper (`gradlew`, Gradle 9.9.4) in each service.
+- Command line build example: `cd backend/user-service && ./gradlew clean build`
 - Build output is created at `build/libs/<service-name>.jar` of each service.
 - In Eclipse, click File>Import..., select Gradle>Existing Gradle Project, choose `${home}/workspace.edu/egovframe-msa-edu/backend` as Root Directory and import the projects you need (small: 1-6, large: 1-9).
 

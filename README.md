@@ -159,8 +159,8 @@
 `org.egovframe.boot:egovframe-boot-starter-parent:5.1.0` (Spring Boot 3.5.16 · Spring Cloud 2025.0.3 · 표준프레임워크 실행환경 5.1.0)을 BOM 으로 import 하여 의존성 버전을 관리한다.
 공통 라이브러리(egovframe-cloud-module-common)는 제거되었고, 필요한 클래스는 각 서비스 템플릿 안에 포함되어 있다. (상세 내역 : [msaedu-5.1.0.md](msaedu-5.1.0.md))
 
-- JDK 17 이상이 필요하다. Gradle 은 각 서비스 및 backend 디렉토리의 Gradle Wrapper(`gradlew`, Gradle 8.14.3)를 사용한다.
-- 명령행 빌드 : `cd backend && ./gradlew clean build` (테스트 제외 : `-x test`, 단일 서비스 : `./gradlew :user-service:bootJar` 또는 `cd backend/user-service && ./gradlew clean bootJar`)
+- JDK 17 이상이 필요하다. 각 서비스 디렉토리에서 Gradle Wrapper(`gradlew`, Gradle 9.9.4)를 사용한다.
+- 명령행 빌드 예시 : `cd backend/user-service && ./gradlew clean build`
 - 빌드 결과물은 각 서비스의 `build/libs/<서비스명>.jar` 에 생성된다.
 - 개발환경 Eclipse IDE 를 실행한다.
 - Eclipse IDE 메뉴에서 File>Import… 를 클릭한다.

@@ -17,10 +17,9 @@
 업무 서비스(user, portal, board, reserve-*)는 `server.port: 0`(랜덤 포트)으로 기동하여 Eureka 에 등록되며, API Gateway(`/<서비스명>/**`)를 통해 호출됩니다.
 
 ## 빌드 (Gradle)
-- 각 서비스는 `org.egovframe.boot:egovframe-boot-starter-parent:5.1.0` (Spring Boot 3.5.16 · Spring Cloud 2025.0.3 · JDK 17) 을 BOM 으로 import 하는 독립 Gradle 프로젝트이며, 서비스마다 `settings.gradle` 과 Gradle Wrapper(`gradlew`, Gradle 8.14.3)를 가진다.
-- `settings.gradle`(이 디렉토리)은 전체 서비스를 한 번에 빌드하기 위한 멀티 프로젝트 설정이다.
-  - 전체 빌드 : `./gradlew clean build` (테스트 제외 : `./gradlew clean build -x test`)
-  - 단일 서비스 : `./gradlew :user-service:bootJar` 또는 `cd user-service && ./gradlew clean bootJar`
+- 각 서비스는 `org.egovframe.boot:egovframe-boot-starter-parent:5.1.0` (Spring Boot 3.5.16 · Spring Cloud 2025.0.3 · JDK 17) 을 BOM 으로 import 하는 독립 Gradle 프로젝트이며, 서비스마다 `settings.gradle` 과 Gradle Wrapper(`gradlew`, Gradle 9.9.4)를 가진다.
+- JDK 21·25에서도 Java 17 API와 바이트코드를 대상으로 컴파일한다. Windows에서는 `gradlew.bat`을 사용하며, 루트의 일괄 빌드 스크립트는 설정된 `JAVA_HOME`을 우선한다.
+- 각 서비스 디렉토리에서 `./gradlew --no-daemon clean build` 로 테스트를 포함해 빌드한다. 래퍼는 배포본의 SHA-256 을 검증한다.
 - 빌드 결과물은 각 서비스의 `build/libs/<서비스명>.jar` 에 생성된다. (Dockerfile, DockerfileK8s, manifest.yml 이 이 경로를 사용한다)
 - 기존 공통 모듈(egovframe-cloud-module-common)은 제거되었으며 필요한 클래스는 각 서비스에 포함되어 있다.
 

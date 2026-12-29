@@ -2,7 +2,8 @@
 
 rem Gradle Wrapper(gradlew.bat) 로 각 서비스를 빌드한다. (JDK 17 이상 필요)
 
-set JAVA_HOME=/eGovCI-5.0.0-Windows-64bit/bin/jdk-17.0.17+10
+setlocal
+if not defined JAVA_HOME if exist "\eGovCI-5.0.0-Windows-64bit\bin\jdk-17.0.17+10\bin\java.exe" set "JAVA_HOME=\eGovCI-5.0.0-Windows-64bit\bin\jdk-17.0.17+10"
 
 call backend/config/gradlew.bat -p backend/config clean bootJar
 
