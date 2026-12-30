@@ -3,7 +3,9 @@ package org.egovframe.cloud.reservechecksevice.api;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
+import java.net.ConnectException;
 import java.time.LocalDateTime;
+import java.util.concurrent.TimeoutException;
 import org.egovframe.cloud.common.domain.Role;
 import org.egovframe.cloud.common.exception.dto.ErrorCode;
 import org.egovframe.cloud.common.exception.dto.ErrorResponse;
@@ -32,8 +34,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.cloud.client.circuitbreaker.NoFallbackAvailableException;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.test.web.reactive.server.WebTestClient;
 import reactor.core.publisher.Mono;
 
@@ -147,6 +151,70 @@ public class ReserveApiControllerTest {
 				page.getContent().stream().forEach(System.out::println);
 			});
 
+	}
+
+	@Test
+	void 물품_조회가_복구되면_한번의_상세_요청으로_예약을_반환() {
+		reserveRepository.insert(reserve).block();
+		BDDMockito.when(userServiceClient.findByUserId(user.getUserId())).thenReturn(Mono.just(user));
+		BDDMockito.when(reserveItemServiceClient.findByIdWithRelations(reserveItem.getReserveItemId()))
+			.thenReturn(Mono.error(new NoFallbackAvailableException("No fallback available", new TimeoutException())))
+			.thenReturn(Mono.error(new ConnectException()))
+			.thenReturn(Mono.just(ReserveItemRelationResponseDto.builder().entity(reserveItem).build()));
+
+		as("admin", Role.ADMIN).get().uri(API_URL + "/{id}", reserve.getReserveId()).exchange()
+			.expectStatus().isOk().expectBody()
+			.jsonPath("$.reserveId").isEqualTo(reserve.getReserveId())
+			.jsonPath("$.reserveItem.inventoryQty").isEqualTo(100)
+			.jsonPath("$.userId").isEqualTo(user.getUserId());
+		BDDMockito.then(userServiceClient).should().findByUserId(user.getUserId());
+	}
+
+	@Test
+	void 물품_서비스_연결_실패가_계속되면_상세_조회는_503() {
+		reserveRepository.insert(reserve).block();
+		BDDMockito.when(userServiceClient.findByUserId(user.getUserId())).thenReturn(Mono.just(user));
+		BDDMockito.when(reserveItemServiceClient.findByIdWithRelations(reserveItem.getReserveItemId()))
+			.thenReturn(Mono.error(new ConnectException()));
+
+		as("admin", Role.ADMIN).get().uri(API_URL + "/{id}", reserve.getReserveId()).exchange()
+			.expectStatus().isEqualTo(503).expectBody()
+			.jsonPath("$.status").isEqualTo(503).jsonPath("$.code").isEqualTo("E503")
+			.jsonPath("$.errors").isEmpty();
+	}
+
+	@Test
+	void 물품_응답이_비어도_기존_예약을_없는_예약으로_처리하지_않음() {
+		reserveRepository.insert(reserve).block();
+		BDDMockito.when(userServiceClient.findByUserId(user.getUserId())).thenReturn(Mono.just(user));
+		BDDMockito.when(reserveItemServiceClient.findByIdWithRelations(reserveItem.getReserveItemId()))
+			.thenReturn(Mono.empty());
+
+		as("admin", Role.ADMIN).get().uri(API_URL + "/{id}", reserve.getReserveId()).exchange()
+			.expectStatus().isEqualTo(503).expectBody().jsonPath("$.code").isEqualTo("E503");
+	}
+
+	@Test
+	void 사용자_응답이_비면_목록에서_예약을_누락하지_않고_503_반환() {
+		reserveRepository.insert(reserve).block();
+		BDDMockito.when(userServiceClient.findByUserId(user.getUserId())).thenReturn(Mono.empty());
+		BDDMockito.when(reserveItemServiceClient.findByIdWithRelations(reserveItem.getReserveItemId()))
+			.thenReturn(Mono.just(ReserveItemRelationResponseDto.builder().entity(reserveItem).build()));
+
+		as("admin", Role.ADMIN).get().uri(API_URL + "?page=0&size=5").exchange()
+			.expectStatus().isEqualTo(503).expectBody().jsonPath("$.status").isEqualTo(503);
+	}
+
+	@Test
+	void 물품_접근_거절은_재시도하지_않고_403_반환() {
+		reserveRepository.insert(reserve).block();
+		BDDMockito.when(userServiceClient.findByUserId(user.getUserId())).thenReturn(Mono.just(user));
+		BDDMockito.when(reserveItemServiceClient.findByIdWithRelations(reserveItem.getReserveItemId()))
+			.thenReturn(Mono.error(WebClientResponseException.create(403, "Forbidden", null, null, null)));
+
+		as("admin", Role.ADMIN).get().uri(API_URL + "/{id}", reserve.getReserveId()).exchange()
+			.expectStatus().isForbidden().expectBody().jsonPath("$.code").isEqualTo("E006");
+		BDDMockito.then(reserveItemServiceClient).should().findByIdWithRelations(reserveItem.getReserveItemId());
 	}
 
 	@Test

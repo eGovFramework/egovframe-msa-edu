@@ -2,15 +2,23 @@ package org.egovframe.cloud.reservechecksevice.domain;
 
 import static org.springframework.data.relational.core.query.Criteria.where;
 
+import java.io.IOException;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.concurrent.TimeoutException;
+import java.util.function.Supplier;
 
+import org.egovframe.cloud.common.exception.BusinessException;
+import org.egovframe.cloud.common.exception.dto.ErrorCode;
 import org.egovframe.cloud.reservechecksevice.api.dto.ReserveRequestDto;
 import org.egovframe.cloud.reservechecksevice.client.ReserveItemServiceClient;
 import org.egovframe.cloud.reservechecksevice.client.UserServiceClient;
+import org.egovframe.cloud.reservechecksevice.client.dto.ReserveItemRelationResponseDto;
 import org.egovframe.cloud.reservechecksevice.client.dto.UserResponseDto;
+import org.springframework.cloud.client.circuitbreaker.NoFallbackAvailableException;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.r2dbc.core.R2dbcEntityTemplate;
@@ -18,13 +26,19 @@ import org.springframework.data.relational.core.query.Criteria;
 import org.springframework.data.relational.core.query.Query;
 import org.springframework.data.relational.core.query.Update;
 import org.springframework.util.StringUtils;
+import org.springframework.web.reactive.function.client.WebClientRequestException;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
-import io.github.resilience4j.circuitbreaker.CircuitBreaker;
+import feign.FeignException;
+import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
 import io.github.resilience4j.reactor.circuitbreaker.operator.CircuitBreakerOperator;
 import lombok.RequiredArgsConstructor;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import reactivefeign.client.ReactiveFeignException;
+import reactivefeign.client.ReadTimeoutException;
+import reactor.util.retry.Retry;
 
 /**
  * org.egovframe.cloud.reservechecksevice.domain.ReserveRepositoryImpl
@@ -47,6 +61,9 @@ import reactor.core.publisher.Mono;
 public class ReserveRepositoryImpl implements ReserveRepositoryCustom{
     private static final String RESERVE_ITEM_CIRCUIT_BREAKER_NAME = "reserve-item";
     private static final String USER_CIRCUIT_BREAKER_NAME = "user";
+    private static final Retry READ_RETRY = Retry.backoff(2, Duration.ofMillis(200))
+            .filter(ReserveRepositoryImpl::isTransientReadFailure)
+            .onRetryExhaustedThrow((spec, signal) -> signal.failure());
 
     private final R2dbcEntityTemplate entityTemplate;
     private final ReserveItemServiceClient reserveItemServiceClient;
@@ -148,18 +165,11 @@ public class ReserveRepositoryImpl implements ReserveRepositoryCustom{
      */
     @Override
     public Mono<Reserve> loadRelations(final Reserve reserve) {
-        //load user
-        Mono<Reserve> mono = Mono.just(reserve)
-                .zipWith(findUserByUserId(reserve.getUserId()))
-                .map(tuple -> tuple.getT1().setUser(tuple.getT2()))
-                .switchIfEmpty(Mono.just(reserve));
-
-        //load reserveItem
-        mono = mono.zipWith(findReserveItemWithRelation(reserve.getReserveItemId()))
-                .map(tuple -> tuple.getT1().setReserveItem(tuple.getT2()))
-                .switchIfEmpty(Mono.just(reserve));
-
-        return mono;
+        Mono<UserResponseDto> user = requiredRead(USER_CIRCUIT_BREAKER_NAME,
+                () -> userServiceClient.findByUserId(reserve.getUserId()));
+        Mono<ReserveItemRelationResponseDto> item = requiredRead(RESERVE_ITEM_CIRCUIT_BREAKER_NAME,
+                () -> reserveItemServiceClient.findByIdWithRelations(reserve.getReserveItemId()));
+        return Mono.zip(user, item, (owner, product) -> reserve.setUser(owner).setReserveItem(product.toEntity()));
     }
 
     /**
@@ -256,33 +266,47 @@ public class ReserveRepositoryImpl implements ReserveRepositoryCustom{
                 Reserve.class);
     }
 
-    /**
-     * 예약 물품 정보 조회
-     *
-     * @param reserveItemId
-     * @return
-     */
-    private Mono<ReserveItem> findReserveItemWithRelation(Long reserveItemId) {
-        CircuitBreaker circuitBreaker = circuitBreakerRegistry.circuitBreaker(RESERVE_ITEM_CIRCUIT_BREAKER_NAME);
-
-        return reserveItemServiceClient.findByIdWithRelations(reserveItemId)
-            .transform(CircuitBreakerOperator.of(circuitBreaker))
-            .onErrorResume(throwable -> Mono.empty())
-            .switchIfEmpty(Mono.empty())
-            .flatMap(reserveItemRelationResponseDto -> Mono.just(reserveItemRelationResponseDto.toEntity()));
+    // 필수 연관 조회만 재시도합니다. 재시도 전체를 회로 차단기에서 한 번의 요청으로 집계합니다.
+    private <T> Mono<T> requiredRead(String name, Supplier<Mono<T>> read) {
+        return Mono.defer(read)
+                // Spring Cloud가 감싼 시간 초과와 HTTP 응답을 원래 원인으로 구분합니다.
+                .onErrorMap(NoFallbackAvailableException.class, Throwable::getCause)
+                .timeout(Duration.ofSeconds(2))
+                .retryWhen(READ_RETRY)
+                .timeout(Duration.ofSeconds(5))
+                .switchIfEmpty(Mono.error(() -> new BusinessException(ErrorCode.SERVICE_UNAVAILABLE)))
+                .transformDeferred(CircuitBreakerOperator.of(circuitBreakerRegistry.circuitBreaker(name)))
+                .onErrorMap(ReserveRepositoryImpl::isRemoteFailure, error -> new BusinessException(switch (status(error)) {
+                    case 401 -> ErrorCode.UNAUTHORIZED;
+                    case 403 -> ErrorCode.ACCESS_DENIED;
+                    default -> ErrorCode.SERVICE_UNAVAILABLE;
+                }));
     }
 
-    /**
-     * 예약자 정보 조회
-     *
-     * @param userId
-     * @return
-     */
-    private Mono<UserResponseDto> findUserByUserId(String userId ) {
-        CircuitBreaker circuitBreaker = circuitBreakerRegistry.circuitBreaker(USER_CIRCUIT_BREAKER_NAME);
-        return userServiceClient.findByUserId(userId)
-            .transform(CircuitBreakerOperator.of(circuitBreaker))
-            .onErrorResume(throwable -> Mono.empty());
+    private static int status(Throwable error) {
+        if (error instanceof FeignException response) {
+            return response.status();
+        }
+        if (error instanceof WebClientResponseException response) {
+            return response.getStatusCode().value();
+        }
+        return 0;
+    }
+
+    private static boolean isTransientReadFailure(Throwable error) {
+        int status = status(error);
+        if (status > 0) {
+            return status == 502 || status == 503 || status == 504;
+        }
+        return error instanceof TimeoutException || error instanceof IOException || error instanceof ReadTimeoutException
+                || error instanceof WebClientRequestException
+                || (error instanceof ReactiveFeignException && isTransientReadFailure(error.getCause()));
+    }
+
+    private static boolean isRemoteFailure(Throwable error) {
+        return error instanceof FeignException || error instanceof WebClientResponseException
+                || error instanceof ReactiveFeignException || error instanceof CallNotPermittedException
+                || isTransientReadFailure(error);
     }
 
     /**
