@@ -1,6 +1,5 @@
 package org.egovframe.cloud.reserveitemservice.service.reserveItem;
 
-import java.time.Duration;
 import java.util.Collection;
 import java.util.Map;
 
@@ -159,7 +158,7 @@ public class ReserveItemService extends ReactiveAbstractService {
      * @return
      */
     public Mono<Boolean> updateInventory(Long reserveItemId, Integer reserveQty) {
-        return reserveItemRepository.findById(reserveItemId)
+        return reserveItemRepository.findForInventoryUpdate(reserveItemId)
                 .switchIfEmpty(monoResponseStatusEntityNotFoundException(reserveItemId))
                 .flatMap(reserveItem -> {
                     int qty = reserveItem.getInventoryQty() - reserveQty;
@@ -178,7 +177,7 @@ public class ReserveItemService extends ReactiveAbstractService {
      * @return
      */
     public Mono<Void> updateInventoryThenSendMessage(Long reserveItemId, Integer reserveQty, String reserveId) {
-        return reserveItemRepository.findById(reserveItemId)
+        return reserveItemRepository.findForInventoryUpdate(reserveItemId)
                 .switchIfEmpty(monoResponseStatusEntityNotFoundException(reserveItemId))
                 .flatMap(reserveItem -> {
                     String validate = reserveItem.validate(reserveQty);
@@ -188,7 +187,6 @@ public class ReserveItemService extends ReactiveAbstractService {
                     return Mono.just(reserveItem.updateInventoryQty(reserveQty));
                 })
                 .flatMap(reserveItemRepository::save)
-                .delayElement(Duration.ofSeconds(5))
                 .publishOn(Schedulers.boundedElastic())
                 .doOnNext(reserveItem -> {
                     log.info("reserve item inventory updated success");
