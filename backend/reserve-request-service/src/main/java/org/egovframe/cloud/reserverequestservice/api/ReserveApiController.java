@@ -1,5 +1,6 @@
 package org.egovframe.cloud.reserverequestservice.api;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 
 import org.egovframe.cloud.reserverequestservice.api.dto.ReserveResponseDto;
@@ -24,9 +25,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 
 /**
  * org.egovframe.cloud.reserverequestservice.api.ReserveApiController
@@ -46,10 +47,11 @@ import reactor.core.publisher.Mono;
  * </pre>
  */
 @Tag(name = "Reserve Request API", description = "예약 신청 관리 API")
-@Slf4j
 @RequiredArgsConstructor
 @RestController
 public class ReserveApiController {
+
+    private static final String KEEPALIVE = "no news is good news";
 
     private final ReserveService reserveService;
     private final MessageListenerContainerFactory messageListenerContainerFactory;
@@ -109,47 +111,24 @@ public class ReserveApiController {
     @CrossOrigin()
     @GetMapping(value = "/api/v1/requests/direct/{reserveId}", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public Flux<String> receiveReservationResult(@PathVariable("reserveId") String reserveId) {
-        MessageListenerContainer mlc = messageListenerContainerFactory.createMessageListenerContainer(reserveId);
-        Flux<String> f = Flux.create(emitter -> {
-
-          mlc.setupMessageListener((MessageListener) m -> {
-              String qname = m.getMessageProperties().getConsumerQueue();
-              log.info("message received, queue={}", qname);
-
-              if (emitter.isCancelled()) {
-                  log.info("cancelled, queue={}", qname);
-                  mlc.stop();
-                  return;
-              }
-
-              String payload = new String(m.getBody());
-              log.info("message data = {}", payload);
-              emitter.next(payload);
-
-              log.info("message sent to client, queue={}", qname);
-          });
-
-          emitter.onRequest(v -> {
-              log.info("starting container, queue={}", reserveId);
-              mlc.start();
-          });
-
-          emitter.onDispose(() -> {
-              log.info("on dispose, queue={}", reserveId);
-              mlc.stop();
-              amqpAdmin.deleteQueue(reserveId);
-          });
-
-            log.info("container started, queue={}", reserveId);
-        });
+        Flux<String> result = Flux.<String>create(sink -> {
+            MessageListenerContainer container = messageListenerContainerFactory.createMessageListenerContainer(reserveId);
+            container.setupMessageListener((MessageListener) message ->
+                    sink.next(new String(message.getBody(), StandardCharsets.UTF_8)));
+            sink.onDispose(() -> {
+                container.stop();
+                amqpAdmin.deleteQueue(reserveId);
+            });
+            container.start();
+        })
+        // 리스너 시작·종료가 HTTP 또는 RabbitMQ 처리 스레드를 막지 않도록 분리합니다.
+        .subscribeOn(Schedulers.boundedElastic())
+        .cancelOn(Schedulers.boundedElastic());
 
         return Flux.interval(Duration.ofSeconds(5))
-                .map(v -> {
-                    log.info("sending keepalive message...");
-                    return "no news is good news";
-                })
-            .mergeWith(f)
-            .delayElements(Duration.ofSeconds(5));
+                .map(tick -> KEEPALIVE)
+                .mergeWith(result)
+                .takeUntil(payload -> !KEEPALIVE.equals(payload));
     }
 
 }
