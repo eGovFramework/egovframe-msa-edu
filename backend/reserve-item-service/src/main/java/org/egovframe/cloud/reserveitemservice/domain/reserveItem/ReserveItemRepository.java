@@ -1,6 +1,10 @@
 package org.egovframe.cloud.reserveitemservice.domain.reserveItem;
 
+import org.springframework.data.r2dbc.repository.Query;
 import org.springframework.data.r2dbc.repository.R2dbcRepository;
+import org.springframework.data.repository.query.Param;
+
+import reactor.core.publisher.Mono;
 
 /**
  * org.egovframe.cloud.reserveitemservice.domain.reserveItem.ReserveItemRepository
@@ -20,5 +24,8 @@ import org.springframework.data.r2dbc.repository.R2dbcRepository;
  * </pre>
  */
 public interface ReserveItemRepository extends R2dbcRepository<ReserveItem, Long>, ReserveItemRepositoryCustom {
+
+    @Query("SELECT * FROM reserve_item WHERE reserve_item_id = :id FOR UPDATE")
+    Mono<ReserveItem> findForInventoryUpdate(@Param("id") Long id);
 
 }
