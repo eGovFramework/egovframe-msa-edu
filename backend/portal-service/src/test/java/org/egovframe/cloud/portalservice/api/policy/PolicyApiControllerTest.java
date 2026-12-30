@@ -46,6 +46,7 @@ class PolicyApiControllerTest extends AuthorizedHttpTest {
     @BeforeEach
     public void setUp() {
         //given
+        ZonedDateTime baseTime = ZonedDateTime.parse("2025-01-01T00:00:00Z");
         for (int i = 1; i <= 10; i++) {
             String title = "title_"+i;
             String contents = "contents " + i;
@@ -58,7 +59,7 @@ class PolicyApiControllerTest extends AuthorizedHttpTest {
                     .type(type)
                     .title(title)
                     .isUse(true)
-                    .regDate(ZonedDateTime.now())
+                    .regDate(baseTime.plusSeconds(i))
                     .contents(contents)
                     .build());
         }
