@@ -1,20 +1,18 @@
 package org.egovframe.cloud.userservice.api.role;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.persistence.EntityManager;
 import org.egovframe.cloud.userservice.api.role.dto.AuthorizationUpdateRequestDto;
 import org.egovframe.cloud.userservice.domain.role.Authorization;
 import org.egovframe.cloud.userservice.domain.role.AuthorizationRepository;
 import org.egovframe.cloud.userservice.domain.role.RoleAuthorization;
 import org.egovframe.cloud.userservice.domain.role.RoleAuthorizationRepository;
 import org.json.JSONObject;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers;
@@ -25,6 +23,7 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultHandlers;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.context.WebApplicationContext;
@@ -54,6 +53,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @EnableConfigurationProperties
 @ActiveProfiles(profiles = "test")
+@Transactional
 class AuthorizationApiControllerTest {
 
     /**
@@ -73,11 +73,8 @@ class AuthorizationApiControllerTest {
     @Autowired
     private ObjectMapper objectMapper;
 
-    /**
-     * test rest template
-     */
     @Autowired
-    TestRestTemplate restTemplate;
+    private EntityManager entityManager;
 
     /**
      * 인가 레파지토리 인터페이스
@@ -137,13 +134,6 @@ class AuthorizationApiControllerTest {
     }
 
     /**
-     * 테스트 종료 후 수행
-     */
-    @AfterEach
-    void tearDown() {
-    }
-
-    /**
      * 인가 페이지 목록 조회 테스트
      */
     @Test
@@ -169,8 +159,6 @@ class AuthorizationApiControllerTest {
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.numberOfElements").value(GIVEN_DATA_COUNT))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.content[0].authorizationName").value(AUTHORIZATION_NAME_PREFIX + "_1"));
-
-    	deleteTestDatas();
     }
 
     /**
@@ -197,8 +185,6 @@ class AuthorizationApiControllerTest {
                 .andExpect(MockMvcResultMatchers.jsonPath("$.urlPatternValue").value(INSERT_URL_PATTERN_VALUE))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.httpMethodCode").value(INSERT_HTTP_METHOD_VALUE))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.sortSeq").value(INSERT_SORT_SEQ));
-
-        deleteTestData(authorizationNo);
     }
 
     /**
@@ -217,10 +203,7 @@ class AuthorizationApiControllerTest {
         resultActions
                 .andDo(MockMvcResultHandlers.print())
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                // .andExpect(MockMvcResultMatchers.content().string("11"));
                 .andExpect(MockMvcResultMatchers.content().string("130")); // /src/test/resources/h2/data.sql 초기화 데이터의 마지막 순번 + 1
-
-        deleteTestDatas();
     }
 
     /**
@@ -261,8 +244,6 @@ class AuthorizationApiControllerTest {
         assertThat(entity.getUrlPatternValue()).isEqualTo(INSERT_URL_PATTERN_VALUE);
         assertThat(entity.getHttpMethodCode()).isEqualTo(INSERT_HTTP_METHOD_VALUE);
         assertThat(entity.getSortSeq()).isEqualTo(INSERT_SORT_SEQ);
-
-        deleteTestData(authorizationNo);
     }
 
     /**
@@ -302,8 +283,6 @@ class AuthorizationApiControllerTest {
         assertThat(updatedAuthorization.getUrlPatternValue()).isEqualTo(UPDATE_URL_PATTERN_VALUE);
         assertThat(updatedAuthorization.getHttpMethodCode()).isEqualTo(UPDATE_HTTP_METHOD_VALUE);
         assertThat(updatedAuthorization.getSortSeq()).isEqualTo(UPDATE_SORT_SEQ);
-
-        deleteTestData(authorizationNo);
     }
 
     @Test
@@ -311,8 +290,6 @@ class AuthorizationApiControllerTest {
     void 인가_정렬순서_변경() throws Exception {
         // given
         insertTestDatas();
-
-        testDatas.stream().forEach(System.out::println);
 
         Authorization authorization = testDatas.get(4);
 
@@ -341,12 +318,6 @@ class AuthorizationApiControllerTest {
         Authorization updateAuthorization = optional.get();
 
         assertThat(updateAuthorization.getSortSeq()).isEqualTo(7);
-
-        List<Authorization> all = authorizationRepository.findAll();
-        all.stream().forEach(System.out::println);
-
-        deleteTestDatas();
-
     }
 
     /**
@@ -370,6 +341,11 @@ class AuthorizationApiControllerTest {
                 .authorizationNo(authorizationNo)
                 .build());
 
+        // 새 영속성 컨텍스트에서 삭제와 연관 매핑의 cascade를 검증한다.
+        flushAndClear();
+        int nextSortSeq = authorizationRepository.findNextSortSeq();
+        long mappingCount = roleAuthorizationRepository.count();
+
         // when
         ResultActions resultActions = mvc.perform(MockMvcRequestBuilders.delete(URL + "/" + authorizationNo));
 
@@ -380,6 +356,8 @@ class AuthorizationApiControllerTest {
 
         Optional<Authorization> authorization = selectData(authorizationNo);
         assertThat(authorization).isNotPresent();
+        assertThat(roleAuthorizationRepository.count()).isEqualTo(mappingCount - 2);
+        assertThat(authorizationRepository.findNextSortSeq()).isEqualTo(nextSortSeq - 1);
     }
 
     /**
@@ -397,17 +375,6 @@ class AuthorizationApiControllerTest {
     }
 
     /**
-     * 테스트 데이터 삭제
-     */
-    private void deleteTestDatas() {
-    	if (testDatas != null) {
-            if (!testDatas.isEmpty()) authorizationRepository.deleteAll(testDatas);
-
-            testDatas.clear();
-    	}
-    }
-
-    /**
      * 테스트 데이터 단건 등록
      *
      * @return Authorization 인가 엔티티
@@ -421,11 +388,9 @@ class AuthorizationApiControllerTest {
                 .build());
     }
 
-    /**
-     * 테스트 데이터 단건 삭제
-     */
-    private void deleteTestData(Integer authorizationNo) {
-        authorizationRepository.deleteById(authorizationNo);
+    private void flushAndClear() {
+        entityManager.flush();
+        entityManager.clear();
     }
 
     /**
@@ -435,6 +400,7 @@ class AuthorizationApiControllerTest {
      * @return Optional<Authorization> 인가 엔티티
      */
     private Optional<Authorization> selectData(Integer authorizationNo) {
+        flushAndClear();
         return authorizationRepository.findById(authorizationNo);
     }
 

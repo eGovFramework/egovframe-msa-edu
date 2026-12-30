@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.egovframe.cloud.userservice.domain.role.Role;
 import org.egovframe.cloud.userservice.domain.role.RoleRepository;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -94,8 +95,9 @@ class RoleApiControllerTest {
     /**
      * 테스트 종료 후
      */
-    @BeforeEach
+    @AfterEach
     void tearDown() {
+        roleRepository.deleteAll(testDatas);
     }
 
     /**
@@ -124,8 +126,6 @@ class RoleApiControllerTest {
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.numberOfElements").value(GIVEN_DATA_COUNT))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.content[0].roleId").value(ROLE_ID_PREFIX + "_1"));
-
-        deleteTestDatas();
     }
 
     /**
@@ -146,8 +146,6 @@ class RoleApiControllerTest {
                 .andExpect(MockMvcResultMatchers.content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$[0].roleId").value(ROLE_ID_PREFIX + "_1"));
-
-        deleteTestDatas();
     }
 
     /**
@@ -167,14 +165,4 @@ class RoleApiControllerTest {
                     .build()));
         }
     }
-
-    /**
-     * 테스트 데이터 삭제
-     */
-    private void deleteTestDatas() {
-        roleRepository.deleteAll(testDatas);
-
-        testDatas.clear();
-    }
-
 }

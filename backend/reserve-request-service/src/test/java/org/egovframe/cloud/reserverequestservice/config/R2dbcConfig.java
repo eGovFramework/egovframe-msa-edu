@@ -1,5 +1,8 @@
 package org.egovframe.cloud.reserverequestservice.config;
 
+import java.util.UUID;
+
+import org.springframework.boot.r2dbc.ConnectionFactoryBuilder;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Profile;
@@ -9,9 +12,6 @@ import org.springframework.r2dbc.connection.init.CompositeDatabasePopulator;
 import org.springframework.r2dbc.connection.init.ConnectionFactoryInitializer;
 import org.springframework.r2dbc.connection.init.ResourceDatabasePopulator;
 
-import io.r2dbc.h2.H2ConnectionConfiguration;
-import io.r2dbc.h2.H2ConnectionFactory;
-import io.r2dbc.h2.H2ConnectionOption;
 import io.r2dbc.spi.ConnectionFactory;
 
 @Profile("test")
@@ -19,13 +19,12 @@ import io.r2dbc.spi.ConnectionFactory;
 @EnableR2dbcRepositories
 public class R2dbcConfig {
     @Bean
-    H2ConnectionFactory connectionFactory() {
-        return new H2ConnectionFactory(H2ConnectionConfiguration.builder()
-                .inMemory("testdb")
-                .property(H2ConnectionOption.DB_CLOSE_DELAY, "-1")
-                .property(H2ConnectionOption.MODE, "MySQL") // H2 2.4 : DATETIME 등 MySQL 문법 사용
-                .username("sa")
-                .build());
+    ConnectionFactory connectionFactory() {
+        // ConnectionFactoryBuilder 로 만들어 Boot 의 DB 타입 판별(options-capable)을 지원하고,
+        // 컨텍스트마다 독립된 인메모리 DB 를 사용한다.
+        return ConnectionFactoryBuilder
+                .withUrl("r2dbc:h2:mem:///reserve-request-" + UUID.randomUUID() + "?DB_CLOSE_DELAY=-1&MODE=MySQL")
+                .build();
     }
 
     @Bean

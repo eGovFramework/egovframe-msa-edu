@@ -1,30 +1,27 @@
 package org.egovframe.cloud.reserverequestservice.api;
 
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.LocalDateTime;
-import java.time.ZoneId;
 
 import org.egovframe.cloud.common.domain.Role;
+import org.egovframe.cloud.reserverequestservice.ReserveRequestServiceApplication;
 import org.egovframe.cloud.reserverequestservice.api.dto.ReserveResponseDto;
 import org.egovframe.cloud.reserverequestservice.api.dto.ReserveSaveRequestDto;
 import org.egovframe.cloud.reserverequestservice.config.WithCustomMockUser;
 import org.egovframe.cloud.reserverequestservice.domain.Reserve;
 import org.egovframe.cloud.reserverequestservice.domain.ReserveRepository;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@EnableConfigurationProperties
-@TestPropertySource(properties = {"spring.config.location=classpath:application-test.yml"})
-@ActiveProfiles(profiles = "test")
+@SpringBootTest(classes = ReserveRequestServiceApplication.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@ActiveProfiles("test")
 class ReserveApiControllerTest {
 
 	@Autowired
@@ -33,57 +30,44 @@ class ReserveApiControllerTest {
 	@Autowired
 	private WebTestClient webTestClient;
 
-	private Reserve reserve;
+	@AfterEach
+	void tearDown() {
+		reserveRepository.deleteAll().block();
+	}
 
-	@BeforeEach
-	public void setup() {
-
-		reserve = Reserve.builder()
-			.reserveId("1")
+	@ParameterizedTest
+	@NullSource
+	@ValueSource(strings = "other-user")
+	@WithCustomMockUser(userId = "user", role = Role.USER)
+	void 사용자_예약_성공(String requestedUserId) {
+		ReserveSaveRequestDto request = ReserveSaveRequestDto.builder()
 			.reserveItemId(101L)
+			.userId(requestedUserId)
 			.userContactNo("010-0000-0000")
 			.userEmail("user@example.com")
 			.reserveQty(50)
 			.reservePurposeContent("test")
-			.reserveStatusId("request")
 			.reserveStartDate(LocalDateTime.of(2021, 9, 9, 1, 1))
 			.reserveEndDate(LocalDateTime.of(2021, 9, 20, 1, 1))
 			.build();
-	}
 
-	@AfterEach
-	public void tearDown() {
-		reserveRepository.deleteAll().block();
-	}
-
-	@Test
-	@WithCustomMockUser(userId = "user", role = Role.USER)
-	public void 사용자_예약_성공() {
-
-		ReserveSaveRequestDto saveRequestDto =
-			ReserveSaveRequestDto.builder()
-				.reserveItemId(reserve.getReserveItemId())
-				.reservePurposeContent(reserve.getReservePurposeContent())
-				.reserveQty(reserve.getReserveQty())
-				.reserveStartDate(reserve.getReserveStartDate())
-				.reserveEndDate(reserve.getReserveEndDate())
-				.attachmentCode(reserve.getAttachmentCode())
-				.userId(reserve.getUserId())
-				.userContactNo(reserve.getUserContactNo())
-				.userEmail(reserve.getUserEmail())
-				.build();
-
-		ReserveResponseDto responseBody = webTestClient.post()
+		ReserveResponseDto response = webTestClient.post()
 			.uri("/api/v1/requests/evaluates")
-			.bodyValue(saveRequestDto)
+			.bodyValue(request)
 			.exchange()
 			.expectStatus().isCreated()
 			.expectBody(ReserveResponseDto.class)
 			.returnResult().getResponseBody();
 
-		assertThat(responseBody.getReserveQty()).isEqualTo(reserve.getReserveQty());
-		assertThat(responseBody.getReservePurposeContent()).isEqualTo(reserve.getReservePurposeContent());
+		assertThat(response).isNotNull();
+		assertThat(response.getUserId()).isEqualTo("user");
+		assertThat(response.getReserveQty()).isEqualTo(request.getReserveQty());
+		assertThat(response.getReservePurposeContent()).isEqualTo(request.getReservePurposeContent());
 
+		Reserve saved = reserveRepository.findById(response.getReserveId()).block();
+		assertThat(saved).isNotNull();
+		assertThat(saved.getUserId()).isEqualTo("user");
+		assertThat(saved.getReserveQty()).isEqualTo(request.getReserveQty());
+		assertThat(saved.getReservePurposeContent()).isEqualTo(request.getReservePurposeContent());
 	}
-
 }

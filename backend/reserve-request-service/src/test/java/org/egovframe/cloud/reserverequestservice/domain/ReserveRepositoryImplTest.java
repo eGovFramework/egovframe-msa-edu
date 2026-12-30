@@ -20,10 +20,7 @@ import io.r2dbc.h2.H2ConnectionOption;
  * findAllByReserveDate가 취소(cancel) 건을 조회 결과에서 제외하는지 검증한다.
  * 같은 파일의 findAllByReserveDateCount는 이미 이 필터를 적용하고 있다.
  *
- * Spring 컨텍스트를 띄우지 않고 ReserveRepositoryImpl을 직접 생성해 임베디드 H2에
- * 연결한다 - src/test/resources/schema-h2.sql은 별도 결함(COMMENT 절 · BIGINT(18))으로
- * H2에서 파싱되지 않아 @SpringBootTest 컨텍스트 기동 자체가 실패하는 상태이며,
- * 이 결함은 이 테스트가 검증하려는 대상(D-5)과 무관하므로 여기서는 우회한다.
+ * Spring 컨텍스트 없이 조회 조건에 필요한 열만 갖춘 H2 테이블로 검증한다.
  */
 class ReserveRepositoryImplTest {
 

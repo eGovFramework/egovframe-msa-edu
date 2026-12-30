@@ -1,32 +1,32 @@
 package org.egovframe.cloud.userservice.config;
 
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
-import org.springframework.context.MessageSource;
-
-import java.util.Locale;
+import org.springframework.http.HttpStatus;
 import org.springframework.test.context.ActiveProfiles;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@EnableConfigurationProperties
-@ActiveProfiles(profiles = "test")
+@ActiveProfiles("test")
 class MessageSourceConfigTest {
 
     @Autowired
-    TestRestTemplate restTemplate;
+    private TestRestTemplate restTemplate;
 
-    @Test
-    public void 메세지를_외부위치에서_읽어온다() throws Exception {
-        // when
-        String message = restTemplate.getForObject("/api/v1/messages/common.login/ko", String.class);
+    @ParameterizedTest
+    @CsvSource({
+            "common.login, ko, 로그인",
+            "common.login, en, Login",
+            "missing.message, ko, missing.message"
+    })
+    void 외부_메시지를_언어별로_조회한다(String code, String lang, String expected) {
+        var response = restTemplate.getForEntity("/api/v1/messages/{code}/{lang}", String.class, code, lang);
 
-        // then
-        assertThat(message).isEqualTo("로그인");
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).isEqualTo(expected);
     }
 }
