@@ -2,7 +2,7 @@
 
 [![eGovFrame](https://img.shields.io/badge/eGovFrame-5.1.0-134F8C?labelColor=white&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNzMuMjgyIDE3My4yODIiPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0xNzMuMjgyIDg2LjY1YzAgNDcuODQ0LTM4Ljc5NCA4Ni42MzItODYuNjQ2IDg2LjYzMkMzOC43OTkgMTczLjI4MiAwIDEzNC40OTQgMCA4Ni42NSAwIDM4Ljc4OCAzOC43OTkgMCA4Ni42MzYgMGM0Ny44NTIgMCA4Ni42NDYgMzguNzg4IDg2LjY0NiA4Ni42NSIvPjxwYXRoIGZpbGw9IiMwMDM3NjQiIGQ9Ik0xMjcuMzg5IDgwLjU5OGMtMTMuNzkxLTkuMzY1LTMxLjQzOS01LjU0Mi00MC43MTcgOC41MzMtNy43MiAxMS43NjctMTkuNDA1IDEzLjIzNS0yMy45MDYgMTMuMjM1LTE0Ljc1MSAwLTI0LjgyNC0xMC4zNjctMjcuODE4LTIxLjA5NWgtLjAxYy0uMDM5LS4xMDgtLjA1OS0uMi0uMDktLjMwNy0uMDI1LS4xMi0uMDU2LS4yMzMtLjA4OS0uMzY2LTEuMTc3LTQuNDY3LTEuNDY3LTYuNjA5LTEuNDY3LTExLjM2OCAwLTI1LjY1IDI2LjMyMS01NC4yMTMgNjQuMjE1LTU0LjIxMyAzOC44MjkgMCA2MS4wNSAyOS41NDUgNjYuNzggNDUuOTc5LS4xMDctLjI5NS0uMjA5LS41ODEtLjI5MS0uODc3LTExLjAxNS0zMi4xMjUtNDEuNDc0LTU1LjIxNi03Ny4zNTctNTUuMjE2LTQ1LjEzIDAtODEuNzI5IDM2LjU5LTgxLjcyOSA4MS43MzkgMCA0MC4zNTEgMjkuMTA4IDc0Ljg5MSA2OS40NzkgNzQuODkxIDMyLjE5NyAwIDUzLjg0Mi0xOC4wNTIgNjMuNzU3LTQyLjkzIDUuNDUtMTMuNjE0IDEuNTk1LTI5LjYwNS0xMC43NTctMzguMDA1Ii8%2BPHBhdGggZmlsbD0iI2U0MDMyZSIgZD0iTTE2NC43ODggNjIuNTg5Yy00Ljc3Ny0xNi4wMjYtMjcuMTUzLTQ3LjU3MS02Ny4yODItNDcuNTcxLTM3Ljg5NCAwLTY0LjIxNCAyOC41NjMtNjQuMjE0IDU0LjIxMiAwIDQuNzU5LjI5IDYuOTAxIDEuNDY2IDExLjM2OC0uNDg5LTEuOTUxLS43NC0zLjkwOC0uNzQtNS44MjMgMC0yNi43MjEgMjYuNzQxLTQ1LjIyNyA1NC4yNDgtNDUuMjI3IDM3LjIxOCAwIDY3LjM4OCAzMC4xNzQgNjcuMzg4IDY3LjM5IDAgMjkuMTczLTE2Ljc4NSA1NC40MzctNDEuMTc5IDY2LjU2NXYuMDIzYzMxLjQ1NS0xMS4zOTEgNTMuOTA4LTQxLjUxMiA1My45MDgtNzYuODg0IDAtOC4zNzgtMS4xMjctMTUuNzU5LTMuNTk1LTI0LjA1MyIvPjwvc3ZnPg%3D%3D)](https://www.egovframe.go.kr)
 [![Spring](https://img.shields.io/badge/Spring_Boot-3.5.16-F2F4F9?logo=spring-boot)](https://spring.io/projects/spring-boot)
-[![Gradle](https://img.shields.io/badge/Gradle-8.14-02303A.svg?logo=Gradle&logoColor=white)](https://gradle.org/)
+[![Gradle](https://img.shields.io/badge/Gradle-9.9.4-02303A.svg?logo=Gradle&logoColor=white)](https://gradle.org/)
 [![React](https://img.shields.io/badge/react-19.3.0-%2320232a.svg?logo=react&logoColor=%2361DAFB)](https://react.dev/)
 [![NextJS](https://img.shields.io/badge/Next-16.4.3-black?logo=next.js&logoColor=white)](https://nextjs.org/)
 [![NodeJS](https://img.shields.io/badge/node.js-24.22+-6DA55F?logo=node.js&logoColor=white)](https://nodejs.org/)
@@ -159,10 +159,12 @@ The backend is built with **Gradle**. Every service imports
 `org.egovframe.boot:egovframe-boot-starter-parent:5.1.0` (Spring Boot 3.5.16, Spring Cloud 2025.0.3, eGovFrame runtime 5.1.0) as a BOM for dependency management.
 The shared library (egovframe-cloud-module-common) has been removed; the classes each service needs are now part of the service template. (Details: [msaedu-5.1.0.md](msaedu-5.1.0.md), Korean)
 
-- JDK 17+ is required. Use the Gradle Wrapper (`gradlew`, Gradle 9.9.4) in each service.
+- Use each service's Gradle Wrapper (`gradlew`, Gradle 9.9.4). CI runs on JDK 17, 21 and 25 and compiles for Java 17.
 - Command line build example: `cd backend/user-service && ./gradlew clean build`
 - Build output is created at `build/libs/<service-name>.jar` of each service.
-- In Eclipse, click File>Import..., select Gradle>Existing Gradle Project, choose `${home}/workspace.edu/egovframe-msa-edu/backend` as Root Directory and import the projects you need (small: 1-6, large: 1-9).
+- In Eclipse, select **File > Import… > Gradle > Existing Gradle Project**.
+- Set **Root Directory** to a service directory containing `settings.gradle` and the Gradle Wrapper, such as `backend/user-service`. The parent `backend/` has no shared Wrapper, so Buildship may select a bundled Gradle version incompatible with JDK 25.
+- Select **Gradle Wrapper** and click **Finish**. Repeat for each required service below (small: 1–6, large: 1–9).
 
 1. config
 2. discovery
@@ -181,7 +183,7 @@ The shared library (egovframe-cloud-module-common) has been removed; the classes
 - Start order: config (8888) → discovery (8761) → apigateway (8000) → business services. Business services start with `server.port: 0` (random port), register with Eureka and are called through the API Gateway.
 - The services need MySQL, RabbitMQ and Zipkin. Run `docker compose up -d` in `docker-compose/mysql`, `docker-compose/rabbitmq` and `docker-compose/zipkin`.
   (The root `docker-compose-up.bat`/`-start.bat`/`-stop.bat`/`-down.bat` handle every setup under `docker-compose` (app, elk, mysql, opensearch, rabbitmq, zipkin). Note that elk and opensearch use the same ports (9200, 5001, 5601) and conflict when started together, so it is recommended to start only one of them individually.)
-- Windows batch build files: `backend-clean-build.bat`, `backend-clean-build-x-test.bat`, `backend-clean-bootJar.bat` (adjust the `JAVA_HOME` path in each file).
+- Windows batch builds: `backend-clean-build.bat`, `backend-clean-build-x-test.bat`, `backend-clean-bootJar.bat`. To choose a JDK, set `JAVA_HOME` to its installation directory before running the script. No script edits are needed.
 
 ## How to run frontend
 
