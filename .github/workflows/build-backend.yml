@@ -1,6 +1,7 @@
 name: Backend Build
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
@@ -25,6 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        java: [17, 21, 25]
         service:
           - apigateway
           - board-service
@@ -48,10 +50,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Set up JDK 17
+      - name: Set up JDK ${{ matrix.java }}
         uses: actions/setup-java@v6
         with:
-          java-version: '17'
+          java-version: ${{ matrix.java }}
           distribution: 'temurin'
           cache: gradle
 
