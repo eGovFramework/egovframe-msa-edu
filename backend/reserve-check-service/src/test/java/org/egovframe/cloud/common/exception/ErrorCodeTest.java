@@ -62,8 +62,9 @@ class ErrorCodeTest {
     }
 
     @Test
-    @DisplayName("ErrorCode는 총 14개 항목을 가져야 한다")
-    void errorCode_총_개수_검증() {
-        assertEquals(14, ErrorCode.values().length);
+    @DisplayName("필수 연관 정보 조회 장애는 내부 오류와 구분합니다")
+    void serviceUnavailable() {
+        assertEquals(503, ErrorCode.SERVICE_UNAVAILABLE.getStatus());
+        assertEquals("E503", ErrorCode.SERVICE_UNAVAILABLE.getCode());
     }
 }

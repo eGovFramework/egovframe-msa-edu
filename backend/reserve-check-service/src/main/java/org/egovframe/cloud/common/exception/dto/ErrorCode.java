@@ -32,6 +32,7 @@ public enum ErrorCode {
     REQUIRE_USER_JOIN(412, "E012", "err.user.notexists"), // Server Error
     UNPROCESSABLE_ENTITY(422, "E020", "err.unprocessable.entity"), // Unprocessable Entity
     INTERNAL_SERVER_ERROR(500, "E999", "err.internal.server"), // Server Error
+    SERVICE_UNAVAILABLE(503, "E503", "err.service.unavailable"),
 
     // business error code
     BUSINESS_CUSTOM_MESSAGE(400, "B001", ""), // 사용자 정의 메시지를 넘기는 business exception
