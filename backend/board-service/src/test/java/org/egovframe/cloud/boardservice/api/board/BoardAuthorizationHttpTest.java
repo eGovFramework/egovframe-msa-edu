@@ -10,6 +10,8 @@ import org.egovframe.cloud.boardservice.support.TestTokens;
 import org.egovframe.cloud.boardservice.support.UserServiceAuthorizationStub;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.boot.web.client.RestTemplateBuilder;
@@ -19,6 +21,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.client.RestClient;
 
 /**
  * 운영 {@code SecurityConfig} 의 인가 경로를 실제 HTTP 로 검증한다.
@@ -34,6 +37,15 @@ class BoardAuthorizationHttpTest extends AuthorizedHttpTest {
 
     @LocalServerPort
     int port;
+
+    @Test
+    void registryClientUsesDirectHttpWithoutServiceDiscovery(@Autowired ObjectProvider<RestClient.Builder> builders) {
+        RestClient direct = builders.getIfAvailable(RestClient::builder).build();
+        String response = direct.get().uri("http://127.0.0.1:" + port + "/actuator/health-info")
+                .retrieve().body(String.class);
+
+        assertThat(response).contains("GET Board Service on", "local.server.port :" + port);
+    }
 
     @BeforeEach
     void setUp() {

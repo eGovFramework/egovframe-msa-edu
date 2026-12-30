@@ -7,9 +7,13 @@ import org.egovframe.cloud.portalservice.support.TestTokens;
 import org.egovframe.cloud.portalservice.support.UserServiceAuthorizationStub;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.client.RestClient;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
@@ -17,6 +21,16 @@ import com.fasterxml.jackson.databind.JsonNode;
 class PortalAuthorizationHttpTest extends AuthorizedHttpTest {
 
     private static final String PATH = "/api/v1/codes";
+
+    @Test
+    void registryClientUsesDirectHttpWithoutServiceDiscovery(@Autowired ObjectProvider<RestClient.Builder> builders,
+                                                            @LocalServerPort int port) {
+        RestClient direct = builders.getIfAvailable(RestClient::builder).build();
+        String response = direct.get().uri("http://127.0.0.1:" + port + "/actuator/health-info")
+                .retrieve().body(String.class);
+
+        assertThat(response).contains("GET Portal Service on", "local.server.port :" + port);
+    }
 
     @BeforeEach
     void resetCalls() {

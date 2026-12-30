@@ -17,7 +17,8 @@ public class LoadBalancedRestClientConfig {
     private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(5);
     private static final Duration READ_TIMEOUT = Duration.ofSeconds(30);
 
-    @Bean
+    // Eureka 등록 서버 주소는 서비스 ID가 아니므로 일반 빌더 요청에서는 제외합니다.
+    @Bean(defaultCandidate = false)
     @LoadBalanced
     RestClient.Builder loadBalancedRestClientBuilder() {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
