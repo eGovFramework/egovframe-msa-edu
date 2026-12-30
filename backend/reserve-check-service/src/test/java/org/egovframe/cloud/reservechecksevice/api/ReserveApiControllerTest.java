@@ -123,6 +123,23 @@ public class ReserveApiControllerTest {
 	}
 
 	@Test
+	public void 예약_상세_조회_시_물품_ID_유지() {
+		BDDMockito.when(userServiceClient.findByUserId(user.getUserId())).thenReturn(Mono.just(user));
+		BDDMockito.when(reserveItemServiceClient.findByIdWithRelations(reserveItem.getReserveItemId()))
+			.thenReturn(Mono.just(ReserveItemRelationResponseDto.builder().entity(reserveItem).build()));
+		Reserve saved = reserveRepository.insert(reserve).block();
+		assertNotNull(saved);
+
+		as("admin", Role.ADMIN).get()
+			.uri(API_URL + "/{reserveId}", saved.getReserveId())
+			.exchange()
+			.expectStatus().isOk()
+			.expectBody()
+			.jsonPath("$.reserveItemId").isEqualTo(reserveItem.getReserveItemId())
+			.jsonPath("$.reserveItem.reserveItemId").isEqualTo(reserveItem.getReserveItemId());
+	}
+
+	@Test
 	public void 예약신청관리_목록_조회_성공() {
 		//given
 		BDDMockito.when(userServiceClient.findByUserId(ArgumentMatchers.anyString()))
