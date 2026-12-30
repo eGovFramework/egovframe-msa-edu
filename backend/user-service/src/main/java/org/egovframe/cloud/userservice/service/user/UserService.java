@@ -43,11 +43,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.security.core.GrantedAuthority;
@@ -58,9 +53,6 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.LinkedMultiValueMap;
-import org.springframework.util.MultiValueMap;
-import org.springframework.web.client.RestTemplate;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
@@ -69,9 +61,6 @@ import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
 import com.google.api.client.http.HttpTransport;
 import com.google.api.client.http.javanet.NetHttpTransport;
 import com.google.api.client.json.gson.GsonFactory;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
@@ -108,22 +97,7 @@ public class UserService extends AbstractService implements UserDetailsService {
     @Value("${spring.security.oauth2.client.registration.google.client-id}")
     private String GOOGLE_CLIENT_ID;
 
-    /**
-     * 카카오 사용자 정보 URL
-     */
-    @Value("${spring.security.oauth2.client.provider.kakao.user-info-uri}")
-    private String KAKAO_USER_INFO_URI;
-
-    /**
-     * 네이버 사용자 정보 URL
-     */
-    @Value("${spring.security.oauth2.client.provider.naver.user-info-uri}")
-    private String NAVER_USER_INFO_URI;
-
-    /**
-     * REST Template
-     */
-    private final RestTemplate restTemplate;
+    private final SocialUserClient socialUserClient;
 
     private final UserRepository userRepository;
     private final UserFindPasswordRepository userFindPasswordRepository;
@@ -662,10 +636,10 @@ public class UserService extends AbstractService implements UserDetailsService {
                 social = getGoogleUserInfo(token);
                 break;
             case "naver":
-                social = getNaverUserInfo(token);
+                social = socialUserClient.getNaverUserInfo(token);
                 break;
             case "kakao":
-                social = getKakaoUserInfo(token);
+                social = socialUserClient.getKakaoUserInfo(token);
                 break;
             default:
                 break;
@@ -712,96 +686,6 @@ public class UserService extends AbstractService implements UserDetailsService {
         } catch (Exception e) {
             throw new BusinessMessageException(getMessage("err.user.social.get"));
         }
-    }
-
-    /**
-     * 네이버 사용자 정보 조회
-     *
-     * @param token 토큰
-     * @return String[] 네이버 사용자 정보
-     */
-    private SocialUserResponseDto getNaverUserInfo(String token) {
-        HttpHeaders headers = new HttpHeaders();
-        headers.set("Authorization", "Bearer " + token);
-        headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
-
-        MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
-        HttpEntity<MultiValueMap<String, String>> request = new HttpEntity<>(params, headers);
-
-        ResponseEntity<String> response = restTemplate.exchange(NAVER_USER_INFO_URI, HttpMethod.GET, request, String.class);
-
-        if (response.getBody() != null && !"".equals(response.getBody())) {
-            JsonElement element = JsonParser.parseString(response.getBody());
-            JsonObject object = element.getAsJsonObject();
-            log.info("naver oauth2: {}", object);
-
-            if (object.get("resultcode") != null && "00".equals(object.get("resultcode").getAsString())) {
-                JsonElement responseElement = object.get("response");
-
-                if (responseElement != null) {
-                    SocialUserResponseDto.SocialUserResponseDtoBuilder builder = SocialUserResponseDto.builder();
-
-                    if (responseElement.getAsJsonObject().get("id") != null && !"".equals(responseElement.getAsJsonObject().get("id").getAsString())) {
-                        builder.id(responseElement.getAsJsonObject().get("id").getAsString());
-                    }
-                    if (responseElement.getAsJsonObject().get("email") != null && !"".equals(responseElement.getAsJsonObject().get("email").getAsString())) {
-                        builder.email(responseElement.getAsJsonObject().get("email").getAsString());
-                    }
-                    if (responseElement.getAsJsonObject().get("name") != null && !"".equals(responseElement.getAsJsonObject().get("name").getAsString())) {
-                        builder.name(responseElement.getAsJsonObject().get("name").getAsString());
-                    }
-
-                    return builder.build();
-                }
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * 카카오 사용자 정보 조회
-     *
-     * @param token 토큰
-     * @return String[] 카카오 사용자 정보
-     */
-    private SocialUserResponseDto getKakaoUserInfo(String token) {
-        HttpHeaders headers = new HttpHeaders();
-        headers.set("Authorization", "Bearer " + token);
-        headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
-
-        MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
-        HttpEntity<MultiValueMap<String, String>> request = new HttpEntity<>(params, headers);
-
-        ResponseEntity<String> response = restTemplate.exchange(KAKAO_USER_INFO_URI, HttpMethod.GET, request, String.class);
-
-        if (response.getBody() != null && !"".equals(response.getBody())) {
-            JsonElement element = JsonParser.parseString(response.getBody());
-            JsonObject object = element.getAsJsonObject();
-            JsonElement kakaoAccount = object.get("kakao_account");
-            log.info("kakao oauth2: {}", object.toString());
-
-            String id = object.get("id") != null && !"".equals(object.get("id").getAsString()) ? object.get("id").getAsString() : null;
-
-            if (id != null) {
-                SocialUserResponseDto.SocialUserResponseDtoBuilder builder = SocialUserResponseDto.builder()
-                        .id(id);
-
-                if (kakaoAccount.getAsJsonObject().get("email") != null && !"".equals(kakaoAccount.getAsJsonObject().get("email").getAsString())) {
-                    builder.email(kakaoAccount.getAsJsonObject().get("email").getAsString());
-                }
-                JsonElement profile = kakaoAccount.getAsJsonObject().get("profile");
-                if (profile != null) {
-                    if (profile.getAsJsonObject().get("nickname") != null && !"".equals(profile.getAsJsonObject().get("nickname").getAsString())) {
-                        builder.name(profile.getAsJsonObject().get("nickname").getAsString());
-                    }
-                }
-
-                return builder.build();
-            }
-        }
-
-        return null;
     }
 
     /**

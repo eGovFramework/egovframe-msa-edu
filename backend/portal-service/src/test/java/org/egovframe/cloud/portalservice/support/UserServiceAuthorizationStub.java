@@ -23,8 +23,8 @@ import com.sun.net.httpserver.HttpServer;
 
 /**
  * user-service 의 {@code GET /api/v1/authorizations/check} 계약만 대신하는 테스트 전용 HTTP 서버.
- * portal-service 의 운영 코드({@code DelegatingAuthorizationService} → {@code @LoadBalanced RestTemplate})는
- * 그대로 두고 서비스 디스커버리가 이 서버로 {@code user-service} 를 해석하도록 한다.
+ * portal-service의 {@code @LoadBalanced RestClient.Builder}를 그대로 두고
+ * 서비스 디스커버리가 {@code user-service}를 이 서버로 해석하도록 설정합니다.
  *
  * <p>user-service 와 같이 호출자가 보낸 {@code Authorization} 헤더의 JWT {@code authorities} 클레임을
  * 권한 목록으로 보고, 권한별 허용 규칙(HTTP 메서드 + Ant 경로)과 대조하여 {@code true}/{@code false} 를 응답한다.
