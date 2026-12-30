@@ -109,6 +109,7 @@ public class ReserveItemRelationResponseDto {
 
     public ReserveItem toEntity() {
         return ReserveItem.builder()
+                .reserveItemId(this.reserveItemId)
                 .reserveItemName(this.reserveItemName)
                 .locationId(this.locationId)
                 .location(this.location)
