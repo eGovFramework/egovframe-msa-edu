@@ -343,6 +343,31 @@ class AttachmentApiControllerTest extends AuthorizedHttpTest {
     }
 
     @Test
+    void 첨부파일코드로_저장할_때_isDelete가_true인_파일만_삭제() throws Exception {
+        String attachmentCode = attachmentService.save(getTempSaveDto(3));
+        List<AttachmentResponseDto> files = attachmentService.findByCode(attachmentCode);
+        String deletedId = files.get(0).getId();
+        String keptId = files.get(1).getId();
+        String unspecifiedId = files.get(2).getId();
+
+        // DTO 직렬화 결과가 아니라 API 문서의 속성 이름을 그대로 보냅니다.
+        String json = """
+                [{"uniqueId":"%s","isDelete":true},{"uniqueId":"%s","isDelete":false},{"uniqueId":"%s"}]
+                """.formatted(deletedId, keptId, unspecifiedId);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+
+        ResponseEntity<String> response = restTemplate.exchange(
+                "/api/v1/attachments/file/" + attachmentCode, HttpMethod.PUT, new HttpEntity<>(json, headers), String.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(attachmentRepository.findAll()).filteredOn(Attachment::getIsDelete)
+                .extracting(Attachment::getUniqueId).containsExactly(deletedId);
+        assertThat(attachmentService.findByCode(attachmentCode))
+                .extracting(AttachmentResponseDto::getId).containsExactlyInAnyOrder(keptId, unspecifiedId);
+    }
+
+    @Test
     public void 관리자_첨부파일_목록_조회_정상() throws Exception {
         //given
         List<AttachmentTempSaveRequestDto> saveRequestDtoList1 = getTempSaveDto(2);

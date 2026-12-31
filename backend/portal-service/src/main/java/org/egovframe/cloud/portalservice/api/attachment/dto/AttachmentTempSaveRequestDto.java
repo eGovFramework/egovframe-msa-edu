@@ -40,13 +40,13 @@ public class AttachmentTempSaveRequestDto {
     private String fileType;
     private String entityName;
     private String entityId;
-    private boolean isDelete;
+    private Boolean isDelete;
 
     @Builder
     public AttachmentTempSaveRequestDto(String uniqueId, String physicalFileName,
                                         String originalName, Long size,
                                         String fileType, String entityName,
-                                        String entityId, boolean isDelete) {
+                                        String entityId, Boolean isDelete) {
         this.uniqueId = uniqueId;
         this.physicalFileName = physicalFileName;
         this.originalName = originalName;
