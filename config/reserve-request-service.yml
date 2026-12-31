@@ -12,6 +12,9 @@ spring:
       bindings:
         busConsumer-in-0:
           destination: ${spring.cloud.bus.destination}
+        attachmentEntity-out-0:
+          destination: attachment-entity.topic
+          group: attachment
         reserveRequest-out-0: # 예약 요청후 물품 재고업데이트 이벤트에 대한 supplier binding
           destination: reserve-request.topic # queue name
           group: reserved
