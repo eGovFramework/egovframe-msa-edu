@@ -267,9 +267,9 @@ public class AttachmentService extends AbstractService {
     public String saveByCode(String attachmentCode, List<AttachmentTempSaveRequestDto> saveRequestDtoList) throws EntityNotFoundException {
         for (AttachmentTempSaveRequestDto saveRequestDto : saveRequestDtoList) {
             // 사용자 삭제인 경우 삭제여부 Y
-            if (saveRequestDto.isDelete()) {
+            if (Boolean.TRUE.equals(saveRequestDto.getIsDelete())) {
                 Attachment attachment = findAttachmentByUniqueId(saveRequestDto.getUniqueId());
-                attachment.updateIsDelete(saveRequestDto.isDelete());
+                attachment.updateIsDelete(true);
                 continue;
             }
 
